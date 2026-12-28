@@ -1,0 +1,88 @@
+stages:
+  - verify
+  - test
+
+default:
+  tags:
+    - orca
+    - macos
+
+variables:
+  WORKTREE_NAME: "ci-${CI_PIPELINE_ID}"
+
+.resolve_orca: &resolve_orca
+  - |
+    export PATH="/opt/homebrew/bin:/usr/local/bin:$HOME/.local/bin:$PATH"
+    if [ -n "${ORCA_CLI_COMMAND:-}" ]; then
+      ORCA="$ORCA_CLI_COMMAND"
+    elif command -v orca >/dev/null 2>&1; then
+      ORCA="$(command -v orca)"
+    else
+      echo "找不到 orca CLI。請先開啟 Orca 桌面版並到 Settings -> General -> Orca CLI 完成註冊。"
+      exit 1
+    fi
+    "$ORCA" status --json
+
+orca_runtime_check:
+  stage: verify
+  script:
+    - *resolve_orca
+    - "$ORCA" repo list --json
+
+orca_worktree_ci:
+  stage: test
+  script:
+    - *resolve_orca
+    - |
+      if ! command -v jq >/dev/null 2>&1; then
+        echo "找不到 jq，請先在本機執行：brew install jq"
+        exit 1
+      fi
+
+    # 1. 確保本專案已登記至本機 Orca
+    - "$ORCA" repo add --path "$CI_PROJECT_DIR" >/dev/null 2>&1 || true
+    - |
+      REPO_ID=$("$ORCA" repo list --json | jq -r --arg p "$CI_PROJECT_DIR" '
+        (.result // .)[]? | select(.path == $p) | .id
+      ' | head -n 1)
+      if [ -z "$REPO_ID" ] || [ "$REPO_ID" = "null" ]; then
+        echo "無法從 orca repo list 取得專案 ID：$CI_PROJECT_DIR"
+        exit 1
+      fi
+      echo "REPO_ID=$REPO_ID" > orca_ci.env
+
+    # 2. 建立隔離 Git worktree（若是 MR pipeline 自動綁定 GitLab MR）
+    - |
+      if [ -n "${CI_MERGE_REQUEST_IID:-}" ]; then
+        WT_JSON=$("$ORCA" worktree create --repo "id:${REPO_ID}" --name "$WORKTREE_NAME" --gitlab-mr "$CI_MERGE_REQUEST_IID" --json)
+      else
+        WT_JSON=$("$ORCA" worktree create --repo "id:${REPO_ID}" --name "$WORKTREE_NAME" --json)
+      fi
+      WT_ID=$(echo "$WT_JSON" | jq -r '.result.id // .id')
+      if [ -z "$WT_ID" ] || [ "$WT_ID" = "null" ]; then
+        echo "建立 Orca worktree 失敗：$WT_JSON"
+        exit 1
+      fi
+      echo "WORKTREE_ID=$WT_ID" >> orca_ci.env
+
+    # 3. 在隔離 worktree 終端執行 CI 檢查腳本
+    - "$ORCA" terminal create --worktree "id:${WT_ID}" --command "bash scripts/ci_check.sh" --json
+    - "$ORCA" terminal wait --for tui-idle --timeout-ms 180000 --json
+    - "$ORCA" terminal read --json
+
+    # 4. 寫入 worktree 檢查點紀錄
+    - "$ORCA" worktree set --worktree "id:${WT_ID}" --comment "GitLab CI pipeline #${CI_PIPELINE_ID} completed" --json
+  artifacts:
+    reports:
+      dotenv: orca_ci.env
+    when: always
+  after_script:
+    - |
+      export PATH="/opt/homebrew/bin:/usr/local/bin:$HOME/.local/bin:$PATH"
+      if [ -f orca_ci.env ]; then
+        source orca_ci.env
+        ORCA="${ORCA_CLI_COMMAND:-$(command -v orca || true)}"
+        if [ -n "${ORCA:-}" ] && [ -n "${WORKTREE_ID:-}" ]; then
+          "$ORCA" worktree rm --worktree "id:${WORKTREE_ID}" --force --json || true
+        fi
+      fi

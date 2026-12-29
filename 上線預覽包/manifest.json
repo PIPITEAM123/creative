@@ -1,0 +1,19 @@
+{
+  "name": "活動組資料庫｜Change Life Church",
+  "short_name": "活動組資料庫",
+  "description": "離線可用的活動組遊戲母庫、企劃工作表、道具倉庫與年度行事曆",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#0F291E",
+  "theme_color": "#1B4332",
+  "lang": "zh-Hant",
+  "icons": [
+    {
+      "src": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'%3E%3Crect width='192' height='192' rx='38' fill='%231B4332'/%3E%3Ctext x='50%25' y='55%25' dominant-baseline='middle' text-anchor='middle' font-family='sans-serif' font-weight='800' font-size='84' fill='%23ffffff'%3ECL%3C/text%3E%3C/svg%3E",
+      "sizes": "192x192",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

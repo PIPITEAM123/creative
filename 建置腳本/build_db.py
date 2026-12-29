@@ -4361,7 +4361,72 @@ html_template = r"""<!DOCTYPE html>
     padding: 4px 2px;
     background: transparent;
     border: none;
-  }</style>
+  }
+@media (max-width: 720px) {
+  body { padding-bottom: calc(28px + env(safe-area-inset-bottom, 0px)); }
+  .proj-bar { padding: 12px !important; }
+  .proj-row { flex-direction: column !important; align-items: stretch !important; gap: 8px !important; }
+  .proj-row > div[style*="display:flex"] { width: 100%; flex-wrap: wrap !important; }
+  .proj-fields-grid { grid-template-columns: 1fr !important; gap: 8px !important; }
+  .proj-fields-grid .pf-item { grid-column: auto !important; }
+  .out-slot-tabs, .arc-chips, .wb-tabs {
+    flex-wrap: nowrap !important;
+    overflow-x: auto !important;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+    max-width: 100%;
+    padding-bottom: 4px;
+  }
+  .out-slot-tabs::-webkit-scrollbar, .arc-chips::-webkit-scrollbar, .wb-tabs::-webkit-scrollbar { display: none; }
+  .out-slot-btn, .arc-chip, .wb-tab {
+    flex: 0 0 auto !important;
+    min-height: 40px;
+    padding: 8px 13px !important;
+    white-space: nowrap;
+  }
+  .arc-btn, .reset-btn, .btn { min-height: 40px; }
+  .arc-hero { flex-direction: column !important; align-items: flex-start !important; gap: 12px !important; padding: 16px !important; }
+  .arc-kpi-row { width: 100%; display: grid !important; grid-template-columns: repeat(3, minmax(0, 1fr)) !important; gap: 8px !important; }
+  .arc-kpi { padding: 10px 8px !important; text-align: center; }
+  .arc-kpi-val { font-size: 16px !important; }
+  .arc-events-grid { grid-template-columns: 1fr !important; }
+  .arc-detail-hdr { flex-direction: column !important; align-items: flex-start !important; padding: 14px !important; }
+  .arc-detail-actions { width: 100%; }
+  .arc-detail-actions .arc-btn { flex: 1 1 calc(50% - 4px); justify-content: center; }
+  .arc-st-actions { width: 100%; flex-wrap: wrap !important; }
+  .arc-st-actions > * { flex: 1 1 auto; justify-content: center; text-align: center; }
+  .card-actions { flex-direction: column !important; }
+  .card-actions > * { width: 100% !important; }
+  input[type="text"], input[type="search"], input[type="url"], input[type="date"], select, textarea { font-size: 16px !important; }
+  .table-wrap, .sheet-wrap { -webkit-overflow-scrolling: touch; }
+  /* Outdoor Event-Day Mobile: Station Cards */
+  .stage-bar { flex-direction: column !important; align-items: stretch !important; gap: 8px !important; padding: 10px !important; }
+  .stage-bar-left, .stage-bar-right { width: 100%; display: flex; flex-wrap: nowrap; overflow-x: auto; gap: 6px; -webkit-overflow-scrolling: touch; scrollbar-width: none; }
+  .stage-bar-left::-webkit-scrollbar, .stage-bar-right::-webkit-scrollbar { display: none; }
+  .stage-bar-left > *, .stage-bar-right > * { flex: 0 0 auto; min-height: 42px; }
+  .view-toggle { width: 100%; display: grid !important; grid-template-columns: 1fr 1fr; }
+  .view-toggle .vt-btn { min-height: 42px; justify-content: center; text-align: center; font-size: 13.5px !important; }
+  .remix-card, .game-card { padding: 16px 14px !important; gap: 10px !important; border-radius: 14px !important; }
+  .remix-card h3, .game-card h3, .game-title { font-size: 16.5px !important; line-height: 1.4 !important; }
+  .remix-card .btn, .game-card .btn, .remix-card .reset-btn { min-height: 44px !important; font-size: 14px !important; }
+  /* Outdoor Event-Day Mobile: Props Summary & Warehouse */
+  .prop-matrix { grid-template-columns: 1fr !important; gap: 10px !important; }
+  .prop-card { padding: 14px !important; font-size: 14.5px !important; line-height: 1.55 !important; }
+  .vault-table { font-size: 14px !important; }
+  .vault-table th, .vault-table td { padding: 10px 8px !important; }
+  .vault-table button, .vault-toolbar button { min-height: 42px !important; }
+  /* Outdoor Event-Day Mobile: Ops Checklist (One-Thumb Checkoff) */
+  .ops-card { padding: 14px 12px !important; border-radius: 14px !important; }
+  .ops-card h3 { font-size: 16px !important; flex-wrap: wrap; gap: 8px; }
+  .ops-progress { height: 10px !important; margin-bottom: 12px !important; }
+  .ops-item-row { align-items: center !important; gap: 8px !important; }
+  .chk-item { padding: 12px 8px !important; gap: 12px !important; font-size: 15px !important; line-height: 1.5 !important; flex: 1; }
+  .chk-item input[type="checkbox"] { width: 24px !important; height: 24px !important; margin-top: 1px !important; }
+  .chk-time { font-size: 12.5px !important; padding: 3px 8px !important; display: inline-block; margin-bottom: 2px; }
+  .ops-del-btn { min-width: 38px !important; min-height: 38px !important; display: inline-flex; align-items: center; justify-content: center; font-size: 15px !important; }
+  .modal { max-height: 92vh !important; border-radius: 16px 16px 0 0 !important; padding-bottom: calc(16px + env(safe-area-inset-bottom, 0px)) !important; }
+}
+</style>
 <link rel="manifest" href="manifest.json">
 <meta name="theme-color" content="#1B4332">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -7012,7 +7077,7 @@ async function deleteActiveProject() {
   saveProjects(); updateCartBar(); renderGames(); renderPlanView();
 }
 
-let planViewMode = "sheet"; // "sheet" | "card"
+let planViewMode = (typeof window !== "undefined" && window.innerWidth <= 720) ? "card" : "sheet"; // "sheet" | "card"
 let planSearch = "";
 let planStatusFilter = "all"; // "all" | "pending" | "done"
 
@@ -10695,7 +10760,7 @@ function openSyncModal() {
     </div>
     <div class="sync-box" style="${needsBackup ? 'background:#FFFBEB;border-color:#FDE68A;color:#92400E;' : ''}">
       <strong>${needsBackup ? "⚠️ 備份提醒：已有 " + edits + " 筆新編輯尚未匯出備份" : "✓ 目前資料狀態良好"}</strong><br/>
-      上次備份：<strong>${esc(lastLabel)}</strong>｜母庫 <strong>${GAMES.length} 款</strong>｜專案 <strong>${projects.length} 個</strong>｜道具倉庫 <strong>${typeof propVault !== "undefined" ? propVault.length : 0} 項</strong>
+      上次備份：<strong>${esc(lastLabel)}</strong>｜母庫 <strong>${GAMES.length} 款</strong>｜專案 <strong>${projects.length} 個</strong>｜道具倉庫 <strong>${(typeof propVault !== "undefined" && Array.isArray(propVault) && propVault.length) ? propVault.length : (typeof DEFAULT_PROP_VAULT_ITEMS !== "undefined" ? DEFAULT_PROP_VAULT_ITEMS.length : 0)} 項</strong>
     </div>
     <div class="sec-title">1. 匯出常駐母庫（Excel / Notion 18欄）</div>
     <button class="btn btn-primary" style="width:100%;margin-bottom:10px;" onclick="exportFullCSV()">📥 下載最新母庫 CSV（${GAMES.length} 款）</button>
@@ -11829,18 +11894,22 @@ function applyAccessSession(session) {
     if (cleaned) safeSet("activity_projects_v10", JSON.stringify(projects));
     safeSet("activity_outdoor_cleanup_v1", "1");
   }
-  if (safeGet("activity_vault_dacang_v2") !== "1" && Array.isArray(propVault)) {
-    const existingKeys = new Set(propVault.map(v => (v.name || "") + "||" + (v.location || "")));
-    let addedV = 0;
-    DEFAULT_PROP_VAULT_ITEMS.forEach(vi => {
-      const k = (vi.name || "") + "||" + (vi.location || "");
+  if (safeGet("activity_vault_dacang_v3") !== "1" && Array.isArray(propVault)) {
+    // 保留使用者自行新增或非預設大倉的道具，將舊版 150 項預設大倉無痛升級為最新 156 項（含大白箱 J~L、IKEA袋子與精準數量）
+    const customProps = propVault.filter(v => !(String(v.id || "").startsWith("PV") && String(v.notes || "").includes("學青活動組大倉物資")));
+    const merged = JSON.parse(JSON.stringify(DEFAULT_PROP_VAULT_ITEMS));
+    const existingKeys = new Set(merged.map(v => (v.name || "") + "||" + (v.location || "")));
+    customProps.forEach(cp => {
+      const k = (cp.name || "") + "||" + (cp.location || "");
       if (!existingKeys.has(k)) {
-        propVault.push(JSON.parse(JSON.stringify(vi)));
-        addedV++;
+        merged.unshift(cp);
+        existingKeys.add(k);
       }
     });
+    propVault = merged;
     safeSet("activity_vault_dacang_v2", "1");
-    if (addedV > 0) safeSet(PROP_VAULT_KEY, JSON.stringify(propVault));
+    safeSet("activity_vault_dacang_v3", "1");
+    safeSet(PROP_VAULT_KEY, JSON.stringify(propVault));
   }
   if (safeGet("activity_bigday_2cat_v1") !== "1" && Array.isArray(projects)) {
     const removeBdIds = new Set(["proj_bigday_0907_insideout", "proj_bigday_1216_xmas_star"]);
@@ -12068,10 +12137,17 @@ function renderRosterModal() {
 
 try {
   const savedVault = safeGet(PROP_VAULT_KEY);
-  if (savedVault) propVault = JSON.parse(savedVault);
+  if (savedVault) {
+    const parsed = JSON.parse(savedVault);
+    if (Array.isArray(parsed) && parsed.length > 0) propVault = parsed;
+  }
 } catch (e) { propVault = []; }
+if ((!Array.isArray(propVault) || propVault.length === 0) && typeof DEFAULT_PROP_VAULT_ITEMS !== "undefined" && Array.isArray(DEFAULT_PROP_VAULT_ITEMS)) {
+  propVault = JSON.parse(JSON.stringify(DEFAULT_PROP_VAULT_ITEMS));
+}
 let vaultSearch = "";
 let vaultCatFilter = "";
+let vaultLocFilter = "";
 let vaultStatusFilter = "";
 
 function savePropVault() {
@@ -12148,85 +12224,259 @@ function openPropImportModal() {
   body.innerHTML = `
     <div class="modal-header">
       <div>
-        <h2>📥 匯入獨立道具盤點資料</h2>
-        <div style="font-size:12px;color:var(--muted);">支援直接從 Excel / Google 試算表複製貼上，或上傳 CSV 檔案（一次性圖卡不需匯入）</div>
+        <h2>📥 匯入道具盤點資料</h2>
+        <div style="font-size:12px;color:var(--muted);">支援標準 8 欄清冊，也支援「大倉分箱欄式表」（像學青活動組-大倉物資管理 Excel 直接整張複製貼上）</div>
       </div>
       <button class="close-btn" onclick="closeModal('propImportModal')">×</button>
     </div>
-    <div style="background:#F8FAFC;border:1px solid var(--border);border-radius:12px;padding:12px;margin-bottom:12px;font-size:12.5px;color:#334155;">
-      <strong>欄位順序（Tab 或逗號分隔皆可，首列標題會自動略過）：</strong><br/>
-      <code>道具名稱 ｜ 分類 ｜ 數量 ｜ 單位 ｜ 存放位置 ｜ 狀態 ｜ 適用活動 ｜ 備註</code>
-      <div style="margin-top:8px;display:flex;gap:8px;flex-wrap:wrap;">
-        <button type="button" class="reset-btn" onclick="downloadPropTemplate()">📄 下載空白盤點範本 (.csv)</button>
-        <label class="reset-btn" style="cursor:pointer;background:var(--primary-light);color:var(--primary);">
-          📂 選擇 CSV 檔案匯入
-          <input type="file" accept=".csv,.tsv,.txt" style="display:none;" onchange="handlePropFileUpload(event)" />
+    <div style="background:var(--surface-2,#F8FAFC);border:1px solid var(--border);border-radius:12px;padding:12px;margin-bottom:12px;font-size:12.5px;color:var(--text);">
+      <div style="display:flex;gap:12px;flex-wrap:wrap;align-items:center;margin-bottom:8px;">
+        <label style="display:inline-flex;align-items:center;gap:5px;cursor:pointer;font-weight:700;">
+          <input type="radio" name="propImportFormat" value="auto" checked onchange="previewPropImport()" /> 自動辨識格式
         </label>
+        <label style="display:inline-flex;align-items:center;gap:5px;cursor:pointer;">
+          <input type="radio" name="propImportFormat" value="rows" onchange="previewPropImport()" /> 標準 8 欄清冊（每列一項）
+        </label>
+        <label style="display:inline-flex;align-items:center;gap:5px;cursor:pointer;">
+          <input type="radio" name="propImportFormat" value="columns" onchange="previewPropImport()" /> 大倉欄式分箱表（每欄一箱）
+        </label>
+      </div>
+      <div style="display:flex;gap:12px;flex-wrap:wrap;align-items:center;margin-bottom:10px;padding-top:8px;border-top:1px dashed var(--border);">
+        <span style="font-weight:700;color:var(--muted);">重複處理：</span>
+        <label style="display:inline-flex;align-items:center;gap:5px;cursor:pointer;">
+          <input type="radio" name="propImportMode" value="merge" checked onchange="previewPropImport()" /> 合併去重（同品名＋同位置更新，其餘新增）
+        </label>
+        <label style="display:inline-flex;align-items:center;gap:5px;cursor:pointer;color:var(--danger-fg,#b91c1c);">
+          <input type="radio" name="propImportMode" value="replace" onchange="previewPropImport()" /> 完全覆蓋目前道具庫
+        </label>
+      </div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;">
+        <button type="button" class="reset-btn" onclick="downloadPropTemplate()">📄 下載 8 欄盤點範本 (.csv)</button>
+        <button type="button" class="reset-btn" style="background:var(--primary-light);color:var(--primary);" onclick="const inp=document.getElementById('propCsvFileInput');if(inp){inp.value='';inp.click();}">📂 選擇 CSV／TSV 檔案匯入</button>
+        <input id="propCsvFileInput" type="file" accept=".csv,.tsv,.txt" style="position:fixed;left:-9999px;width:1px;height:1px;opacity:0;" onchange="handlePropFileUpload(event)" />
+        <button type="button" class="reset-btn" onclick="resetVaultToDefaultDacang()">🔄 同步內建大倉 156 項</button>
       </div>
     </div>
     <div class="form-field">
-      <label>或直接貼上 Excel / Google Sheets 儲存格內容：</label>
-      <textarea id="propPasteArea" style="min-height:160px;font-family:ui-monospace,monospace;font-size:12.5px;" placeholder="範例：\n大臉盆\t水類與容器\t6\t個\tB1倉庫A架\t🟢 常備可用\t嘉年華\t無破損\n角錐\t繩索與障礙\t20\t個\tB1倉庫B架\t🟢 常備可用\t嘉年華/HOORAY\t"></textarea>
+      <label>直接貼上 Excel / Google Sheets 儲存格內容：</label>
+      <textarea id="propPasteArea" style="min-height:150px;font-family:ui-monospace,monospace;font-size:12.5px;" placeholder="標準列式範例（Tab 或逗號分隔）：&#10;大臉盆&#9;水類與容器&#9;6&#9;個&#9;大白箱｜A.容器&#9;🟢 常備可用&#9;嘉年華&#9;無破損&#10;&#10;或直接全選複製「學青活動組-大倉物資管理.xlsx」的【活動道具分類】整張表貼進來！" oninput="previewPropImport()"></textarea>
     </div>
+    <div id="propImportPreview" style="font-size:12.5px;color:var(--muted);margin:6px 0 4px;min-height:20px;"></div>
     <div class="card-actions" style="margin-top:12px;">
       <button type="button" class="btn btn-outline" onclick="closeModal('propImportModal')">取消</button>
-      <button type="button" class="btn btn-primary" onclick="importPropsFromPaste()">✅ 解析並匯入道具庫</button>
+      <button type="button" class="btn btn-primary" onclick="importPropsFromPaste()">✅ 確認匯入道具庫</button>
     </div>
   `;
   document.getElementById("propImportModal").classList.add("open");
 }
 
-function parsePropLines(rawText) {
-  const lines = (rawText || "").replace(/^\uFEFF/, "").split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+function splitPropRow(line, sep) {
+  if (sep === "\t") return line.split("\t").map(c => c.trim());
+  return line.split(/,(?=(?:(?:[^"]*"){2})*[^"]*$)/).map(c => c.trim().replace(/^"|"$/g, "").replace(/""/g, '"'));
+}
+
+function parsePropNameQty(raw) {
+  const s = String(raw || "").trim();
+  const mBoard = s.match(/^(.+?)-([大小])(\d+)$/);
+  if (mBoard) return { name: `${mBoard[1]}（${mBoard[2]}）`, qty: mBoard[3], unit: "片", extraNote: "" };
+  const mStar = s.match(/^(.+?)[\*×](\d+|[nN])$/);
+  if (mStar) {
+    const q = mStar[2];
+    if (q.toLowerCase() === "n") return { name: mStar[1].trim(), qty: "多數", unit: "個", extraNote: "原表標記 *n" };
+    return { name: mStar[1].trim(), qty: q, unit: "個", extraNote: "" };
+  }
+  return { name: s, qty: "1", unit: "個", extraNote: "" };
+}
+
+function inferPropCategoryByBin(binName, itemName) {
+  const b = String(binName || "");
+  const n = String(itemName || "");
+  if (/(容器|水相關)/.test(b) || /(水桶|水槍|水管|水球|臉盆|水瓢|量杯|噴水|雨衣)/.test(n)) return "水類與容器";
+  if (/(體育|指壓板|護具)/.test(b)) {
+    if (/(繩|緞帶|角錐|封鎖線|指壓板|巧拼|護具|跳繩)/.test(n)) return "繩索與障礙";
+    if (/(計分|哨|搶答)/.test(n)) return "計時與聲光";
+    return "球類與投擲";
+  }
+  if (/(裝扮|加油棒)/.test(b)) return "場佈與桌椅";
+  if (/(哨子|搶答鈴|計分板|計步器)/.test(n)) return "計時與聲光";
+  if (/(塑膠袋|麥克筆|紙杯|紙碗|紙盤|手套|口罩|氣球|拉砲|貼紙|竹筷|橡皮筋|紙鈔|夾鏈袋|點數卡)/.test(n)) return "消耗品補充";
+  if (/(繩|封鎖線|跳繩|彈力繩|角錐|野餐墊|餐檯布|白板|展示架)/.test(n)) return "場佈與桌椅";
+  return "其他";
+}
+
+function parsePropLines(rawText, formatMode = "auto") {
+  const rawLines = (rawText || "").replace(/^\uFEFF/, "").split(/\r?\n/).filter(l => l.trim() !== "");
+  if (!rawLines.length) return [];
+  const sep = rawLines[0].includes("\t") ? "\t" : ",";
+  const matrix = rawLines.map(l => splitPropRow(l, sep));
+
+  // 自動偵測是否為「大倉欄式分箱表」（如包含 大白箱 / IKEA袋子 / A.容器 / B.裝扮 等欄位標題）
+  let useColumns = formatMode === "columns";
+  if (formatMode === "auto") {
+    const headBlob = matrix.slice(0, 2).flat().join(" ");
+    const hasBinHeader = /(大白箱|IKEA袋子|[A-L]\.[\u4e00-\u9fa5])/.test(headBlob);
+    const isStdHeader = /^(道具名稱|品名|name)$/i.test(matrix[0][0] || "");
+    if (hasBinHeader && !isStdHeader) useColumns = true;
+  }
+
   const added = [];
-  lines.forEach((line, idx) => {
-    const sep = line.includes("\t") ? "\t" : ",";
-    const cols = sep === "\t"
-      ? line.split("\t").map(c => c.trim())
-      : (line.match(/(".*?"|[^",\s]+)(?=\s*,|\s*$)|(?<=,)(?=,)|^$/g) ? line.split(/,(?=(?:(?:[^"]*"){2})*[^"]*$)/).map(c => c.trim().replace(/^"|"$/g, "").replace(/""/g, '"')) : line.split(",").map(c => c.trim()));
-    if (idx === 0 && (cols[0] === "道具名稱" || cols[0] === "品名" || cols[0].toLowerCase() === "name")) return;
+  if (useColumns) {
+    let headerRowIdx = 0;
+    const r0Blob = (matrix[0] || []).join(" ");
+    let topZoneRow = null;
+    if (/大白箱|IKEA袋子/.test(r0Blob) && matrix.length >= 2 && /[A-L]\.|常用/.test((matrix[1] || []).join(" "))) {
+      topZoneRow = matrix[0];
+      headerRowIdx = 1;
+    }
+    const headers = matrix[headerRowIdx] || [];
+    const colCount = Math.max(headers.length, topZoneRow ? topZoneRow.length : 0);
+    for (let c = 0; c < colCount; c++) {
+      const h = (headers[c] || "").trim();
+      const topH = topZoneRow ? (topZoneRow[c] || "").trim() : "";
+      const binName = h || topH;
+      if (!binName) continue;
+      let loc = binName;
+      if (binName === "常用") loc = "大倉｜常用";
+      else if (binName === "IKEA袋子" || topH === "IKEA袋子") loc = "IKEA袋子";
+      else if (!binName.includes("｜")) loc = `大白箱｜${binName}`;
+      for (let r = headerRowIdx + 1; r < matrix.length; r++) {
+        const cell = (matrix[r][c] || "").trim();
+        if (!cell) continue;
+        const parsed = parsePropNameQty(cell);
+        added.push({
+          id: "P" + String(Date.now()).slice(-5) + "_" + c + "_" + r,
+          name: parsed.name,
+          category: inferPropCategoryByBin(binName, parsed.name),
+          qty: parsed.qty,
+          unit: parsed.unit,
+          location: loc,
+          status: "🟢 常備可用",
+          usedIn: "",
+          notes: parsed.extraNote ? `${parsed.extraNote}；大倉物資匯入` : "大倉物資匯入"
+        });
+      }
+    }
+    return added;
+  }
+
+  matrix.forEach((cols, idx) => {
+    if (idx === 0 && /^(道具名稱|品名|name)$/i.test(cols[0] || "")) return;
     if (!cols[0]) return;
+    const parsedName = (!cols[2] && /[\*×]|-[大小]\d+$/.test(cols[0])) ? parsePropNameQty(cols[0]) : { name: cols[0], qty: cols[2] || "1", unit: cols[3] || "個", extraNote: "" };
     added.push({
       id: "P" + String(Date.now()).slice(-5) + idx,
-      name: cols[0] || "",
-      category: PROP_CATS.includes(cols[1]) ? cols[1] : (cols[1] || "其他"),
-      qty: cols[2] || "1",
-      unit: cols[3] || "個",
+      name: parsedName.name,
+      category: PROP_CATS.includes(cols[1]) ? cols[1] : inferPropCategoryByBin(cols[4] || "", parsedName.name),
+      qty: cols[2] || parsedName.qty || "1",
+      unit: cols[3] || parsedName.unit || "個",
       location: cols[4] || "",
       status: PROP_STATUSES.includes(cols[5]) ? cols[5] : (cols[5] || "🟢 常備可用"),
       usedIn: cols[6] || "",
-      notes: cols[7] || ""
+      notes: cols[7] || parsedName.extraNote || ""
     });
   });
   return added;
 }
 
-function importPropsFromPaste() {
+function getSelectedPropImportOpts() {
+  const fmtEl = document.querySelector('input[name="propImportFormat"]:checked');
+  const modeEl = document.querySelector('input[name="propImportMode"]:checked');
+  return {
+    format: fmtEl ? fmtEl.value : "auto",
+    mode: modeEl ? modeEl.value : "merge"
+  };
+}
+
+function applyParsedPropsToVault(parsed, mode) {
+  if (mode === "replace") {
+    propVault = parsed;
+    return { added: parsed.length, updated: 0 };
+  }
+  const keyOf = p => `${(p.name || "").trim().toLowerCase()}||${(p.location || "").trim().toLowerCase()}`;
+  const indexMap = new Map();
+  propVault.forEach((p, idx) => indexMap.set(keyOf(p), idx));
+  let added = 0, updated = 0;
+  const toPrepend = [];
+  parsed.forEach(item => {
+    const k = keyOf(item);
+    if (indexMap.has(k)) {
+      const idx = indexMap.get(k);
+      propVault[idx] = { ...propVault[idx], ...item, id: propVault[idx].id };
+      updated++;
+    } else {
+      toPrepend.push(item);
+      added++;
+    }
+  });
+  if (toPrepend.length) propVault = toPrepend.concat(propVault);
+  return { added, updated };
+}
+
+function previewPropImport() {
   const ta = document.getElementById("propPasteArea");
-  if (!ta) return;
-  const parsed = parsePropLines(ta.value);
-  if (!parsed.length) { showToast("未偵測到有效道具列，請確認格式"); return; }
-  propVault = parsed.concat(propVault);
+  const prev = document.getElementById("propImportPreview");
+  if (!ta || !prev) return;
+  const raw = ta.value || "";
+  if (!raw.trim()) { prev.textContent = ""; return; }
+  const { format, mode } = getSelectedPropImportOpts();
+  const parsed = parsePropLines(raw, format);
+  if (!parsed.length) {
+    prev.innerHTML = `<span style="color:var(--danger-fg,#b91c1c);">⚠️ 尚未偵測到有效道具，請確認格式或切換上方「標準 8 欄／大倉欄式」選項</span>`;
+    return;
+  }
+  if (mode === "replace") {
+    prev.innerHTML = `<span style="color:var(--primary);font-weight:700;">預覽：偵測到 ${parsed.length} 項道具（將覆蓋目前 ${propVault.length} 項）</span>`;
+    return;
+  }
+  const existingKeys = new Set(propVault.map(p => `${(p.name || "").trim().toLowerCase()}||${(p.location || "").trim().toLowerCase()}`));
+  let addCnt = 0, updCnt = 0;
+  parsed.forEach(item => {
+    const k = `${(item.name || "").trim().toLowerCase()}||${(item.location || "").trim().toLowerCase()}`;
+    if (existingKeys.has(k)) updCnt++; else addCnt++;
+  });
+  prev.innerHTML = `<span style="color:var(--primary);font-weight:700;">預覽：偵測到 ${parsed.length} 項道具（預計新增 ${addCnt} 項、更新 ${updCnt} 項）</span>`;
+}
+
+async function resetVaultToDefaultDacang() {
+  if (!await uiConfirm(`確定要同步為內建大倉清冊（${DEFAULT_PROP_VAULT_ITEMS.length} 項，含大白箱 A–L 與 IKEA 袋子）嗎？同品名同位置會更新為大倉最新版本，你自行新增的其他道具會保留。`)) return;
+  const res = applyParsedPropsToVault(JSON.parse(JSON.stringify(DEFAULT_PROP_VAULT_ITEMS)), "merge");
   savePropVault();
   closeModal("propImportModal");
   renderPropVault();
-  showToast(`成功匯入 ${parsed.length} 項常備道具！`);
+  showToast(`已同步大倉清冊：新增 ${res.added} 項、更新 ${res.updated} 項`);
+}
+
+async function importPropsFromPaste() {
+  const ta = document.getElementById("propPasteArea");
+  if (!ta) return;
+  const { format, mode } = getSelectedPropImportOpts();
+  const parsed = parsePropLines(ta.value, format);
+  if (!parsed.length) { showToast("未偵測到有效道具列，請確認格式"); return; }
+  if (mode === "replace" && !await uiConfirm(`確定要用這 ${parsed.length} 項完全覆蓋目前道具庫（${propVault.length} 項）嗎？`)) return;
+  const res = applyParsedPropsToVault(parsed, mode);
+  savePropVault();
+  closeModal("propImportModal");
+  renderPropVault();
+  showToast(mode === "replace" ? `已覆蓋匯入 ${res.added} 項道具！` : `匯入完成：新增 ${res.added} 項、更新 ${res.updated} 項！`);
 }
 
 function handlePropFileUpload(e) {
   const file = e.target.files && e.target.files[0];
   if (!file) return;
+  const { format, mode } = getSelectedPropImportOpts();
   const reader = new FileReader();
-  reader.onload = ev => {
-    const parsed = parsePropLines(String(ev.target.result || ""));
+  reader.onload = async ev => {
+    const parsed = parsePropLines(String(ev.target.result || ""), format);
     if (!parsed.length) { showToast("檔案中無有效道具資料"); return; }
-    propVault = parsed.concat(propVault);
+    if (mode === "replace" && !await uiConfirm(`確定要用 ${file.name}（${parsed.length} 項）覆蓋目前道具庫嗎？`)) return;
+    const res = applyParsedPropsToVault(parsed, mode);
     savePropVault();
     closeModal("propImportModal");
     renderPropVault();
-    showToast(`已從 ${file.name} 匯入 ${parsed.length} 項道具！`);
+    showToast(mode === "replace" ? `已從 ${file.name} 覆蓋匯入 ${res.added} 項！` : `已從 ${file.name} 新增 ${res.added} 項、更新 ${res.updated} 項！`);
   };
   reader.readAsText(file, "utf-8");
+  e.target.value = "";
 }
 
 function renderPropVault() {
@@ -12235,10 +12485,13 @@ function renderPropVault() {
   const totalItems = propVault.length;
   const readyCount = propVault.filter(p => (p.status || "").includes("常備")).length;
   const needAction = propVault.filter(p => (p.status || "").includes("補貨") || (p.status || "").includes("損壞")).length;
-  const totalQty = propVault.reduce((acc, p) => acc + (parseInt(p.qty, 10) || 0), 0);
+  const numericQtySum = propVault.reduce((acc, p) => acc + (parseInt(p.qty, 10) || 0), 0);
+  const multiQtyCount = propVault.filter(p => !parseInt(p.qty, 10) && String(p.qty || "").trim() !== "").length;
+  const locOptions = Array.from(new Set(propVault.map(p => (p.location || "").trim()).filter(Boolean)));
 
   const filtered = propVault.map((p, origIdx) => ({ p, origIdx })).filter(({ p }) => {
     if (vaultCatFilter && p.category !== vaultCatFilter) return false;
+    if (vaultLocFilter && (p.location || "").trim() !== vaultLocFilter) return false;
     if (vaultStatusFilter && p.status !== vaultStatusFilter) return false;
     if (vaultSearch) {
       const q = vaultSearch.toLowerCase();
@@ -12251,8 +12504,8 @@ function renderPropVault() {
   el.innerHTML = `
     <div class="vault-hero">
       <div>
-        <h2>🧰 活動組獨立道具倉庫（常備實體器材）</h2>
-        <p>因一次性紙本圖卡活動結束即丟棄，本區已與遊戲母庫完全獨立。待團隊完成實體道具盤點後，可直接從 Excel / Google Sheets 貼上或匯入 CSV 統一管理。</p>
+        <h2>🧰 活動組大倉道具倉庫（常備實體器材）</h2>
+        <p>已完整收錄「學青活動組-大倉物資管理」全部 14 區（大倉常用、大白箱 A–L、IKEA 袋子），與遊戲母庫獨立管理。支援標準 8 欄 CSV／Excel 貼上，也支援大倉欄式分箱表直接匯入去重。</p>
       </div>
       <div style="display:flex;gap:8px;flex-wrap:wrap;">
         <button class="btn btn-primary" onclick="openPropImportModal()">📥 匯入道具（Excel／CSV）</button>
@@ -12260,50 +12513,64 @@ function renderPropVault() {
       </div>
     </div>
 
+    <details style="margin:0 0 14px;background:var(--surface-2,#F8FAFC);border:1px solid var(--border);border-radius:12px;padding:10px 14px;font-size:13px;line-height:1.6;">
+      <summary style="cursor:pointer;font-weight:700;color:var(--primary);">📋 大倉道具管理原則（外借規範＆購買評估｜借用洽若晴或苡瑄）</summary>
+      <div style="margin-top:8px;display:grid;gap:8px;color:var(--text);">
+        <div><strong>【道具外借原則】</strong>活動組道具屬於教會資產，恕不外借。僅供「教會活動」使用（例如小組餐會可借，借去公司或學校不可），如需借用請先告知若晴或苡瑄。</div>
+        <div><strong>【購買道具原則】</strong>1. 價格與實用性（是否常用、耐用，或目前沒有／需取代的道具）　2. 可收納性。若想購買價格較高或較獨特的道具，請先提報給若晴或苡瑄。</div>
+      </div>
+    </details>
+
     <div class="vault-kpis">
       <div class="vault-kpi"><div class="vault-kpi-label">收錄品項數</div><div class="vault-kpi-val">${totalItems}</div></div>
       <div class="vault-kpi"><div class="vault-kpi-label">🟢 常備可用</div><div class="vault-kpi-val">${readyCount}</div></div>
       <div class="vault-kpi"><div class="vault-kpi-label">🟡 待補貨／待修</div><div class="vault-kpi-val">${needAction}</div></div>
-      <div class="vault-kpi"><div class="vault-kpi-label">總件數合計</div><div class="vault-kpi-val">${totalQty}</div></div>
+      <div class="vault-kpi"><div class="vault-kpi-label">總件數合計${multiQtyCount ? `（另有 ${multiQtyCount} 項多數）` : ""}</div><div class="vault-kpi-val">${numericQtySum}+</div></div>
     </div>
 
     <div class="vault-toolbar">
-      <input id="vaultSearchInput" class="search-input" style="padding:8px 12px;font-size:13.5px;min-width:200px;" type="search" placeholder="搜尋道具名稱、存放位置、備註..." value="${esc(vaultSearch)}" oninput="vaultSearch=this.value;_debouncedVaultRender()" />
-      <select class="sort-select" style="min-width:140px;flex:0 0 auto;" onchange="vaultCatFilter=this.value;renderPropVault()">
+      <input id="vaultSearchInput" class="search-input" style="padding:8px 12px;font-size:13.5px;min-width:190px;" type="search" placeholder="搜尋道具名稱、箱號、備註..." value="${esc(vaultSearch)}" oninput="vaultSearch=this.value;_debouncedVaultRender()" />
+      <select class="sort-select" style="min-width:150px;flex:0 0 auto;" onchange="vaultLocFilter=this.value;renderPropVault()">
+        <option value="">全部箱號／位置（${locOptions.length}）</option>
+        ${locOptions.map(loc => `<option value="${esc(loc)}" ${vaultLocFilter === loc ? "selected" : ""}>${esc(loc)}</option>`).join("")}
+      </select>
+      <select class="sort-select" style="min-width:130px;flex:0 0 auto;" onchange="vaultCatFilter=this.value;renderPropVault()">
         <option value="">全部分類</option>
         ${PROP_CATS.map(c => `<option value="${c}" ${vaultCatFilter === c ? "selected" : ""}>${c}</option>`).join("")}
       </select>
-      <select class="sort-select" style="min-width:140px;flex:0 0 auto;" onchange="vaultStatusFilter=this.value;renderPropVault()">
+      <select class="sort-select" style="min-width:130px;flex:0 0 auto;" onchange="vaultStatusFilter=this.value;renderPropVault()">
         <option value="">全部狀態</option>
         ${PROP_STATUSES.map(s => `<option value="${s}" ${vaultStatusFilter === s ? "selected" : ""}>${s}</option>`).join("")}
       </select>
-      <button class="btn btn-primary" style="padding:8px 14px;font-size:13px;" onclick="addVaultPropRow()">＋ 新增單筆</button> <button type="button" class="btn btn-outline" style="flex:0 0 auto;background:#fff;" onclick="openPackingCheckModal()">出車裝箱⇄撤場清點</button>
+      <button class="btn btn-primary" style="padding:8px 14px;font-size:13px;" onclick="addVaultPropRow()">＋ 新增單筆</button>
+      <button type="button" class="btn btn-outline" style="flex:0 0 auto;" onclick="openPackingCheckModal()">出車裝箱⇄撤場清點</button>
       <button class="btn btn-outline" style="padding:8px 14px;font-size:13px;" onclick="exportVaultCsv()">📤 匯出 CSV</button>
     </div>
 
     ${totalItems === 0 ? `
       <div class="vault-empty">
         <div class="vault-empty-icon">📦</div>
-        <h3>道具倉庫已獨立就緒，等待盤點資料匯入</h3>
-        <p>目前尚未匯入任何常備道具（已自動排除過往一次性丟棄的圖卡）。盤點完成後，可直接貼上 Excel 表格、上傳 CSV，或先下載標準盤點範本。</p>
+        <h3>道具倉庫已就緒，等待盤點資料匯入</h3>
+        <p>可直接貼上 Excel 表格、上傳 CSV，或匯入內建的大倉 156 項清冊。</p>
         <div class="vault-empty-actions">
           <button class="btn btn-primary" onclick="openPropImportModal()">📥 貼上 Excel ／ 匯入 CSV</button>
-          <button class="btn btn-outline" onclick="downloadPropTemplate()">📄 下載標準盤點範本 CSV</button>
-          <button class="btn btn-outline" onclick="addVaultPropRow()">＋ 先手動新增一筆測試</button>
+          <button class="btn btn-outline" onclick="resetVaultToDefaultDacang()">🔄 載入內建大倉 156 項</button>
+          <button class="btn btn-outline" onclick="addVaultPropRow()">＋ 手動新增一筆</button>
         </div>
       </div>
     ` : `
+      <div style="font-size:12.5px;color:var(--muted);margin:0 0 8px;">目前顯示 <strong>${filtered.length}</strong> / ${totalItems} 項道具${vaultLocFilter ? `（位置：${esc(vaultLocFilter)}）` : ""}</div>
       <div class="vault-table-wrap">
         <table class="vault-table">
           <thead>
             <tr>
               <th style="width:180px;">道具名稱</th>
               <th style="width:130px;">分類</th>
-              <th style="width:72px;">數量</th>
-              <th style="width:64px;">單位</th>
-              <th style="width:145px;">存放位置</th>
+              <th style="width:76px;">數量</th>
+              <th style="width:62px;">單位</th>
+              <th style="width:155px;">存放位置</th>
               <th style="width:130px;">狀態</th>
-              <th style="width:135px;">適用活動</th>
+              <th style="width:130px;">適用活動</th>
               <th>備註</th>
               <th style="width:46px;"></th>
             </tr>
@@ -12317,9 +12584,9 @@ function renderPropVault() {
                     ${PROP_CATS.map(c => `<option ${p.category === c ? "selected" : ""}>${c}</option>`).join("")}
                   </select>
                 </td>
-                <td><input class="vault-inp" type="number" min="0" value="${esc(p.qty)}" oninput="updateVaultProp(${origIdx},'qty',this.value)" /></td>
+                <td><input class="vault-inp" type="text" inputmode="numeric" value="${esc(p.qty)}" oninput="updateVaultProp(${origIdx},'qty',this.value)" /></td>
                 <td><input class="vault-inp" value="${esc(p.unit)}" placeholder="個" oninput="updateVaultProp(${origIdx},'unit',this.value)" /></td>
-                <td><input class="vault-inp" value="${esc(p.location)}" placeholder="例：B1倉庫A架" oninput="updateVaultProp(${origIdx},'location',this.value)" /></td>
+                <td><input class="vault-inp" value="${esc(p.location)}" placeholder="例：大白箱｜A.容器" oninput="updateVaultProp(${origIdx},'location',this.value)" /></td>
                 <td>
                   <select class="vault-inp" onchange="updateVaultProp(${origIdx},'status',this.value)">
                     ${PROP_STATUSES.map(s => `<option ${p.status === s ? "selected" : ""}>${s}</option>`).join("")}

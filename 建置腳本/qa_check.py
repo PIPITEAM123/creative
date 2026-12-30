@@ -215,6 +215,12 @@ process.stdin.on("end", () => {
     else:
         print("  [PASS] Zero split-brain body.dark-mode selectors")
 
+    rogue_bp = re.findall(r"@media\s*\([^)]*(?:640px|820px)[^)]*\)", css_blocks)
+    if rogue_bp:
+        errors.append(f"Found {len(rogue_bp)} rogue @media breakpoints (use 3-tier 720px/959px/960px only)")
+    else:
+        print("  [PASS] Clean 3-tier @media breakpoints verified (0 rogue 640px/820px)")
+
     raw_z = re.findall(r"z-index:\s*(\d+)\b", css_blocks)
     if raw_z:
         errors.append(f"Found {len(raw_z)} hardcoded numeric z-index values: {sorted(set(raw_z))}")

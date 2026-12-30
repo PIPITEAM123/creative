@@ -190,10 +190,11 @@ process.stdin.on("end", () => {
       hasTripAndArcs: Boolean(p.propTrip && p.customArchives && p.archivePatches),
       legacyPruned: localStorage.getItem("activity_projects_v3") === null && localStorage.getItem("activity_vault_dacang_v2") === null,
       hasCloudSync: typeof cloudPushSnapshot === "function" && typeof cloudPullSnapshot === "function",
-      safeHrefBlocksJs: safeHref("javascript:alert(1)") === "#" && safeHref("https://example.com") === "https://example.com"
+      safeHrefBlocksJs: safeHref("javascript:alert(1)") === "#" && safeHref("https://example.com") === "https://example.com",
+      safeSetNoFalseQuota: (() => { safeSet("_qa_test_k", "1"); safeRemove("_qa_test_k"); return !String(document.getElementById("toast").textContent || "").includes("儲存空間已滿"); })()
     };
   })()`, ctx);
-  if (res.baseGames !== 152 || res.totalGames < 169 || res.props < 156 || res.payloadVer !== 5 || !res.hasTripAndArcs || !res.legacyPruned || !res.hasCloudSync || !res.safeHrefBlocksJs) {
+  if (res.baseGames !== 152 || res.totalGames < 169 || res.props < 156 || res.payloadVer !== 5 || !res.hasTripAndArcs || !res.legacyPruned || !res.hasCloudSync || !res.safeHrefBlocksJs || !res.safeSetNoFalseQuota) {
     console.error("Smoke test failed:", JSON.stringify(res));
     process.exit(1);
   }

@@ -5167,15 +5167,19 @@ const _debouncedPickerRender = debounce(() => {
 function safeSet(k, v) {
   try {
     window.localStorage.setItem(k, v);
-    _debouncedStorageMeter();
   } catch (e) {
     memStore[k] = v;
-    const now = Date.now();
-    if (now - _quotaWarnedAt > 8000) {
-      _quotaWarnedAt = now;
-      if (typeof showToast === "function") {
-        showToast("瀏覽器儲存空間已滿（約 5MB 上限）！請立即點「同步／匯出」備份 JSON，或刪減圖片以免資料遺失。");
+    const isQuota = Boolean(e && (e.name === "QuotaExceededError" || e.name === "NS_ERROR_DOM_QUOTA_REACHED" || e.code === 22 || e.code === 1014));
+    if (isQuota) {
+      const now = Date.now();
+      if (now - _quotaWarnedAt > 8000) {
+        _quotaWarnedAt = now;
+        if (typeof showToast === "function") {
+          showToast("瀏覽器儲存空間已滿（約 5MB 上限）！請立即點「雲端同步」備份資料，或刪減附圖以免資料遺失。");
+        }
       }
+    } else {
+      console.warn("[activity-db] safeSet fallback:", k, e);
     }
   }
 }

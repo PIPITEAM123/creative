@@ -1,0 +1,150 @@
+#!/usr/bin/env python3
+"""Automated QA quality gate for 活動組資料庫 (local & GitHub Actions)."""
+import json
+import re
+import shutil
+import subprocess
+import sys
+from collections import Counter
+from pathlib import Path
+
+EXPECTED_GAMES = 152
+EXPECTED_PROPS = 156
+REQUIRED_HUBS = ["outdoor", "bigday", "escape", "archives", "props", "calendar", "meetings"]
+DEAD_PACKING_FNS = [
+    "getActivePackingKey", "ensurePackingItems", "renderPackingCheckModal",
+    "addPackingItem", "updatePackingBox", "togglePackingFlag",
+    "deletePackingItem", "copyPackingMissingText",
+]
+
+
+def run_qa(html_path: Path, check_pwa: bool = False) -> None:
+    errors = []
+
+    if not html_path.exists():
+        print(f"[FAIL] HTML file not found: {html_path}")
+        sys.exit(1)
+
+    html = html_path.read_text(encoding="utf-8")
+    print(f"Checking: {html_path} ({len(html.encode('utf-8')):,} bytes)")
+
+    # 1. Master games count
+    m_games = re.search(r"const BASE_GAMES = (\[.*?\]);\n", html, re.S)
+    if not m_games:
+        errors.append("Missing embedded BASE_GAMES JSON")
+    else:
+        games = json.loads(m_games.group(1).replace("<\\/", "</"))
+        if len(games) != EXPECTED_GAMES:
+            errors.append(f"Expected {EXPECTED_GAMES} games, found {len(games)}")
+        else:
+            print(f"  [PASS] Master games: {len(games)}")
+
+    # 2. Warehouse props count & zero '其他'
+    m_props = re.search(r"const DEFAULT_PROP_VAULT_ITEMS = (\[.*?\]);", html, re.S)
+    if not m_props:
+        errors.append("Missing embedded DEFAULT_PROP_VAULT_ITEMS JSON")
+    else:
+        props = json.loads(m_props.group(1).replace("<\\/", "</"))
+        if len(props) < EXPECTED_PROPS:
+            errors.append(f"Expected >= {EXPECTED_PROPS} warehouse props, found {len(props)}")
+        else:
+            others = [p for p in props if p.get("category") == "其他"]
+            if others:
+                errors.append(f"Found {len(others)} warehouse props categorized as '其他'")
+            else:
+                print(f"  [PASS] Warehouse props: {len(props)} items (0 in '其他')")
+
+    # 3. Zero duplicate static HTML IDs & zero duplicate tbMoreToolsWrap
+    body_only = re.sub(r"<script[\s\S]*?</script>", "", html)
+    static_ids = re.findall(r'\bid="([^"]+)"', body_only)
+    dups = {k: v for k, v in Counter(static_ids).items() if v > 1}
+    if dups:
+        errors.append(f"Duplicate static HTML IDs found: {dups}")
+    tb_dups = len(re.findall(r'id="tbMoreToolsWrap"', html))
+    if tb_dups:
+        errors.append(f"Found {tb_dups} legacy id='tbMoreToolsWrap' occurrences")
+    if not dups and not tb_dups:
+        print("  [PASS] Static HTML IDs unique (0 duplicates)")
+
+    # 4. Zero unsafe single-quoted '${esc(...)}'
+    bad_esc = re.findall(r"'\$\{esc\([^)]+\)\}'", html)
+    if bad_esc:
+        errors.append(f"Found {len(bad_esc)} unsafe single-quoted '${{esc(...)}}' patterns (use escJs)")
+    else:
+        print("  [PASS] Zero unsafe single-quoted esc() patterns")
+
+    # 5. Zero dead legacy packing modal functions
+    dead_found = [fn for fn in DEAD_PACKING_FNS if re.search(rf"\bfunction\s+{fn}\b", html)]
+    if dead_found:
+        errors.append(f"Dead legacy packing functions still present: {dead_found}")
+    else:
+        print("  [PASS] Zero legacy packing modal dead code")
+
+    # 6. All 7 hubs wired
+    missing_hubs = [h for h in REQUIRED_HUBS if f'"{h}"' not in html]
+    if missing_hubs:
+        errors.append(f"Missing hub keys: {missing_hubs}")
+    else:
+        print(f"  [PASS] All {len(REQUIRED_HUBS)} hubs present")
+
+    # 7. Privacy check: no leaked Taiwan mobile numbers in HTML
+    phone_hits = re.findall(r"(?<!\d)09\d{2}-?\d{3}-?\d{3}(?!\d)", html)
+    # Exclude harmless false positives inside Base64 image data URIs
+    html_no_b64 = re.sub(r"data:image/[a-zA-Z0-9+/=;,-]+", "", html)
+    phone_hits = re.findall(r"(?<!\d)09\d{2}-?\d{3}-?\d{3}(?!\d)", html_no_b64)
+    # Ignore the GitHub repo handle a0952388847-spec
+    phone_hits = [p for p in phone_hits if p != "0952388847"]
+    if phone_hits:
+        errors.append(f"Potential personal phone numbers leaked: {phone_hits[:5]}")
+    else:
+        print("  [PASS] Privacy check: 0 leaked mobile phone numbers")
+
+    # 8. JS syntax verification via Node.js
+    node_bin = shutil.which("node")
+    if node_bin:
+        scripts = re.findall(r"<script>([\s\S]*?)</script>", html)
+        for idx, js in enumerate(scripts, 1):
+            cmd = [node_bin, "-e", "let s='';process.stdin.on('data',d=>s+=d);process.stdin.on('end',()=>{new Function(s);});"]
+            res = subprocess.run(cmd, input=js.encode("utf-8"), capture_output=True)
+            if res.returncode != 0:
+                errors.append(f"JS syntax error in <script> #{idx}: {res.stderr.decode('utf-8', 'replace')[:300]}")
+        if not any("JS syntax error" in e for e in errors):
+            print(f"  [PASS] Node.js JS syntax verified ({len(scripts)} script block(s))")
+    else:
+        print("  [WARN] node not found; skipped JS syntax check")
+
+    # 9. Optional PWA bundle check
+    if check_pwa:
+        pub_dir = html_path.parent
+        for req in ["manifest.json", "sw.js", "robots.txt", ".nojekyll"]:
+            if not (pub_dir / req).exists():
+                errors.append(f"Missing PWA/Pages file: {pub_dir / req}")
+        mf = pub_dir / "manifest.json"
+        if mf.exists():
+            try:
+                json.loads(mf.read_text(encoding="utf-8"))
+                print("  [PASS] PWA bundle files & manifest.json valid")
+            except Exception as exc:
+                errors.append(f"Invalid manifest.json: {exc}")
+
+    if errors:
+        print("\n=== QA GATE FAILED ===")
+        for e in errors:
+            print(f"  [FAIL] {e}")
+        sys.exit(1)
+
+    print("\n=== QA GATE PASSED (ALL CHECKS GREEN) ===")
+
+
+if __name__ == "__main__":
+    if len(sys.argv) > 1:
+        target = Path(sys.argv[1])
+        run_qa(target, check_pwa="--pwa" in sys.argv)
+    else:
+        # Default: repo root 上線預覽包/index.html or local output/
+        repo_target = Path(__file__).resolve().parent.parent / "上線預覽包" / "index.html"
+        local_target = Path(__file__).resolve().parent.parent / "output" / "活動組遊戲速查工具.html"
+        if repo_target.exists():
+            run_qa(repo_target, check_pwa=True)
+        else:
+            run_qa(local_target, check_pwa=False)

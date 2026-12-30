@@ -15,7 +15,7 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
-  deploy:
+  qa-and-deploy:
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
@@ -23,6 +23,8 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+      - name: Run Automated QA Quality Gate
+        run: python3 "建置腳本/qa_check.py" "上線預覽包/index.html" --pwa
       - name: Setup Pages
         uses: actions/configure-pages@v5
       - name: Upload artifact

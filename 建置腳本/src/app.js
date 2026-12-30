@@ -1860,7 +1860,7 @@ function writeBackToMaster(uid) {
         <span style="color:var(--muted);">請核對下方資料無誤後，再按下「✅ 再次確認・正式寫入母庫」按鈕完成入庫。</span>
       </div>
       ${dups.length ? `
-        <div style="padding:10px 12px;border-radius:10px;margin-bottom:12px;background:#FFFBEB;border:1px solid #FDE68A;font-size:12.5px;color:#92400E;">
+        <div style="padding:10px 12px;border-radius:10px;margin-bottom:12px;background:var(--warn-bg);border:1px solid #FDE68A;font-size:12.5px;color:var(--warn-fg);">
           <strong>⚠️ 防重複提醒：母庫中已有名稱相近的遊戲</strong><br/>
           ${dups.map(d => `• ${esc(d.id)} ${esc(d.name)}（${esc(d.category || "")}）`).join("<br/>")}
         </div>
@@ -1905,7 +1905,7 @@ function openConfirmBigDayToMaster(actId) {
         <span style="color:var(--muted);">確認後此段活動企劃將永久收錄至 BIG DAY 母庫，未來開新企劃可直接套用或被全站搜尋找到。</span>
       </div>
       ${dups.length ? `
-        <div style="padding:10px 12px;border-radius:10px;margin-bottom:12px;background:#FFFBEB;border:1px solid #FDE68A;font-size:12.5px;color:#92400E;">
+        <div style="padding:10px 12px;border-radius:10px;margin-bottom:12px;background:var(--warn-bg);border:1px solid #FDE68A;font-size:12.5px;color:var(--warn-fg);">
           <strong>⚠️ 防重複提醒：BIG DAY 母庫中已有相近名稱</strong><br/>
           ${dups.map(d => `• ${esc(d.id)} ${esc(d.name)}`).join("<br/>")}
         </div>
@@ -2064,7 +2064,7 @@ function openConfirmEscapeToMaster(modeKind, sheetKey) {
         <span style="color:var(--muted);">已自動整理目前分頁「${esc(tabName)}」的重點內容，請核對或微調後再按下確認入庫。</span>
       </div>
       ${dups.length ? `
-        <div style="padding:10px 12px;border-radius:10px;margin-bottom:12px;background:#FFFBEB;border:1px solid #FDE68A;font-size:12.5px;color:#92400E;">
+        <div style="padding:10px 12px;border-radius:10px;margin-bottom:12px;background:var(--warn-bg);border:1px solid #FDE68A;font-size:12.5px;color:var(--warn-fg);">
           <strong>⚠️ 防重複提醒：密室母庫中已有相近名稱</strong><br/>
           ${dups.map(d => `• ${esc(d.id)} ${esc(d.name)}`).join("<br/>")}
         </div>
@@ -2578,7 +2578,7 @@ function buildPlanRatioDashboardHtml(items) {
     `<span><i class="ratio-dot" style="background:${s.color}"></i>${s.label} ${sCnt[s.k]}</span>`
   ).join("");
   const bigTotal = sCnt["大關卡"] + sCnt["全體大對抗"];
-  const sWarn = bigTotal > 0 ? `<span class="ratio-warn" style="background:#DCFCE7;color:#166534;">含 ${bigTotal} 個大關</span>` : "";
+  const sWarn = bigTotal > 0 ? `<span class="ratio-warn" style="background:#DCFCE7;color:var(--ok-fg);">含 ${bigTotal} 個大關</span>` : "";
 
   return `
     <div class="ratio-grid" id="planRatioGrid">
@@ -3322,7 +3322,7 @@ function openTsvPasteModal() {
     <div style="font-size:12.5px;color:var(--muted);margin-bottom:8px;line-height:1.5;">
       請從 Excel 或 Google 試算表複製多列資料後貼在下方，系統會依照「<strong>${esc(stageText)}</strong>」目前畫面的 ${schema.length} 個欄位順序解析（支援儲存格內換行，第一列若是標題會自動略過）：
     </div>
-    <div style="font-size:11.5px;background:#F4F9F6;border:1px solid var(--border);border-radius:8px;padding:8px;margin-bottom:10px;color:#1B4332;line-height:1.5;">
+    <div style="font-size:11.5px;background:var(--surface-soft);border:1px solid var(--border);border-radius:8px;padding:8px;margin-bottom:10px;color:#1B4332;line-height:1.5;">
       <strong>欄位順序：</strong>${esc(colNames)}
     </div>
     <textarea id="tsvPasteArea" style="width:100%;min-height:170px;border:1px solid var(--border);border-radius:10px;padding:10px;font-family:monospace;font-size:12.5px;" placeholder="在這裡按 Cmd+V / Ctrl+V 貼上從 Excel 複製的多列內容..."></textarea>
@@ -3761,10 +3761,10 @@ function renderNativeBigDayView(proj) {
                 <td><input class="cell-inp" value="${esc(r.note)}" oninput="bdBudgetSet('${escJs(r.id)}','note',this.value)" /></td>
               </tr>
             `).join("")}
-            <tr style="background:#F4F9F6;font-weight:800;">
+            <tr style="background:var(--surface-soft);font-weight:800;">
               <td></td>
               <td style="padding:8px 10px;">預算</td>
-              <td style="padding:8px 10px;color:#92400E;" id="bdBudgetTotalVal">$${sum.toLocaleString()}</td>
+              <td style="padding:8px 10px;color:var(--warn-fg);" id="bdBudgetTotalVal">$${sum.toLocaleString()}</td>
               <td style="padding:8px 10px;color:var(--muted);">-</td>
               <td style="padding:8px 10px;color:var(--muted);">-</td>
               <td style="padding:8px 10px;color:var(--muted);">-</td>
@@ -3784,7 +3784,7 @@ function renderNativeBigDayView(proj) {
       </div>
       <textarea class="doc-act-body" style="min-height:54px;margin-bottom:8px;background:#FAFCFB;font-weight:600;" placeholder="主持人規則..." oninput="bdSet('hostRule',this.value)">${esc(d.hostRule)}</textarea>
       <div class="doc-q-row" style="margin-bottom:10px;">
-        <span class="doc-q-num" style="min-width:48px;color:#0369A1;">示範</span>
+        <span class="doc-q-num" style="min-width:48px;color:var(--info-fg);">示範</span>
         <input class="doc-inline-inp" value="${esc(d.demoQ)}" oninput="bdSet('demoQ',this.value)" />
       </div>
       ${(d.mainQs || []).map((q, i) => `
@@ -4032,7 +4032,7 @@ function openGsAddSheetModal() {
   const proj = getActiveProject();
   if (!proj) return;
   const cards = ESCAPE_SHEET_BLOCKS.map(b => `
-    <div style="border:1.5px solid var(--border);border-radius:12px;padding:12px 14px;background:#fff;display:flex;align-items:center;justify-content:space-between;gap:12px;">
+    <div style="border:1.5px solid var(--border);border-radius:12px;padding:12px 14px;background:var(--card);display:flex;align-items:center;justify-content:space-between;gap:12px;">
       <div>
         <div style="font-weight:800;font-size:14px;color:var(--ink);">${esc(b.title)}</div>
         <div style="font-size:12px;color:var(--muted);margin-top:2px;">${esc(b.desc)}</div>
@@ -4324,7 +4324,7 @@ function renderGenericEscapeSheetsView(proj) {
 
     <div class="wb-tabs">
       ${sheets.map((s, idx) => `<button type="button" class="wb-tab ${idx === activeGenericSheetIdx ? "active" : ""}" onclick="switchGenericSheet(${idx})">${idx + 1}. ${esc(s.name)}</button>`).join("")}
-      <button type="button" class="wb-tab" style="background:#FFF8EB;color:#92400E;border-color:#FCD34D;" onclick="openGsAddSheetModal()">＋ 新增分頁（積木）</button>
+      <button type="button" class="wb-tab" style="background:#FFF8EB;color:var(--warn-fg);border-color:var(--warn-border);" onclick="openGsAddSheetModal()">＋ 新增分頁（積木）</button>
     </div>
     <div class="wb-body">
       <div class="wb-sub-title" style="margin-top:0;flex-wrap:wrap;gap:10px;">
@@ -4334,7 +4334,7 @@ function renderGenericEscapeSheetsView(proj) {
             <button type="button" class="reset-btn" style="font-size:11.5px;padding:4px 9px;white-space:nowrap;display:inline-flex;align-items:center;gap:4px;" onclick="gsRenameSheet(${activeGenericSheetIdx})" title="重新命名此分頁">✎ 改名</button>
             <button type="button" class="reset-btn" style="font-size:11.5px;padding:4px 8px;white-space:nowrap;" onclick="gsMoveSheet(${activeGenericSheetIdx},-1)" ${activeGenericSheetIdx <= 0 ? "disabled" : ""} title="分頁往左移">←</button>
             <button type="button" class="reset-btn" style="font-size:11.5px;padding:4px 8px;white-space:nowrap;" onclick="gsMoveSheet(${activeGenericSheetIdx},1)" ${activeGenericSheetIdx >= sheets.length - 1 ? "disabled" : ""} title="分頁往右移">→</button>
-            <button type="button" class="reset-btn" style="font-size:11.5px;padding:4px 9px;white-space:nowrap;display:inline-flex;align-items:center;gap:4px;color:#B91C1C;border-color:#FECACA;background:#FEF2F2;" onclick="gsDeleteSheet(${activeGenericSheetIdx})" title="刪除此分頁（支援5秒復原）">🗑️ 刪分頁</button>
+            <button type="button" class="reset-btn" style="font-size:11.5px;padding:4px 9px;white-space:nowrap;display:inline-flex;align-items:center;gap:4px;color:var(--danger-fg);border-color:#FECACA;background:#FEF2F2;" onclick="gsDeleteSheet(${activeGenericSheetIdx})" title="刪除此分頁（支援5秒復原）">🗑️ 刪分頁</button>
           </div>
         </div>
         <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;">
@@ -4344,7 +4344,7 @@ function renderGenericEscapeSheetsView(proj) {
           <button type="button" class="btn btn-primary" style="flex:0 0 auto;padding:5px 11px;font-size:12px;white-space:nowrap;" onclick="gsRowAdd(${activeGenericSheetIdx})">＋ 新增一列</button>
         </div>
       </div>
-      ${sh.note ? `<div style="margin:0 0 10px;padding:9px 13px;background:#EEF2FF;border:1px solid #C7D2FE;border-left:4px solid #4F46E5;border-radius:10px;font-size:12.5px;color:#312E81;display:flex;align-items:flex-start;justify-content:space-between;gap:10px;line-height:1.55;"><span>${esc(sh.note)}</span><button type="button" class="reset-btn" style="flex-shrink:0;font-size:11px;padding:2px 8px;background:#fff;" onclick="gsEditNote(${activeGenericSheetIdx})">編輯</button></div>` : ""}
+      ${sh.note ? `<div style="margin:0 0 10px;padding:9px 13px;background:var(--info-bg);border:1px solid #C7D2FE;border-left:4px solid #4F46E5;border-radius:10px;font-size:12.5px;color:#312E81;display:flex;align-items:flex-start;justify-content:space-between;gap:10px;line-height:1.55;"><span>${esc(sh.note)}</span><button type="button" class="reset-btn" style="flex-shrink:0;font-size:11px;padding:2px 8px;background:var(--card);" onclick="gsEditNote(${activeGenericSheetIdx})">編輯</button></div>` : ""}
       <div style="display:flex;align-items:center;gap:8px;margin:0 0 8px;flex-wrap:wrap;">
         <input type="text" class="sheet-search" style="max-width:300px;flex:1 1 200px;" value="${esc(gsFilterQuery)}" placeholder="篩選本表關鍵字（道具、負責人、內容…）" oninput="onGsFilterInput(this.value)" />
         <span id="gsFilterStat" style="font-size:12px;color:var(--muted);font-weight:600;">共 ${(sh.rows || []).length} 列</span>
@@ -4770,7 +4770,7 @@ function openPropCompareModal() {
       <button class="close-btn" onclick="closeModal('projModal')">×</button>
     </div>
     ${vaultEmpty ? `
-      <div style="padding:10px 12px;border-radius:10px;margin-bottom:12px;background:#EFF6FF;border:1px solid #BFDBFE;font-size:12.5px;color:#1E3A8A;display:flex;align-items:center;justify-content:space-between;gap:10px;">
+      <div style="padding:10px 12px;border-radius:10px;margin-bottom:12px;background:var(--info-bg);border:1px solid #BFDBFE;font-size:12.5px;color:var(--info-fg);display:flex;align-items:center;justify-content:space-between;gap:10px;">
         <span>目前「道具倉庫」尚未匯入常備道具，以下先幫你彙整本屆所有關卡的道具清單；未來匯入道具倉庫後就會自動亮綠燈比對！</span>
         <button type="button" class="btn btn-outline" style="flex:0 0 auto;white-space:nowrap;padding:5px 10px;font-size:12px;" onclick="closeModal('projModal');switchHub('props');">前往道具倉庫</button>
       </div>
@@ -4793,7 +4793,7 @@ function openPropCompareModal() {
           ${buyArr.map(r => `<tr><td><strong>${esc(r.name)}</strong></td><td>${esc(r.stations.join("、"))}</td></tr>`).join("")}
         </tbody>
       </table>
-    ` : `<div style="font-size:13px;color:#166534;padding:6px 0;">✓ 全部道具皆已在倉庫中，無需額外採購！</div>`}
+    ` : `<div style="font-size:13px;color:var(--ok-fg);padding:6px 0;">✓ 全部道具皆已在倉庫中，無需額外採購！</div>`}
 
     <div class="card-actions" style="margin-top:14px;">
       <button type="button" class="btn btn-outline" onclick="closeModal('projModal')">關閉</button>
@@ -4921,7 +4921,7 @@ function renderFastReviewBody() {
     document.getElementById("projModalBody").innerHTML = `
       <div class="modal-header"><h2>🎯 開會快審模式</h2><button class="close-btn" onclick="closeModal('projModal')">×</button></div>
       <div style="text-align:center;padding:28px 16px;">
-        <div style="font-size:18px;font-weight:800;color:#166534;margin-bottom:8px;">✅ 目前條件下已全部審核完成！</div>
+        <div style="font-size:18px;font-weight:800;color:var(--ok-fg);margin-bottom:8px;">✅ 目前條件下已全部審核完成！</div>
         <div style="font-size:13.5px;color:var(--muted);margin-bottom:14px;">共 ${approvedCnt} / ${total} 關已通過審核。</div>
         <button class="btn btn-outline" onclick="_fastRevOnlyPending=false;_fastRevIdx=0;renderFastReviewBody();">檢視全部關卡</button>
         <button class="btn btn-primary" onclick="closeModal('projModal');openMeetingHomeworkModal();">📋 產出散會功課公告</button>
@@ -4961,7 +4961,7 @@ function renderFastReviewBody() {
         <span class="fast-rev-tag ${(x.stationScale === "大關卡") ? "scale-badge-big" : ((x.stationScale === "全體大對抗") ? "scale-badge-all" : "")}">${esc(getItemScale(x))}</span>
         <span class="fast-rev-tag">🕒 ${esc(x.duration || 5)} 分鐘</span>
         <span class="fast-rev-tag">👥 建議 ${esc(x.hostCount || x.hosts || 2)} 人</span>
-        ${x.water ? `<span class="fast-rev-tag" style="background:#E0F2FE;color:#0369A1;">💧 會玩水</span>` : `<span class="fast-rev-tag">無水</span>`}
+        ${x.water ? `<span class="fast-rev-tag" style="background:#E0F2FE;color:var(--info-fg);">💧 會玩水</span>` : `<span class="fast-rev-tag">無水</span>`}
       </div>
       <div class="mobile-brief-sec" style="margin-top:8px;">
         <h4>玩法步驟與規則</h4>
@@ -5139,7 +5139,7 @@ function renderIdeaSpinnerBody() {
       <h2>✨ 腦袋空了・開會抽靈感</h2>
       <button class="close-btn" onclick="closeModal('projModal')">×</button>
     </div>
-    <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:10px 12px;border-radius:12px;background:#F8FAFC;border:1px solid #E2E8F0;">
+    <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:10px 12px;border-radius:12px;background:var(--surface-soft);border:1px solid #E2E8F0;">
       <label class="owner-chip ${_ideaFilters.ready ? "active" : ""}" onclick="_ideaFilters.ready=!_ideaFilters.ready;renderIdeaSpinnerBody();">3年以上未玩</label>
       <label class="owner-chip ${_ideaFilters.noWater ? "active" : ""}" onclick="_ideaFilters.noWater=!_ideaFilters.noWater;renderIdeaSpinnerBody();">不玩水（乾地）</label>
       <label class="owner-chip ${_ideaFilters.solo ? "active" : ""}" onclick="_ideaFilters.solo=!_ideaFilters.solo;renderIdeaSpinnerBody();">單隊可玩</label>
@@ -5157,7 +5157,7 @@ function renderIdeaSpinnerBody() {
             <div style="font-size:11.5px;color:var(--muted);font-weight:700;">${esc(g.id)} ｜ ${esc(g.category)} ｜ ${esc(g.mode)}</div>
             <h4>${esc(g.name)}</h4>
             <p>${esc((g.summary || g.rules || "").slice(0, 110))}${(g.summary || g.rules || "").length > 110 ? "..." : ""}</p>
-            <div style="font-size:11.5px;color:#475569;"><strong>道具：</strong>${esc(g.props || "無")}</div>
+            <div style="font-size:11.5px;color:var(--muted);"><strong>道具：</strong>${esc(g.props || "無")}</div>
             <button type="button" class="btn btn-primary" style="margin-top:4px;padding:7px 10px;font-size:12.5px;" onclick="pickIdeaIntoProject('${escJs(g.id)}')">＋ 加入本屆企劃並指派負責同工</button>
           </div>
         `).join("")}
@@ -5258,7 +5258,7 @@ function renderPlanView() {
         <button class="btn btn-outline" style="flex:0 0 auto;padding:7px 11px;" onclick="addBlankRows(5)">＋ 一次加 5 列</button>
         <button class="btn btn-outline" style="flex:0 0 auto;padding:7px 11px;" onclick="openTsvPasteModal()">📋 從 Excel 貼上多列</button>
         <button class="btn btn-outline" style="flex:0 0 auto;padding:7px 11px;" onclick="copyTableTSV()">複製整張表給 Excel</button>
-        <button class="btn btn-outline" style="flex:0 0 auto;padding:7px 11px;border-color:#0F766E;color:#0F766E;" onclick="exportProjectMultiSheetExcel()">匯出完整 Excel 總檔</button>
+        <button class="btn btn-outline" style="flex:0 0 auto;padding:7px 11px;border-color:#0F766E;color:var(--primary);" onclick="exportProjectMultiSheetExcel()">匯出完整 Excel 總檔</button>
         <button class="btn btn-outline" style="flex:0 0 auto;padding:7px 11px;" onclick="openPropCompareModal()">🧰 道具比對＆採購</button>
         ${activeOutdoorStage === "approved" ? `<button class="btn btn-primary" style="flex:0 0 auto;padding:7px 11px;" onclick="copyAllApprovedHostBriefs()">📋 複製全部定案關主文字</button>` : ""}
       </div>
@@ -5358,7 +5358,7 @@ function renderPlanView() {
         </div>
         <div class="diff-box"><strong>⚡ 改動／重點：</strong>${esc(x.changeSummary || "未填寫")}</div>
         ${et === "escape" && x.escapeAnswer ? `<div style="font-size:12.5px;color:#1E293B;"><strong>🔑 答案／密碼：</strong>${esc(x.escapeAnswer)}</div>` : ""}
-        ${et === "bigday" && x.avCue ? `<div style="font-size:12.5px;color:#0369A1;"><strong>🎚️ 音控／PPT：</strong>${esc(x.avCue)}</div>` : ""}
+        ${et === "bigday" && x.avCue ? `<div style="font-size:12.5px;color:var(--info-fg);"><strong>🎚️ 音控／PPT：</strong>${esc(x.avCue)}</div>` : ""}
         <div class="card-meta">
           <span>👤 ${et === "bigday" ? "主持" : "主關主"}：${esc(x.host || "待排")}</span>
           <span>🤝 搭檔：${esc(x.cohost || "無")}</span>
@@ -5464,7 +5464,7 @@ function renderPlanView() {
         <div class="stage-bar-right">
           <button type="button" class="btn btn-primary" style="flex:0 0 auto;padding:6px 13px;font-size:12.5px;" onclick="setEventFilter('${et}');switchTab('games');">從母庫挑選</button>
           <div class="tb-more-wrap">
-            <button type="button" class="btn btn-outline" style="flex:0 0 auto;padding:6px 12px;font-size:12.5px;background:#fff;" onclick="toggleToolbarMoreMenu(event)">更多工具 ▾</button>
+            <button type="button" class="btn btn-outline" style="flex:0 0 auto;padding:6px 12px;font-size:12.5px;background:var(--card);" onclick="toggleToolbarMoreMenu(event)">更多工具 ▾</button>
             <div class="tb-more-menu" role="menu">
               <div class="tb-more-group">開會與群組通知</div>
               <button type="button" class="tb-more-item" onclick="closeToolbarMoreMenu();openFastReviewModal(0);"><span>開會快審</span><small>逐關審核</small></button>
@@ -5493,7 +5493,7 @@ function renderPlanView() {
         <div class="plan-health-body">
           ${buildBalanceRadarHtml(items)}
           ${buildOwnerProgressHtml(items)}
-          <div style="font-size:12px;color:#475569;line-height:1.55;">
+          <div style="font-size:12px;color:var(--muted);line-height:1.55;">
             ${activeOutdoorStage === "ideation"
               ? `<strong>第一階段說明：</strong>由各負責同工填寫規則、單雙隊與道具；將審核狀態改為「審核通過」後會自動進入第二階段指派關主。`
               : `<strong>第二階段說明：</strong>僅顯示已通過審核的 ${riskDone} 關，可專心指派關主 1–3、安總協助與正式地點。`}
@@ -5806,10 +5806,39 @@ function exportFullCSV() {
   showToast(`已匯出母庫 ${GAMES.length} 款 CSV！`);
 }
 
-function exportTeamJSON() {
+const APP_STORAGE_SCHEMA_KEY = "activity_schema_version";
+const APP_STORAGE_SCHEMA_VER = 90;
+const LEGACY_PRUNE_KEYS = [
+  "activity_projects_v3", "activity_projects_v9",
+  "activity_vault_dacang_v2", "activity_vault_dacang_v3",
+  "activity_outdoor_3cat_v2", "activity_outdoor_3fixed_v1", "activity_outdoor_cleanup_v1",
+  "activity_bigday_2cat_v1", "activity_bd_esc_fixed_slots_v1", "activity_archives_hub_v1"
+];
+
+function runStorageMigration() {
+  let pruned = 0;
+  try {
+    const curVer = parseInt(safeGet(APP_STORAGE_SCHEMA_KEY) || "0", 10) || 0;
+    if (curVer < APP_STORAGE_SCHEMA_VER) {
+      LEGACY_PRUNE_KEYS.forEach(k => {
+        try {
+          if (localStorage.getItem(k) !== null) {
+            localStorage.removeItem(k);
+            pruned++;
+          }
+        } catch (e) {}
+      });
+      safeSet(APP_STORAGE_SCHEMA_KEY, String(APP_STORAGE_SCHEMA_VER));
+    }
+  } catch (e) { console.warn("Storage migration skipped:", e); }
+  return pruned;
+}
+
+function buildTeamBackupPayload() {
   const nowIso = new Date().toISOString();
-  const payload = {
+  return {
     version: 5,
+    schemaVersion: APP_STORAGE_SCHEMA_VER,
     exportedAt: nowIso,
     customGames,
     gameOverrides,
@@ -5829,13 +5858,123 @@ function exportTeamJSON() {
     rosterSiteBaseUrl: typeof rosterSiteBaseUrl !== "undefined" ? rosterSiteBaseUrl : "",
     opsChecked
   };
-  const stamp = nowIso.slice(0, 10);
+}
+
+function exportTeamJSON() {
+  const payload = buildTeamBackupPayload();
+  const stamp = payload.exportedAt.slice(0, 10);
   downloadBlob(JSON.stringify(payload, null, 2), `活動組資料庫備份_${stamp}_${projects.length}專案.json`, "application/json;charset=utf-8");
-  safeSet("activity_last_backup_at", nowIso);
+  safeSet("activity_last_backup_at", payload.exportedAt);
   safeSet("activity_edits_since_backup", "0");
   updateBackupReminderUI();
   if (document.getElementById("syncModal")?.classList.contains("open")) openSyncModal();
   showToast("已匯出完整備份 JSON（含母庫、各館專案、道具倉庫與出庫清單、歷屆封存、行事曆與會議記錄）！");
+}
+
+const CLOUD_SYNC_CFG_KEY = "activity_cloud_sync_cfg_v1";
+function loadCloudSyncCfg() {
+  try {
+    const raw = safeGet(CLOUD_SYNC_CFG_KEY);
+    if (raw) {
+      const parsed = JSON.parse(raw);
+      if (parsed && typeof parsed === "object") {
+        return { url: "", anonKey: "", roomId: "cl-activity-team", lastSyncAt: "", lastUpdatedBy: "", ...parsed };
+      }
+    }
+  } catch (e) {}
+  return { url: "", anonKey: "", roomId: "cl-activity-team", lastSyncAt: "", lastUpdatedBy: "" };
+}
+function saveCloudSyncCfg(cfg) {
+  safeSet(CLOUD_SYNC_CFG_KEY, JSON.stringify(cfg));
+}
+function saveCloudSyncCfgFromUI() {
+  const cur = loadCloudSyncCfg();
+  const url = (document.getElementById("cloudSyncUrl")?.value || "").trim().replace(/\/+$/, "");
+  const anonKey = (document.getElementById("cloudSyncKey")?.value || "").trim();
+  const roomId = (document.getElementById("cloudSyncRoom")?.value || "").trim() || "cl-activity-team";
+  saveCloudSyncCfg({ ...cur, url, anonKey, roomId });
+  showToast("已儲存 Supabase 雲端同步設定（僅存於本機瀏覽器）");
+}
+function copySupabaseSetupSql() {
+  const sql = `create table if not exists public.activity_team_state (
+  room_id text primary key,
+  payload jsonb not null,
+  updated_by text default '',
+  updated_at timestamptz not null default now()
+);
+alter table public.activity_team_state enable row level security;
+create policy "activity_team_rw" on public.activity_team_state
+  for all using (true) with check (true);`;
+  copyText(sql);
+  showToast("已複製 Supabase 建表 SQL，貼到 SQL Editor 執行即可啟用！");
+}
+async function cloudPushSnapshot() {
+  const cfg = loadCloudSyncCfg();
+  if (!cfg.url || !cfg.anonKey) {
+    showToast("請先填寫並儲存 Supabase Project URL 與 Anon Key");
+    return;
+  }
+  const actor = (typeof currentMemberName !== "undefined" && currentMemberName) ? currentMemberName : "活動組同工";
+  const payload = buildTeamBackupPayload();
+  const endpoint = `${cfg.url}/rest/v1/activity_team_state?on_conflict=room_id`;
+  try {
+    showToast("正在上傳最新狀態至 Supabase 雲端...");
+    const res = await fetch(endpoint, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "apikey": cfg.anonKey,
+        "Authorization": `Bearer ${cfg.anonKey}`,
+        "Prefer": "resolution=merge-duplicates,return=representation"
+      },
+      body: JSON.stringify({
+        room_id: cfg.roomId || "cl-activity-team",
+        payload,
+        updated_by: actor,
+        updated_at: payload.exportedAt
+      })
+    });
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    saveCloudSyncCfg({ ...cfg, lastSyncAt: payload.exportedAt, lastUpdatedBy: actor });
+    safeSet("activity_last_backup_at", payload.exportedAt);
+    safeSet("activity_edits_since_backup", "0");
+    updateBackupReminderUI();
+    if (document.getElementById("syncModal")?.classList.contains("open")) openSyncModal();
+    showToast(`已成功上傳雲端（更新者：${actor}）！`);
+  } catch (err) {
+    console.warn("Cloud push failed:", err);
+    showToast(`雲端上傳失敗：${err.message || err}`);
+  }
+}
+async function cloudPullSnapshot(mode) {
+  const cfg = loadCloudSyncCfg();
+  if (!cfg.url || !cfg.anonKey) {
+    showToast("請先填寫並儲存 Supabase Project URL 與 Anon Key");
+    return;
+  }
+  const room = encodeURIComponent(cfg.roomId || "cl-activity-team");
+  const endpoint = `${cfg.url}/rest/v1/activity_team_state?room_id=eq.${room}&select=room_id,payload,updated_at,updated_by`;
+  try {
+    showToast("正在從 Supabase 雲端拉取最新資料...");
+    const res = await fetch(endpoint, {
+      headers: {
+        "apikey": cfg.anonKey,
+        "Authorization": `Bearer ${cfg.anonKey}`
+      }
+    });
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    const rows = await res.json();
+    if (!Array.isArray(rows) || !rows.length || !rows[0].payload) {
+      showToast("雲端房號目前尚無資料，請先由主控電腦點「上傳至雲端」");
+      return;
+    }
+    const row = rows[0];
+    saveCloudSyncCfg({ ...cfg, lastSyncAt: row.updated_at || new Date().toISOString(), lastUpdatedBy: row.updated_by || "" });
+    await applyTeamJsonObject(row.payload, mode || "merge");
+  } catch (err) {
+    console.warn("Cloud pull failed:", err);
+    showToast(`雲端拉取失敗：${err.message || err}`);
+  }
 }
 
 function smartMergeTeamData(data, mode) {
@@ -6043,20 +6182,20 @@ function openSyncModal() {
   document.getElementById("syncModalBody").innerHTML = `
     <div class="modal-header"><h2>全年度資料同步與備份</h2><button class="close-btn" onclick="closeModal('syncModal')">×</button></div>
     <div class="storage-meter">
-      <div style="display:flex;justify-content:space-between;font-weight:700;color:#334155;">
+      <div style="display:flex;justify-content:space-between;font-weight:700;color:var(--text);">
         <span>本機瀏覽器儲存空間（含會議附圖）</span>
         <span>${usedKB.toLocaleString()} KB / 5,120 KB（${pct}%）</span>
       </div>
       <div class="storage-meter-bar"><div class="storage-meter-fill ${meterCls}" style="width:${pct}%"></div></div>
-      <div style="font-size:11.5px;color:#64748B;">${pct >= 80 ? "空間接近上限，建議立即匯出完整 JSON 備份並清理重複大圖。" : "空間充裕，支援離線自動保存與會議截圖內嵌。"}</div>
+      <div style="font-size:11.5px;color:var(--muted);">${pct >= 80 ? "空間接近上限，建議立即匯出完整 JSON 備份並清理重複大圖。" : "空間充裕，支援離線自動保存與會議截圖內嵌。"}</div>
     </div>
-    <div class="sync-box" style="${needsBackup ? 'background:#FFFBEB;border-color:#FDE68A;color:#92400E;' : ''}">
+    <div class="sync-box" style="${needsBackup ? 'background:var(--warn-bg);border-color:var(--warn-border);color:var(--warn-fg);' : ''}">
       <strong>${needsBackup ? "⚠️ 備份提醒：已有 " + edits + " 筆新編輯尚未匯出備份" : "✓ 目前資料狀態良好"}</strong><br/>
       上次備份：<strong>${esc(lastLabel)}</strong>｜母庫 <strong>${GAMES.length} 款</strong>｜專案 <strong>${projects.length} 個</strong>｜道具倉庫 <strong>${(typeof propVault !== "undefined" && Array.isArray(propVault) && propVault.length) ? propVault.length : (typeof DEFAULT_PROP_VAULT_ITEMS !== "undefined" ? DEFAULT_PROP_VAULT_ITEMS.length : 0)} 項</strong>
     </div>
     <div class="sec-title">1. 匯出常駐母庫（Excel / Notion 18欄）</div>
     <button class="btn btn-primary" style="width:100%;margin-bottom:10px;" onclick="exportFullCSV()">📥 下載最新母庫 CSV（${GAMES.length} 款）</button>
-    <div class="sync-box" style="background:#EFF6FF;border-color:#BFDBFE;color:#1E3A8A;margin-top:8px;">
+    <div class="sync-box" style="background:var(--info-bg);border-color:var(--info-border);color:var(--info-fg);margin-top:8px;">
       <strong>多人協作提醒：本機資料各自獨立，不會自動同步</strong><br/>
       每位同工在自己電腦／手機的修改都只存在該瀏覽器裡。<strong>協作標準流程：</strong>改完按「下載完整備份 JSON」傳給組長 → 組長按下方「合併隊友備份」即可安全彙整。
     </div>
@@ -6075,7 +6214,33 @@ function openSyncModal() {
         <button type="button" class="btn btn-outline" style="font-size:12px;padding:5px 10px;color:var(--danger-fg);" onclick="importTeamJsonFromPaste('replace')">貼上並完整覆蓋</button>
       </div>
     </details>
-    <div class="sec-title">3. 活動組人員名單匯入與權限管理</div>
+    <div class="sec-title">3. ☁️ 團隊即時雲端同步（Supabase・免後端伺服器）</div>
+    ${(() => {
+      const c = loadCloudSyncCfg();
+      const syncInfo = c.lastSyncAt ? `最後雲端同步：${c.lastSyncAt.slice(0, 16).replace("T", " ")}${c.lastUpdatedBy ? "（" + esc(c.lastUpdatedBy) + "）" : ""}` : "尚未設定雲端連線（填寫後即可跨裝置直接推拉最新資料）";
+      return `
+        <div class="sync-box" style="margin-bottom:8px;">
+          <div style="font-size:12px;color:var(--muted);margin-bottom:8px;">${syncInfo}</div>
+          <div style="display:grid;gap:6px;margin-bottom:8px;">
+            <input id="cloudSyncUrl" class="vault-inp" type="url" placeholder="Supabase Project URL（例：https://xxxx.supabase.co）" value="${esc(c.url)}" />
+            <input id="cloudSyncKey" class="vault-inp" type="password" placeholder="Supabase Anon Public Key" value="${esc(c.anonKey)}" />
+            <div style="display:flex;gap:6px;">
+              <input id="cloudSyncRoom" class="vault-inp" style="flex:1;" type="text" placeholder="團隊同步房號" value="${esc(c.roomId || "cl-activity-team")}" />
+              <button type="button" class="btn btn-outline" style="flex:0 0 auto;padding:6px 12px;font-size:12px;" onclick="saveCloudSyncCfgFromUI()">儲存連線</button>
+            </div>
+          </div>
+          <div class="card-actions">
+            <button type="button" class="btn btn-primary" style="font-size:12.5px;" onclick="cloudPushSnapshot()">⬆️ 上傳至雲端</button>
+            <button type="button" class="btn btn-outline" style="font-size:12.5px;" onclick="cloudPullSnapshot('merge')">⬇️ 雲端拉取合併</button>
+            <button type="button" class="btn btn-outline" style="font-size:12.5px;color:var(--danger-fg);" onclick="cloudPullSnapshot('replace')">🔄 雲端覆蓋本機</button>
+          </div>
+          <div style="margin-top:6px;text-align:right;">
+            <button type="button" class="reset-btn" style="font-size:11.5px;" onclick="copySupabaseSetupSql()">📋 複製首次建表 SQL（10行）</button>
+          </div>
+        </div>
+      `;
+    })()}
+    <div class="sec-title">4. 活動組人員名單匯入與權限管理</div>
     <button class="btn btn-outline" style="width:100%;" onclick="closeModal('syncModal');openRosterModal();">開啟人員名單匯入與權限開通頁面（目前 ${typeof teamRoster !== "undefined" ? teamRoster.length : 0} 人）</button>
   `;
   document.getElementById("syncModal").classList.add("open");
@@ -6215,7 +6380,7 @@ function renderOpsChecklist() {
           <div style="display:flex;gap:6px;flex-wrap:wrap;">
             <button type="button" class="reset-btn" style="padding:4px 9px;font-size:12px;" onclick="addOpsItem(${gIdx})">＋ 新增項目</button>
             <button type="button" class="reset-btn" style="padding:4px 9px;font-size:12px;" onclick="renameOpsGroup(${gIdx})">改名</button>
-            <button type="button" class="reset-btn" style="padding:4px 9px;font-size:12px;color:#DC2626;" onclick="deleteOpsGroup(${gIdx})">刪除環節</button>
+            <button type="button" class="reset-btn" style="padding:4px 9px;font-size:12px;color:var(--danger-fg);" onclick="deleteOpsGroup(${gIdx})">刪除環節</button>
           </div>
         </div>
         ${(grp.items || []).length ? grp.items.map(it => `
@@ -6226,7 +6391,7 @@ function renderOpsChecklist() {
             </label>
             <button type="button" class="ops-del-btn" title="刪除此項" onclick="deleteOpsItem(${gIdx},'${escJs(it.id)}')">✕</button>
           </div>
-        `).join("") : `<div style="font-size:12.5px;color:#64748B;padding:6px 2px;">尚無檢查項目，點右上角「＋ 新增項目」即可加入。</div>`}
+        `).join("") : `<div style="font-size:12.5px;color:var(--muted);padding:6px 2px;">尚無檢查項目，點右上角「＋ 新增項目」即可加入。</div>`}
       </div>
     `).join("")}
   `;
@@ -6727,7 +6892,7 @@ function openSpotlight() {
   if (!body) return;
   body.innerHTML = `
     <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
-      <div style="font-size:15px;font-weight:800;color:#0F172A;">全站搜尋</div>
+      <div style="font-size:15px;font-weight:800;color:var(--ink);">全站搜尋</div>
       <button class="close-btn" onclick="closeModal('spotlightModal')">×</button>
     </div>
     <input class="spotlight-inp" id="spotlightInput" type="search" autocomplete="off" placeholder="跨 7 館搜尋（例：水球、指壓板、大白箱、金鴿獎、偵探、會議）..." oninput="renderSpotlightResults()" onkeydown="onSpotlightKeydown(event)" />
@@ -8776,7 +8941,7 @@ function renderMeetingsPane(proj) {
       ${!m ? `
         <div style="text-align:center;padding:34px 16px;color:var(--muted);">
           <div style="font-size:32px;margin-bottom:6px;">📝</div>
-          <div style="font-weight:700;color:#0F172A;margin-bottom:6px;">本活動目前尚無會議記錄</div>
+          <div style="font-weight:700;color:var(--ink);margin-bottom:6px;">本活動目前尚無會議記錄</div>
           <div style="font-size:13px;margin-bottom:14px;">可記錄主題發想、開場架構、大對抗時間、商店道具與回家作業分工。</div>
           <button type="button" class="btn btn-primary" onclick="addNewMeetingRecord()">＋ 建立第一篇會議記錄</button>
         </div>
@@ -8946,7 +9111,7 @@ function renderAnnualCalendar() {
                 <div class="cal-ev-chip t-${esc(ev.type)}" onclick="calViewMode='table';calSearch='${escJs(ev.title)}';renderAnnualCalendar();" title="點擊於總表編輯此活動與負責人">
                   <div class="cal-ev-title">
                     <span>${esc(ev.title)}</span>
-                    <span style="font-size:11px;color:#64748B;white-space:nowrap;">${esc(ev.date || "")}</span>
+                    <span style="font-size:11px;color:var(--muted);white-space:nowrap;">${esc(ev.date || "")}</span>
                   </div>
                   <div class="cal-ev-meta">
                     <span><strong>👤 負責：${esc(ev.lead || "待指派")}</strong></span>
@@ -9028,7 +9193,7 @@ function renderAnnualCalendar() {
         <p>統一掌握全年春秋日嘉年華、HOORAY、BIG DAY、密室逃脫與籌備會議時程，清楚記錄每場活動總召、副召、關卡／節目與道具場控窗口。</p>
       </div>
       <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
-        <select class="sort-select" style="min-width:105px;flex:0 0 auto;background:#fff;" onchange="calYear=this.value;renderAnnualCalendar()">
+        <select class="sort-select" style="min-width:105px;flex:0 0 auto;background:var(--card);" onchange="calYear=this.value;renderAnnualCalendar()">
           ${(() => {
             const nowY = new Date().getFullYear();
             const ySet = new Set([String(calYear)]);
@@ -9787,7 +9952,7 @@ function openArchiveToMasterModal(evId, uid) {
       <button type="button" class="btn btn-outline" onclick="closeModal('detailModal')" style="padding:4px 10px;">✕</button>
     </div>
     ${existing
-      ? `<div style="padding:10px 12px;border-radius:10px;background:#FEF3C7;color:#92400E;font-size:12.5px;margin-bottom:12px;">母庫已有相近遊戲 <strong>${esc(existing.id)}｜${esc(existing.name)}</strong>。按「確認收錄」會以新遊戲加入母庫，或建議先確認是否重複。</div>`
+      ? `<div style="padding:10px 12px;border-radius:10px;background:#FEF3C7;color:var(--warn-fg);font-size:12.5px;margin-bottom:12px;">母庫已有相近遊戲 <strong>${esc(existing.id)}｜${esc(existing.name)}</strong>。按「確認收錄」會以新遊戲加入母庫，或建議先確認是否重複。</div>`
       : `<p style="font-size:13px;color:var(--muted);margin:0 0 12px;">將此歷屆關卡去年度化後收錄進「資料母庫」，原本的歷屆檔案快照不會被修改。</p>`}
     <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:10px;">
       <div class="form-field"><label>母庫遊戲名稱</label><input id="a2mName" type="text" value="${esc(st.themeTitle || st.sourceName || "")}" /></div>
@@ -10491,8 +10656,8 @@ function renderArchivesHub(preserveSearchFocus) {
               : (curEv.sourceProjectId ? `<button type="button" class="arc-btn" onclick="jumpToSourceHubProject('${escJs(curEv.eventType)}','${escJs(curEv.sourceProjectId)}')">前往${esc(arcTypeLabel(curEv.eventType))}館 ↗</button>` : "")}
             ${curEv.driveUrl ? `<a class="arc-btn" href="${esc(curEv.driveUrl)}" target="_blank" rel="noopener noreferrer" style="text-decoration:none;">開啟原檔來源 ↗</a>` : ""}
             <button type="button" class="arc-btn" onclick="exportArchivedEventCsv('${escJs(curEv.id)}')">匯出 CSV</button>
-            ${curEv._hasSupplement ? `<button type="button" class="arc-btn arc-write-only" onclick="resetArchiveSupplement('${escJs(curEv.id)}')" style="color:#B45309;">還原補充</button>` : ""}
-            ${curEv.isCustomArchive ? `<button type="button" class="arc-btn arc-write-only" onclick="deleteCustomArchiveEvent('${escJs(curEv.id)}')" style="color:#B91C1C;">移除</button>` : ""}
+            ${curEv._hasSupplement ? `<button type="button" class="arc-btn arc-write-only" onclick="resetArchiveSupplement('${escJs(curEv.id)}')" style="color:var(--warn-fg);">還原補充</button>` : ""}
+            ${curEv.isCustomArchive ? `<button type="button" class="arc-btn arc-write-only" onclick="deleteCustomArchiveEvent('${escJs(curEv.id)}')" style="color:var(--danger-fg);">移除</button>` : ""}
           </div>
         </div>
         <div class="arc-station-list">
@@ -10589,13 +10754,13 @@ function renderMeetingsArchive() {
             <div class="ma-title">${esc(m.title || "未命名會議記錄")}</div>
             <div class="ma-sub">${esc(m.projectName || m.attendees || "點擊檢視與編輯內容")}</div>
           </button>
-        `).join("") : `<div class="ma-editor" style="text-align:center;color:#64748B;">找不到符合條件的會議記錄，可清除搜尋或點「＋ 新增會議記錄」。</div>`}
+        `).join("") : `<div class="ma-editor" style="text-align:center;color:var(--muted);">找不到符合條件的會議記錄，可清除搜尋或點「＋ 新增會議記錄」。</div>`}
       </div>
 
       <div class="ma-editor">
         ${active ? `
           <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:12px;">
-            <div style="font-size:12px;color:#64748B;font-weight:700;">
+            <div style="font-size:12px;color:var(--muted);font-weight:700;">
               ${active.sourceMeetingId ? "已與專案「③ 會議記錄」自動連動" : "獨立存檔紀錄"}
             </div>
             <div style="display:flex;gap:6px;flex-wrap:wrap;">
@@ -10645,7 +10810,7 @@ function renderMeetingsArchive() {
             ${buildRichMeetingEditorHtml("archiveMtgEditor", getMeetingRichHtml(active), "archive", active.id)}
             ${buildParkingLotHtml("archive", active.id, active.parkingLot || [], "archiveMtgEditor")}
           </div>
-        ` : `<div style="text-align:center;padding:48px 16px;color:#64748B;">請從左側選擇一篇會議記錄，或點擊右上角「＋ 新增會議記錄」。</div>`}
+        ` : `<div style="text-align:center;padding:48px 16px;color:var(--muted);">請從左側選擇一篇會議記錄，或點擊右上角「＋ 新增會議記錄」。</div>`}
       </div>
     </div>
   `;
@@ -11323,7 +11488,7 @@ function buildParkingLotHtml(targetType, recordId, notes, editorId) {
               <button type="button" class="parking-btn del" onclick="deleteParkingNote('${escJs(targetType)}','${escJs(recordId)}','${escJs(n.id)}')">刪除</button>
             </div>
           </div>
-        `).join("") : `<div style="font-size:12px;color:#B45309;padding:4px 2px;">目前尚無臨時動議便條，想到什麼格式外的事項隨時輸入按 Enter 即可暫存。</div>`}
+        `).join("") : `<div style="font-size:12px;color:var(--warn-fg);padding:4px 2px;">目前尚無臨時動議便條，想到什麼格式外的事項隨時輸入按 Enter 即可暫存。</div>`}
       </div>
     </div>
   `;
@@ -11435,17 +11600,17 @@ function buildRetroDetailBoxHtml(g) {
   return `
     <div class="retro-note-box">
       <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:6px;">
-        <strong style="font-size:13.5px;color:#92400E;">歷屆結案熱度評分與防雷交接</strong>
-        <button type="button" class="reset-btn" style="background:#fff;border-color:#FCD34D;color:#92400E;" onclick="openSingleGameRetroModal('${escJs(g.id)}')">${r ? "修改評分與心得" : "＋ 撰寫結案評分"}</button>
+        <strong style="font-size:13.5px;color:var(--warn-fg);">歷屆結案熱度評分與防雷交接</strong>
+        <button type="button" class="reset-btn" style="background:var(--card);border-color:var(--warn-border);color:var(--warn-fg);" onclick="openSingleGameRetroModal('${escJs(g.id)}')">${r ? "修改評分與心得" : "＋ 撰寫結案評分"}</button>
       </div>
       ${r ? `
         <div style="display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-bottom:6px;">
           ${r.score ? `<span class="retro-score" style="font-size:14px;">★ ${r.score} / 5</span>` : ""}
           ${(r.tags || []).map(t => `<span class="retro-tag ${RETRO_WARN_TAGS.includes(t) ? "warn" : ""}">${esc(t)}</span>`).join("")}
-          ${r.eventName ? `<span style="font-size:11.5px;color:#B45309;">（來源：${esc(r.eventName)}）</span>` : ""}
+          ${r.eventName ? `<span style="font-size:11.5px;color:var(--warn-fg);">（來源：${esc(r.eventName)}）</span>` : ""}
         </div>
         ${r.note ? `<div style="font-size:13px;color:#451A03;line-height:1.6;">${esc(r.note)}</div>` : ""}
-      ` : `<div style="font-size:12.5px;color:#B45309;">尚未有結案復盤紀錄，活動結束後可填寫熱度分數、防雷標籤與明年交接心得。</div>`}
+      ` : `<div style="font-size:12.5px;color:var(--warn-fg);">尚未有結案復盤紀錄，活動結束後可填寫熱度分數、防雷標籤與明年交接心得。</div>`}
     </div>
   `;
 }
@@ -11485,7 +11650,7 @@ function renderRetroModalBody(list, title, isSingle) {
     <div class="modal-header">
       <div>
         <h2>${esc(title)}</h2>
-        <div style="font-size:12.5px;color:#64748B;margin-top:2px;">勾選熱度星等、防雷標籤與一句交接心得，儲存後會自動回寫至「資料母庫」卡片，明年選關一眼就看懂！</div>
+        <div style="font-size:12.5px;color:var(--muted);margin-top:2px;">勾選熱度星等、防雷標籤與一句交接心得，儲存後會自動回寫至「資料母庫」卡片，明年選關一眼就看懂！</div>
       </div>
       <button type="button" class="close-btn" onclick="closeModal('syncModal')">✕</button>
     </div>
@@ -11496,8 +11661,8 @@ function renderRetroModalBody(list, title, isSingle) {
           <div class="retro-row" data-rgid="${esc(row.gid)}">
             <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px;">
               <div>
-                <div style="font-weight:800;font-size:14px;color:#0F172A;">${esc(row.name)}</div>
-                <div style="font-size:11.5px;color:#64748B;">${esc(row.sub)}</div>
+                <div style="font-weight:800;font-size:14px;color:var(--ink);">${esc(row.name)}</div>
+                <div style="font-size:11.5px;color:var(--muted);">${esc(row.sub)}</div>
               </div>
               <div class="retro-stars">
                 ${[1,2,3,4,5].map(s => `<button type="button" class="retro-star-btn ${d.score >= s ? "on" : ""}" onclick="setRetroScore('${escJs(row.gid)}',${s},this)">★${s}</button>`).join("")}
@@ -11668,7 +11833,7 @@ function renderRotationModal() {
     <div class="modal-header">
       <div>
         <h2>輪站不撞關排程表產生器</h2>
-        <div style="font-size:12.5px;color:#64748B;margin-top:2px;">自動錯開各隊每輪順序，確保同時間每一關最多只有 1 隊；可直接插進會議記錄或複製貼 LINE！</div>
+        <div style="font-size:12.5px;color:var(--muted);margin-top:2px;">自動錯開各隊每輪順序，確保同時間每一關最多只有 1 隊；可直接插進會議記錄或複製貼 LINE！</div>
       </div>
       <button type="button" class="close-btn" onclick="closeModal('syncModal')">✕</button>
     </div>
@@ -11714,7 +11879,7 @@ function renderRotationModal() {
         <tbody>
           ${res.slots.map(s => s.type === "break"
             ? `<tr class="break-row"><td>${esc(s.time)}</td><td colspan="${res.teams.length}">${esc(s.label)}</td></tr>`
-            : `<tr><td><b>R${s.roundNo}</b><br><span style="font-size:11px;color:#64748B;">${esc(s.time)}</span></td>${s.assignments.map(a => `<td>${esc(a)}</td>`).join("")}</tr>`
+            : `<tr><td><b>R${s.roundNo}</b><br><span style="font-size:11px;color:var(--muted);">${esc(s.time)}</span></td>${s.assignments.map(a => `<td>${esc(a)}</td>`).join("")}</tr>`
           ).join("")}
         </tbody>
       </table>
@@ -11980,7 +12145,7 @@ function renderEscapeOpsModal() {
     <div class="modal-header">
       <div>
         <h2>密室逃脫：5 分鐘場復歸位 ＆ 三段式提示卡</h2>
-        <div style="font-size:12.5px;color:#64748B;margin-top:2px;">專案：${esc(proj ? proj.name : "密室逃脫")}｜換場可快速重置勾選，方便下一組關主接手。</div>
+        <div style="font-size:12.5px;color:var(--muted);margin-top:2px;">專案：${esc(proj ? proj.name : "密室逃脫")}｜換場可快速重置勾選，方便下一組關主接手。</div>
       </div>
       <button type="button" class="close-btn" onclick="closeModal('syncModal')">✕</button>
     </div>
@@ -12001,7 +12166,7 @@ function renderEscapeOpsModal() {
         </div>
       </div>
       <div style="max-height:52vh;overflow-y:auto;padding-right:4px;">
-        <div style="display:grid;grid-template-columns:36px 1.2fr 1fr 1.2fr 32px;gap:7px;font-size:11.5px;font-weight:800;color:#64748B;padding:0 10px 6px;">
+        <div style="display:grid;grid-template-columns:36px 1.2fr 1fr 1.2fr 32px;gap:7px;font-size:11.5px;font-weight:800;color:var(--muted);padding:0 10px 6px;">
           <span>歸位</span><span>道具／鎖頭名稱</span><span>初始密碼／狀態</span><span>正確藏放位置</span><span></span>
         </div>
         ${data.resets.map(r => `
@@ -12010,13 +12175,13 @@ function renderEscapeOpsModal() {
             <input type="text" value="${esc(r.item)}" placeholder="道具或鎖頭名稱" onchange="updateEscapeResetField('${escJs(r.id)}','item',this.value)" />
             <input type="text" value="${esc(r.setting)}" placeholder="歸零密碼／狀態" onchange="updateEscapeResetField('${escJs(r.id)}','setting',this.value)" />
             <input type="text" value="${esc(r.location)}" placeholder="藏放位置" onchange="updateEscapeResetField('${escJs(r.id)}','location',this.value)" />
-            <button type="button" class="reset-btn" style="padding:4px 6px;color:#DC2626;" onclick="deleteEscapeResetRow('${escJs(r.id)}')">✕</button>
+            <button type="button" class="reset-btn" style="padding:4px 6px;color:var(--danger-fg);" onclick="deleteEscapeResetRow('${escJs(r.id)}')">✕</button>
           </div>
         `).join("")}
       </div>
     ` : `
       <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:10px;">
-        <span style="font-size:12px;color:#64748B;">直給答案預設模糊防劇透，點擊即可顯示；直接輸入文字自動存檔。</span>
+        <span style="font-size:12px;color:var(--muted);">直給答案預設模糊防劇透，點擊即可顯示；直接輸入文字自動存檔。</span>
         <button type="button" class="btn btn-primary" style="flex:0 0 auto;padding:6px 12px;font-size:12.5px;" onclick="addEscapeHintCard()">＋ 新增謎題提示卡</button>
       </div>
       <div style="max-height:52vh;overflow-y:auto;padding-right:4px;">
@@ -12024,7 +12189,7 @@ function renderEscapeOpsModal() {
           <div class="hint-card">
             <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
               <input type="text" style="flex:1;font-weight:800;font-size:14px;padding:5px 8px;border-radius:8px;border:1px solid #CBD5E1;" value="${esc(h.puzzle)}" onchange="updateEscapeHintField('${escJs(h.id)}','puzzle',this.value)" />
-              <button type="button" class="reset-btn" style="color:#DC2626;" onclick="deleteEscapeHintCard('${escJs(h.id)}')">刪除</button>
+              <button type="button" class="reset-btn" style="color:var(--danger-fg);" onclick="deleteEscapeHintCard('${escJs(h.id)}')">刪除</button>
             </div>
             <div class="hint-tiers">
               <div class="hint-tier t1">
@@ -12157,7 +12322,7 @@ function renderBudgetModal() {
     <div class="modal-header">
       <div>
         <h2>預算與墊款報帳表（教會核銷用）</h2>
-        <div style="font-size:12.5px;color:#64748B;margin-top:2px;">專案：${esc(proj ? proj.name : "活動經費")}｜自動統計預算餘額與每位同工待請款金額，匯出 CSV 交給財務！</div>
+        <div style="font-size:12.5px;color:var(--muted);margin-top:2px;">專案：${esc(proj ? proj.name : "活動經費")}｜自動統計預算餘額與每位同工待請款金額，匯出 CSV 交給財務！</div>
       </div>
       <button type="button" class="close-btn" onclick="closeModal('syncModal')">✕</button>
     </div>
@@ -12204,7 +12369,7 @@ function renderBudgetModal() {
               <td><input type="text" value="${esc(r.payer || "")}" placeholder="例：阿拍" onchange="updateBudgetField('${escJs(r.id)}','payer',this.value,true)" /></td>
               <td style="text-align:center;"><input type="checkbox" ${r.hasReceipt ? "checked" : ""} onchange="updateBudgetField('${escJs(r.id)}','hasReceipt',this.checked)" /></td>
               <td style="text-align:center;"><input type="checkbox" ${r.reimbursed ? "checked" : ""} onchange="updateBudgetField('${escJs(r.id)}','reimbursed',this.checked,true)" /></td>
-              <td><button type="button" class="reset-btn" style="padding:3px 6px;color:#DC2626;" onclick="deleteBudgetRow('${escJs(r.id)}')">✕</button></td>
+              <td><button type="button" class="reset-btn" style="padding:3px 6px;color:var(--danger-fg);" onclick="deleteBudgetRow('${escJs(r.id)}')">✕</button></td>
             </tr>
           `).join("")}
         </tbody>
@@ -12214,7 +12379,7 @@ function renderBudgetModal() {
     <div class="reimburse-box">
       <strong>待請款／墊款同工彙總（未勾選「已核銷」者）：</strong>
       <div style="margin-top:5px;display:flex;flex-wrap:wrap;gap:8px;">
-        ${payers.length ? payers.map(([p, amt]) => `<span style="padding:4px 10px;border-radius:999px;background:#FFFFFF;border:1px solid #93C5FD;font-weight:800;color:#1E3A8A;">${esc(p)}：$${amt.toLocaleString()}</span>`).join("") : `<span style="color:#64748B;">目前無尚未核銷之同工墊款。</span>`}
+        ${payers.length ? payers.map(([p, amt]) => `<span style="padding:4px 10px;border-radius:999px;background:var(--card);border:1px solid #93C5FD;font-weight:800;color:var(--info-fg);">${esc(p)}：$${amt.toLocaleString()}</span>`).join("") : `<span style="color:var(--muted);">目前無尚未核銷之同工墊款。</span>`}
       </div>
     </div>
   `;
@@ -12322,27 +12487,27 @@ function buildEventHandbookInnerHtml(proj) {
 
     return `
       <div style="border-bottom:2px solid #D95D39;padding-bottom:10px;margin-bottom:14px;">
-        <div style="font-size:12px;color:#64748B;font-weight:700;">Change Life Church｜BIG DAY 完整活動企劃與節目手冊</div>
-        <h2 style="margin:4px 0 6px;font-size:21px;color:#0F172A;">${esc(proj.name || "BIG DAY 活動手冊")}</h2>
-        <div style="font-size:13px;color:#334155;line-height:1.65;">
+        <div style="font-size:12px;color:var(--muted);font-weight:700;">Change Life Church｜BIG DAY 完整活動企劃與節目手冊</div>
+        <h2 style="margin:4px 0 6px;font-size:21px;color:var(--ink);">${esc(proj.name || "BIG DAY 活動手冊")}</h2>
+        <div style="font-size:13px;color:var(--text);line-height:1.65;">
           BD 日期：<b>${esc(bd.date || proj.archiveDate || "待定")}</b> ｜ 負責組別：<b>${esc(bd.team || "活動組")}</b> ｜ 活動總召：<b>${esc(proj.lead || "待指派")}</b><br>
           活動氛圍：${esc(bd.vibe || "—")} ｜ 企劃預算合計：<b>$${bdBudgetSum.toLocaleString()}</b>${bs.actTotal ? `（墊款報帳實支 $${bs.actTotal.toLocaleString()}）` : ""}
         </div>
         ${bd.goal ? `<div style="margin-top:8px;padding:8px 11px;background:#FFF7ED;border-left:3px solid #D95D39;border-radius:6px;font-size:13px;color:#7C2D12;"><b>活動目標：</b>${esc(bd.goal)}</div>` : ""}
-        ${bd.flow ? `<div style="margin-top:6px;font-size:12.5px;color:#475569;"><b>流程總覽：</b>${esc(bd.flow)}</div>` : ""}
+        ${bd.flow ? `<div style="margin-top:6px;font-size:12.5px;color:var(--muted);"><b>流程總覽：</b>${esc(bd.flow)}</div>` : ""}
       </div>
 
       <h3>一、活動段落與節目 Rundown（共 ${acts.length} 段）</h3>
       ${acts.length ? acts.map((a, idx) => `
         <div style="border:1px solid #CBD5E1;border-radius:10px;padding:10px 12px;margin-bottom:9px;break-inside:avoid;">
-          <div style="font-weight:800;font-size:14px;color:#B45309;margin-bottom:4px;">${idx + 1}. ${esc(a.label || "活動段落")}</div>
+          <div style="font-weight:800;font-size:14px;color:var(--warn-fg);margin-bottom:4px;">${idx + 1}. ${esc(a.label || "活動段落")}</div>
           <div style="white-space:pre-line;font-size:13px;color:#1E293B;">${esc(a.content || "（尚未填寫內容）")}</div>
         </div>
-      `).join("") : `<p style="color:#64748B;">尚未填寫 BIG DAY 活動段落。</p>`}
+      `).join("") : `<p style="color:var(--muted);">尚未填寫 BIG DAY 活動段落。</p>`}
 
       ${(bd.hostRule || bd.demoQ || mainQs.length || backupQs.length || bd.postAward) ? `
         <h3>二、主持人規則與現場題庫</h3>
-        ${bd.hostRule ? `<div style="padding:9px 12px;background:#F8FAFC;border:1px solid #CBD5E1;border-radius:8px;white-space:pre-line;font-size:12.5px;margin-bottom:8px;"><b>主持規則：</b>
+        ${bd.hostRule ? `<div style="padding:9px 12px;background:var(--surface-soft);border:1px solid #CBD5E1;border-radius:8px;white-space:pre-line;font-size:12.5px;margin-bottom:8px;"><b>主持規則：</b>
 ${esc(bd.hostRule)}</div>` : ""}
         ${bd.demoQ ? `<div style="margin-bottom:8px;font-size:13px;"><b>示範題：</b>${esc(bd.demoQ)}</div>` : ""}
         ${mainQs.length ? `
@@ -12357,7 +12522,7 @@ ${esc(bd.hostRule)}</div>` : ""}
             <tbody>${backupQs.map((q, i) => `<tr><td>預備 #${i + 1}</td><td style="white-space:pre-line;">${esc(q)}</td></tr>`).join("")}</tbody>
           </table>
         ` : ""}
-        ${bd.postAward ? `<div style="margin-top:6px;padding:8px 11px;background:#EEF2FF;border-radius:8px;font-size:12.5px;color:#312E81;"><b>頒獎後收尾銜接：</b>${esc(bd.postAward)}</div>` : ""}
+        ${bd.postAward ? `<div style="margin-top:6px;padding:8px 11px;background:var(--info-bg);border-radius:8px;font-size:12.5px;color:#312E81;"><b>頒獎後收尾銜接：</b>${esc(bd.postAward)}</div>` : ""}
       ` : ""}
 
       <h3>三、預算與三區分派數量表（企劃合計 $${bdBudgetSum.toLocaleString()}）</h3>
@@ -12376,12 +12541,12 @@ ${esc(bd.hostRule)}</div>` : ""}
                 <td>${esc(r.note || "")}</td>
               </tr>
             `).join("")}
-            <tr style="background:#F8FAFC;font-weight:800;">
+            <tr style="background:var(--surface-soft);font-weight:800;">
               <td>合計</td><td>$${bdBudgetSum.toLocaleString()}</td><td colspan="5"></td>
             </tr>
           </tbody>
         </table>
-      ` : `<p style="color:#64748B;">尚未填寫品項預算。</p>`}
+      ` : `<p style="color:var(--muted);">尚未填寫品項預算。</p>`}
 
       ${(b.items && b.items.length) ? `
         <h3>四、墊款報帳核銷明細（實支 $${bs.actTotal.toLocaleString()}）</h3>
@@ -12408,9 +12573,9 @@ ${esc(bd.hostRule)}</div>` : ""}
     const eOps = (typeof ensureEscapeOps === "function" ? ensureEscapeOps(proj.id) : null);
     return `
       <div style="border-bottom:2px solid #4F46E5;padding-bottom:10px;margin-bottom:14px;">
-        <div style="font-size:12px;color:#64748B;font-weight:700;">Change Life Church｜密室逃脫完整工作與場復手冊</div>
-        <h2 style="margin:4px 0 6px;font-size:21px;color:#0F172A;">${esc(proj.name || "密室逃脫手冊")}</h2>
-        <div style="font-size:13px;color:#334155;">
+        <div style="font-size:12px;color:var(--muted);font-weight:700;">Change Life Church｜密室逃脫完整工作與場復手冊</div>
+        <h2 style="margin:4px 0 6px;font-size:21px;color:var(--ink);">${esc(proj.name || "密室逃脫手冊")}</h2>
+        <div style="font-size:13px;color:var(--text);">
           日期：${esc(proj.archiveDate || proj.eventDate || "待定")} ｜ 主題：${esc(proj.theme || "—")} ｜ 場地：${esc(proj.venue || "—")} ｜ 總召：${esc(proj.lead || "活動組")} ｜ 預算實支：$${bs.actTotal.toLocaleString()}
         </div>
       </div>
@@ -12438,7 +12603,7 @@ ${esc(bd.hostRule)}</div>` : ""}
         return `
           <div style="margin-bottom:14px;break-inside:avoid;">
             <div style="font-weight:800;font-size:14px;color:#3730A3;margin:10px 0 4px;">${sIdx + 1}. ${esc(sh.name)}（${nonEmptyRows.length} 列）</div>
-            ${sh.note ? `<div style="font-size:12px;color:#4338CA;background:#EEF2FF;padding:6px 10px;border-radius:6px;margin-bottom:6px;">${esc(sh.note)}</div>` : ""}
+            ${sh.note ? `<div style="font-size:12px;color:#4338CA;background:var(--info-bg);padding:6px 10px;border-radius:6px;margin-bottom:6px;">${esc(sh.note)}</div>` : ""}
             <table>
               <thead><tr>${sh.cols.map(c => `<th>${esc(c)}</th>`).join("")}</tr></thead>
               <tbody>${nonEmptyRows.map(r => `<tr>${sh.cols.map((_, ci) => `<td style="white-space:pre-line;">${esc(r[ci] || "")}</td>`).join("")}</tr>`).join("")}</tbody>
@@ -12458,9 +12623,9 @@ ${esc(bd.hostRule)}</div>` : ""}
 
   return `
     <div style="border-bottom:2px solid #1E6B68;padding-bottom:10px;margin-bottom:14px;">
-      <div style="font-size:12px;color:#64748B;font-weight:700;">Change Life Church｜活動組行前交接手冊</div>
-      <h2 style="margin:4px 0 6px;font-size:21px;color:#0F172A;">${esc(proj ? proj.name : "活動手冊")}</h2>
-      <div style="font-size:13px;color:#334155;">
+      <div style="font-size:12px;color:var(--muted);font-weight:700;">Change Life Church｜活動組行前交接手冊</div>
+      <h2 style="margin:4px 0 6px;font-size:21px;color:var(--ink);">${esc(proj ? proj.name : "活動手冊")}</h2>
+      <div style="font-size:13px;color:var(--text);">
         日期：${esc((proj && (proj.archiveDate || proj.date)) || "待定")} ｜ 總召／負責人：${esc((proj && proj.lead) || "活動組")} ｜ 核定預算：$${bs.cap.toLocaleString()}（目前實支 $${bs.actTotal.toLocaleString()}）
       </div>
     </div>
@@ -12473,16 +12638,16 @@ ${esc(bd.hostRule)}</div>` : ""}
           ${items.map((it, idx) => `
             <tr>
               <td>${esc(it.station || ("#" + (idx+1)))}</td>
-              <td><b>${esc(it.name)}</b><br><span style="font-size:11px;color:#64748B;">${esc(it.roleTitle || "")}</span></td>
+              <td><b>${esc(it.name)}</b><br><span style="font-size:11px;color:var(--muted);">${esc(it.roleTitle || "")}</span></td>
               <td>${esc(it.host || "待指派")}</td>
               <td>${esc(it.location || "")}</td>
               <td>${esc(it.duration || "")}分 / ${esc(it.staff || "")}人</td>
-              <td>${esc(it.twist || "")}${it.props ? `<br><span style="color:#0369A1;">道具：${esc(it.props)}</span>` : ""}</td>
+              <td>${esc(it.twist || "")}${it.props ? `<br><span style="color:var(--info-fg);">道具：${esc(it.props)}</span>` : ""}</td>
             </tr>
           `).join("")}
         </tbody>
       </table>
-    ` : `<p style="color:#64748B;">本專案目前尚無定案關卡清單。</p>`}
+    ` : `<p style="color:var(--muted);">本專案目前尚無定案關卡清單。</p>`}
 
     <h3>二、輪站不撞關排程表（${rot.teams.length} 隊 × ${rot.stations.length} 關）</h3>
     <table>
@@ -12503,7 +12668,7 @@ ${esc(bd.hostRule)}</div>` : ""}
           ${packList.map(p => `<tr><td>${esc(p.boxNo || "")}</td><td>${esc(p.name)}</td><td>${esc(p.source || "")}</td><td>${p.outChecked ? "✓" : "□"}</td><td>${p.inChecked ? "✓" : "□"}</td></tr>`).join("")}
         </tbody>
       </table>
-    ` : `<p style="color:#64748B;">尚未建立裝箱清點項目，可至「出車裝箱⇄撤場清點」匯入。</p>`}
+    ` : `<p style="color:var(--muted);">尚未建立裝箱清點項目，可至「出車裝箱⇄撤場清點」匯入。</p>`}
 
     <h3>四、各關執行步驟與交接注意事項</h3>
     ${items.map((it, idx) => {
@@ -12511,10 +12676,10 @@ ${esc(bd.hostRule)}</div>` : ""}
       const retro = (mg && getGameRetro(mg)) || it.retro;
       return `
         <div style="border:1px solid #CBD5E1;border-radius:10px;padding:10px 12px;margin-bottom:9px;break-inside:avoid;">
-          <div style="font-weight:800;font-size:14px;color:#0F172A;">${idx+1}. ${esc(it.name)}（關主：${esc(it.host || "待指派")}｜位置：${esc(it.location || "待定")}）</div>
+          <div style="font-weight:800;font-size:14px;color:var(--ink);">${idx+1}. ${esc(it.name)}（關主：${esc(it.host || "待指派")}｜位置：${esc(it.location || "待定")}）</div>
           ${it.rules ? `<div style="margin-top:4px;white-space:pre-line;font-size:12.5px;">${esc(it.rules)}</div>` : ""}
           ${it.rpgScript ? `<div style="margin-top:4px;font-size:12.5px;color:#4338CA;"><b>開場／台詞：</b>${esc(it.rpgScript)}</div>` : ""}
-          ${retro ? `<div style="margin-top:4px;font-size:12px;color:#92400E;"><b>歷屆防雷交接（★${retro.score || "-"}/5）：</b>${esc((retro.tags||[]).join("、"))} ${esc(retro.note || "")}</div>` : ""}
+          ${retro ? `<div style="margin-top:4px;font-size:12px;color:var(--warn-fg);"><b>歷屆防雷交接（★${retro.score || "-"}/5）：</b>${esc((retro.tags||[]).join("、"))} ${esc(retro.note || "")}</div>` : ""}
         </div>
       `;
     }).join("")}
@@ -12532,7 +12697,7 @@ function openEventHandbookModal() {
     <div class="modal-header">
       <div>
         <h2>單場完整活動手冊（行前會／新人交接）</h2>
-        <div style="font-size:12.5px;color:#64748B;margin-top:2px;">${proj && proj.eventType === "bigday" ? "已自動整合本場 BIG DAY 節目段落、主持規則＆題庫、分區預算與舞台場控清單！" : (proj && proj.eventType === "escape" ? "已自動整合本屆密室所有工作表、5 分鐘場復與三段式提示卡！" : "已自動整合本屆關卡、關主名單、輪站不撞關排程、裝箱道具表與歷屆防雷心得！")}</div>
+        <div style="font-size:12.5px;color:var(--muted);margin-top:2px;">${proj && proj.eventType === "bigday" ? "已自動整合本場 BIG DAY 節目段落、主持規則＆題庫、分區預算與舞台場控清單！" : (proj && proj.eventType === "escape" ? "已自動整合本屆密室所有工作表、5 分鐘場復與三段式提示卡！" : "已自動整合本屆關卡、關主名單、輪站不撞關排程、裝箱道具表與歷屆防雷心得！")}</div>
       </div>
       <button type="button" class="close-btn" onclick="closeModal('syncModal')">✕</button>
     </div>
@@ -12682,6 +12847,7 @@ try {
   applyAccessSessionFromUrl();
   initEmojiIconObserver();
   updateBackupReminderUI();
+  runStorageMigration();
 } catch (err) {
   document.body.innerHTML = `<div style="padding:24px;font-family:sans-serif;"><h2>載入發生錯誤</h2><pre>${err}</pre></div>`;
 }

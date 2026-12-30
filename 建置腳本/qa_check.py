@@ -110,6 +110,67 @@ def run_qa(html_path: Path, check_pwa: bool = False) -> None:
                 errors.append(f"JS syntax error in <script> #{idx}: {res.stderr.decode('utf-8', 'replace')[:300]}")
         if not any("JS syntax error" in e for e in errors):
             print(f"  [PASS] Node.js JS syntax verified ({len(scripts)} script block(s))")
+            # 8b. Runtime VM smoke test (boot, propVault, backup payload, storage migration, cloud sync)
+            smoke_js = r'''
+const fs = require("fs");
+const vm = require("vm");
+const html = fs.readFileSync(process.argv[1], "utf8");
+const code = [...html.matchAll(/<script>([\s\S]*?)<\/script>/g)].map(m => m[1]).join("\n");
+const store = { activity_projects_v3: "[]", activity_vault_dacang_v2: "1" };
+const ls = {
+  getItem: k => Object.prototype.hasOwnProperty.call(store, k) ? store[k] : null,
+  setItem: (k, v) => { store[k] = String(v); },
+  removeItem: k => { delete store[k]; },
+  key: i => Object.keys(store)[i] || null,
+  get length() { return Object.keys(store).length; }
+};
+const elMap = {};
+const makeEl = id => ({
+  id, innerHTML: "", textContent: "", value: "", style: {}, dataset: {},
+  classList: { _s: new Set(), add(c){this._s.add(c);}, remove(c){this._s.delete(c);}, toggle(c,f){f===undefined?(this._s.has(c)?this._s.delete(c):this._s.add(c)):(f?this._s.add(c):this._s.delete(c));}, contains(c){return this._s.has(c);} },
+  querySelector: () => null, querySelectorAll: () => [], addEventListener: () => {},
+  setAttribute: () => {}, getAttribute: () => "", focus: () => {}, click: () => {}, contains: () => false
+});
+const sb = {
+  window: {}, scrollTo: () => {},
+  document: {
+    body: makeEl("body"), documentElement: makeEl("html"),
+    getElementById: id => (elMap[id] || (elMap[id] = makeEl(id))),
+    querySelector: () => null, querySelectorAll: () => [], createElement: makeEl, addEventListener: () => {}
+  },
+  localStorage: ls,
+  location: { href: "https://a0952388847-spec.github.io/creative/", search: "", hash: "", origin: "https://a0952388847-spec.github.io", pathname: "/creative/" },
+  navigator: { clipboard: { writeText: async () => {} }, serviceWorker: null },
+  URL: { createObjectURL: () => "blob:mock" }, Blob: function(p){ this.parts = p; },
+  console, setTimeout: () => 1, clearTimeout: () => {},
+  Date, Math, JSON, Object, Array, String, Number, Boolean, Set, Map, RegExp, Error, parseInt, parseFloat, isNaN, encodeURIComponent, decodeURIComponent
+};
+sb.window = sb; sb.self = sb; sb.globalThis = sb;
+const ctx = vm.createContext(sb);
+vm.runInContext(code, ctx);
+const res = vm.runInContext(`(() => {
+  const p = buildTeamBackupPayload();
+  return {
+    baseGames: BASE_GAMES.length, totalGames: GAMES.length,
+    props: propVault.length,
+    payloadVer: p.version,
+    schemaVer: p.schemaVersion,
+    hasTripAndArcs: Boolean(p.propTrip && p.customArchives && p.archivePatches),
+    legacyPruned: localStorage.getItem("activity_projects_v3") === null && localStorage.getItem("activity_vault_dacang_v2") === null,
+    hasCloudSync: typeof cloudPushSnapshot === "function" && typeof cloudPullSnapshot === "function"
+  };
+})()`, ctx);
+if (res.baseGames !== 152 || res.totalGames < 169 || res.props < 156 || res.payloadVer !== 5 || !res.hasTripAndArcs || !res.legacyPruned || !res.hasCloudSync) {
+  console.error("Smoke test failed:", JSON.stringify(res));
+  process.exit(1);
+}
+console.log(JSON.stringify(res));
+'''
+            smoke = subprocess.run([node_bin, "-e", smoke_js, str(html_path)], capture_output=True, text=True)
+            if smoke.returncode != 0:
+                errors.append(f"Node.js runtime smoke test failed: {(smoke.stderr or smoke.stdout)[:300]}")
+            else:
+                print(f"  [PASS] Node.js runtime smoke test OK: {smoke.stdout.strip()}")
     else:
         print("  [WARN] node not found; skipped JS syntax check")
 

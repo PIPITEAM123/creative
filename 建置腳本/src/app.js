@@ -12022,7 +12022,6 @@ function toggleSidebarCollapse(forceState) {
 function toggleDarkMode(forceState) {
   const isDark = typeof forceState === "boolean" ? forceState : document.body.dataset.theme !== "dark";
   document.body.dataset.theme = isDark ? "dark" : "light";
-  document.body.classList.toggle("dark-mode", isDark);
   safeSet("activity_dark_mode", isDark ? "1" : "0");
   const btn = document.getElementById("btnToggleDark");
   if (btn) {

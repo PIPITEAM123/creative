@@ -2,7 +2,9 @@
 import os
 import re
 import json
+import hashlib
 import shutil
+from typing import Any
 import subprocess
 from pathlib import Path
 from collections import defaultdict
@@ -12,9 +14,40 @@ from openpyxl.styles import Font, PatternFill, Alignment, Border, Side
 from openpyxl.utils import get_column_letter
 from openpyxl.worksheet.datavalidation import DataValidation
 
-from data_part1 import GAMES_PART1
-from data_part2 import GAMES_PART2
-from data_part3 import GAMES_PART3
+def load_and_validate_master_games(base_dir: Path) -> list[dict[str, Any]]:
+    json_src = base_dir / "games_master.json"
+    if json_src.exists():
+        records = json.loads(json_src.read_text(encoding="utf-8"))
+    else:
+        from data_part1 import GAMES_PART1
+        from data_part2 import GAMES_PART2
+        from data_part3 import GAMES_PART3
+        records = list(GAMES_PART1) + list(GAMES_PART2) + list(GAMES_PART3)
+        json_src.write_text(json.dumps(records, ensure_ascii=False, indent=2), encoding="utf-8")
+    if not isinstance(records, list) or len(records) < 152:
+        raise ValueError(f"games_master.json schema error: expected >= 152 records, got {len(records) if isinstance(records, list) else type(records)}")
+    seen_names: set[str] = set()
+    for i, g in enumerate(records, start=1):
+        if not isinstance(g, dict):
+            raise ValueError(f"Game #{i} must be an object")
+        name = str(g.get("標準遊戲名稱", "")).strip()
+        if not name:
+            raise ValueError(f"Game #{i} missing 標準遊戲名稱")
+        if name in seen_names:
+            raise ValueError(f"Duplicate 標準遊戲名稱: {name}")
+        seen_names.add(name)
+        for col in COLUMNS[1:]:
+            if col not in g:
+                raise ValueError(f"Game #{i} ({name}) missing required column: {col}")
+        if g["遊戲類型"] not in ALLOWED_CAT:
+            raise ValueError(f"Game #{i} ({name}) invalid 遊戲類型: {g['遊戲類型']}")
+        if g["隊伍賽制"] not in ALLOWED_MODE:
+            raise ValueError(f"Game #{i} ({name}) invalid 隊伍賽制: {g['隊伍賽制']}")
+        if g["是否用水"] not in ALLOWED_WATER:
+            raise ValueError(f"Game #{i} ({name}) invalid 是否用水: {g['是否用水']}")
+        if g["準備難度"] not in ALLOWED_PREP:
+            raise ValueError(f"Game #{i} ({name}) invalid 準備難度: {g['準備難度']}")
+    return records
 
 BASE_DIR = Path(__file__).resolve().parent
 OUT_DIR = str(Path(os.environ.get("OUTPUT_DIR", str(BASE_DIR.parent / "output"))).resolve())
@@ -42,7 +75,7 @@ PROP_NORMALIZATION = {
     "海綿": "海綿/抹布",
 }
 
-def normalize_prop_tags(s):
+def normalize_prop_tags(s: Any) -> str:
     if not s or str(s).strip() in ("", "無", "nan"):
         return "無"
     tags = [t.strip() for t in str(s).split(",") if t.strip()]
@@ -53,7 +86,7 @@ def normalize_prop_tags(s):
             out.append(nt)
     return ", ".join(out) if out else "無"
 
-all_games = GAMES_PART1 + GAMES_PART2 + GAMES_PART3
+all_games = load_and_validate_master_games(BASE_DIR)
 rows = []
 for idx, g in enumerate(all_games, start=1):
     row = {"編號": f"G{idx:03d}"}
@@ -421,7 +454,7 @@ _arc_proj_json = _compact_json_file(_arc_proj_path)
 _def_vault_path = BASE_DIR / "default_prop_vault.json"
 _def_vault_json = _compact_json_file(_def_vault_path)
 
-def _minify_style_blocks(h):
+def _minify_style_blocks(h: str) -> str:
     def _min(m):
         css = re.sub(r"/\*[\s\S]*?\*/", "", m.group(1))
         css = re.sub(r"[ \t]+", " ", css)
@@ -447,7 +480,7 @@ with open(html_path, "w", encoding="utf-8") as f:
     f.write(html_content)
 
 # Mode 2: Lean Online Web Bundle (external assets + per-year data/archives/YYYY.json lazy-load)
-def _save_art_file(img_path, dest_path, max_w, max_h, quality=80):
+def _save_art_file(img_path: Path, dest_path: Path, max_w: int, max_h: int, quality: int = 80) -> None:
     from PIL import Image
     dest_path.parent.mkdir(parents=True, exist_ok=True)
     with Image.open(img_path) as im:
@@ -507,7 +540,50 @@ web_html_content = (
 web_html_content = _minify_style_blocks(web_html_content)
 web_html_path = WEB_BUNDLE_DIR / "index.html"
 web_html_path.write_text(web_html_content, encoding="utf-8")
-print(f"[DUAL-MODE] Lean online index.html: {len(web_html_content.encode('utf-8')):,} bytes ({len(_archive_files)} yearly archive JSON files)")
+_build_hash = hashlib.sha256(web_html_content.encode("utf-8")).hexdigest()[:8]
+_sw_cache_name = f"cl-activity-db-{_build_hash}"
+_sw_content = f"""// Service Worker for 活動組資料庫 (auto-stamped by build_db.py)
+const CACHE_NAME = "{_sw_cache_name}";
+const PRECACHE_URLS = [
+  "./",
+  "./index.html",
+  "./manifest.json",
+  "./assets/hero.jpg",
+  "./assets/thumb.jpg",
+  "./data/archives/manifest.json"
+];
+
+self.addEventListener("install", (event) => {{
+  event.waitUntil(
+    caches.open(CACHE_NAME).then((cache) => cache.addAll(PRECACHE_URLS)).then(() => self.skipWaiting())
+  );
+}});
+
+self.addEventListener("activate", (event) => {{
+  event.waitUntil(
+    caches.keys().then((keys) =>
+      Promise.all(keys.filter((k) => k !== CACHE_NAME).map((k) => caches.delete(k)))
+    ).then(() => self.clients.claim())
+  );
+}});
+
+self.addEventListener("fetch", (event) => {{
+  if (event.request.method !== "GET") return;
+  event.respondWith(
+    fetch(event.request)
+      .then((res) => {{
+        if (res && res.status === 200 && res.type === "basic") {{
+          const clone = res.clone();
+          caches.open(CACHE_NAME).then((cache) => cache.put(event.request, clone));
+        }}
+        return res;
+      }})
+      .catch(() => caches.match(event.request).then((cached) => cached || caches.match("./index.html")))
+  );
+}});
+"""
+(WEB_BUNDLE_DIR / "sw.js").write_text(_sw_content, encoding="utf-8")
+print(f"[DUAL-MODE] Lean online index.html: {len(web_html_content.encode('utf-8')):,} bytes ({len(_archive_files)} yearly archive JSON files) | SW cache: {_sw_cache_name}")
 
 df_check = pd.read_csv(csv_path, encoding="utf-8-sig")
 assert len(df_check) == total_games and list(df_check.columns) == COLUMNS

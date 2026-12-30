@@ -1,5 +1,5 @@
-// Service Worker for 活動組資料庫 (offline-first cache for camp / weak-signal venues)
-const CACHE_NAME = "cl-activity-db-v97";
+// Service Worker for 活動組資料庫 (auto-stamped by build_db.py)
+const CACHE_NAME = "cl-activity-db-0bc4c28e";
 const PRECACHE_URLS = [
   "./",
   "./index.html",

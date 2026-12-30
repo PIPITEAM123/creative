@@ -5951,14 +5951,17 @@ async function cloudPushSnapshot() {
   const endpoint = `${cfg.url}/rest/v1/activity_team_state?on_conflict=room_id`;
   try {
     showToast("正在上傳最新狀態至 Supabase 雲端...");
+    const headers = {
+      "Content-Type": "application/json",
+      "apikey": cfg.anonKey,
+      "Prefer": "resolution=merge-duplicates,return=representation"
+    };
+    if (!String(cfg.anonKey || "").startsWith("sb_publishable_")) {
+      headers["Authorization"] = `Bearer ${cfg.anonKey}`;
+    }
     const res = await fetch(endpoint, {
       method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        "apikey": cfg.anonKey,
-        "Authorization": `Bearer ${cfg.anonKey}`,
-        "Prefer": "resolution=merge-duplicates,return=representation"
-      },
+      headers,
       body: JSON.stringify({
         room_id: cfg.roomId || "cl-activity-team",
         payload,
@@ -5988,12 +5991,11 @@ async function cloudPullSnapshot(mode) {
   const endpoint = `${cfg.url}/rest/v1/activity_team_state?room_id=eq.${room}&select=room_id,payload,updated_at,updated_by`;
   try {
     showToast("正在從 Supabase 雲端拉取最新資料...");
-    const res = await fetch(endpoint, {
-      headers: {
-        "apikey": cfg.anonKey,
-        "Authorization": `Bearer ${cfg.anonKey}`
-      }
-    });
+    const headers = { "apikey": cfg.anonKey };
+    if (!String(cfg.anonKey || "").startsWith("sb_publishable_")) {
+      headers["Authorization"] = `Bearer ${cfg.anonKey}`;
+    }
+    const res = await fetch(endpoint, { headers });
     if (!res.ok) throw new Error(`HTTP ${res.status}`);
     const rows = await res.json();
     if (!Array.isArray(rows) || !rows.length || !rows[0].payload) {
@@ -6255,7 +6257,7 @@ function openSyncModal() {
           <div style="font-size:12px;color:var(--muted);margin-bottom:8px;">${syncInfo}</div>
           <div style="display:grid;gap:6px;margin-bottom:8px;">
             <input id="cloudSyncUrl" class="vault-inp" type="url" placeholder="Supabase Project URL（例：https://xxxx.supabase.co）" value="${esc(c.url)}" />
-            <input id="cloudSyncKey" class="vault-inp" type="password" placeholder="Supabase Anon Public Key" value="${esc(c.anonKey)}" />
+            <input id="cloudSyncKey" class="vault-inp" type="password" placeholder="Supabase Publishable Key（sb_publishable_...）或 Legacy Anon Key" value="${esc(c.anonKey)}" />
             <div style="display:flex;gap:6px;">
               <input id="cloudSyncRoom" class="vault-inp" style="flex:1;" type="text" placeholder="團隊同步房號" value="${esc(c.roomId || "cl-activity-team")}" />
               <button type="button" class="btn btn-outline" style="flex:0 0 auto;padding:6px 12px;font-size:12px;" onclick="saveCloudSyncCfgFromUI()">儲存連線</button>

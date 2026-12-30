@@ -445,7 +445,39 @@ function safeSet(k, v) {
 }
 if (typeof setTimeout === "function") setTimeout(() => { updateStorageMeter(); if (typeof syncSbBackupBadge === "function") syncSbBackupBadge(); }, 180);
 // === v64 ARCHIVED OUTDOOR PROJECTS (2023-2026, 7 EVENTS / 125 STATIONS) & REAL WAREHOUSE VAULT ===
-const ARCHIVED_OUTDOOR_PROJECTS = __ARCHIVED_OUTDOOR_JSON__;
+let ARCHIVED_OUTDOOR_PROJECTS = __ARCHIVED_OUTDOOR_JSON__;
+const EXTERNAL_ARCHIVE_MANIFEST = "__EXTERNAL_ARCHIVE_MANIFEST__";
+let _extArchivesPromise = null;
+function ensureExternalArchivesLoaded() {
+  if (!EXTERNAL_ARCHIVE_MANIFEST || EXTERNAL_ARCHIVE_MANIFEST.startsWith("__") || ARCHIVED_OUTDOOR_PROJECTS.length > 0) {
+    return Promise.resolve(ARCHIVED_OUTDOOR_PROJECTS);
+  }
+  if (_extArchivesPromise) return _extArchivesPromise;
+  _extArchivesPromise = (async () => {
+    try {
+      const mRes = await fetch(EXTERNAL_ARCHIVE_MANIFEST);
+      if (!mRes.ok) return [];
+      const manifest = await mRes.json();
+      const files = Array.isArray(manifest && manifest.files) ? manifest.files : [];
+      const chunks = await Promise.all(
+        files.map(f => fetch(`./data/archives/${f}`).then(r => r.ok ? r.json() : []).catch(() => []))
+      );
+      const merged = chunks.flat().filter(Boolean);
+      if (merged.length) {
+        ARCHIVED_OUTDOOR_PROJECTS = merged;
+        if (typeof invalidateArcMatchCache === "function") invalidateArcMatchCache();
+        if (typeof activeHub !== "undefined" && activeHub === "archives" && typeof renderArchivesHub === "function") {
+          renderArchivesHub(true);
+        }
+      }
+      return ARCHIVED_OUTDOOR_PROJECTS;
+    } catch (e) {
+      console.warn("External archive lazy-load skipped:", e);
+      return [];
+    }
+  })();
+  return _extArchivesPromise;
+}
 const DEFAULT_PROP_VAULT_ITEMS = __DEFAULT_VAULT_JSON__;
 
 // === v61 PWA OFFLINE SERVICE WORKER (http/https only, safe on file://) ===
@@ -10529,6 +10561,9 @@ function renderArcStationCard(ev, st, showEventBadge) {
 }
 
 function renderArchivesHub(preserveSearchFocus) {
+  if (!ARCHIVED_OUTDOOR_PROJECTS.length && EXTERNAL_ARCHIVE_MANIFEST && !EXTERNAL_ARCHIVE_MANIFEST.startsWith("__")) {
+    ensureExternalArchivesLoaded();
+  }
   const container = document.getElementById("archivesContainer");
   if (!container) return;
   let selStart = null, selEnd = null;
@@ -12852,6 +12887,7 @@ try {
   initEmojiIconObserver();
   updateBackupReminderUI();
   runStorageMigration();
+  if (typeof setTimeout === 'function') setTimeout(() => { if (typeof ensureExternalArchivesLoaded === 'function') ensureExternalArchivesLoaded(); }, 600);
 } catch (err) {
   document.body.innerHTML = `<div style="padding:24px;font-family:sans-serif;"><h2>載入發生錯誤</h2><pre>${err}</pre></div>`;
 }

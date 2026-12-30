@@ -187,6 +187,18 @@ console.log(JSON.stringify(res));
                 print("  [PASS] PWA bundle files & manifest.json valid")
             except Exception as exc:
                 errors.append(f"Invalid manifest.json: {exc}")
+        arc_mf = pub_dir / "data" / "archives" / "manifest.json"
+        if arc_mf.exists():
+            try:
+                am = json.loads(arc_mf.read_text(encoding="utf-8"))
+                arc_files = am.get("files", [])
+                missing_arc = [f for f in arc_files if not (arc_mf.parent / f).exists()]
+                if missing_arc:
+                    errors.append(f"Missing yearly archive JSON files: {missing_arc}")
+                else:
+                    print(f"  [PASS] External yearly archives verified ({len(arc_files)} files)")
+            except Exception as exc:
+                errors.append(f"Invalid data/archives/manifest.json: {exc}")
 
     if errors:
         print("\n=== QA GATE FAILED ===")

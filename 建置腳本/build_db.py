@@ -421,17 +421,6 @@ _arc_proj_json = _compact_json_file(_arc_proj_path)
 _def_vault_path = BASE_DIR / "default_prop_vault.json"
 _def_vault_json = _compact_json_file(_def_vault_path)
 
-html_content = (
-    html_template
-    .replace("__ARCHIVED_OUTDOOR_JSON__", _arc_proj_json)
-    .replace("__DEFAULT_VAULT_JSON__", _def_vault_json)
-    .replace("__TOTAL_GAMES__", str(total_games))
-    .replace("__SAFE_JSON__", safe_json)
-    .replace("__HUB_ART_JSON__", json.dumps(_HUB_ART_OBJ, ensure_ascii=False, separators=(",", ":")))
-    .replace("__HERO_ART_URI__", _HUB_ART_OBJ["hero"])
-    .replace("__OUTDOOR_ART_URI__", _HUB_ART_OBJ["outdoor"])
-)
-
 def _minify_style_blocks(h):
     def _min(m):
         css = re.sub(r"/\*[\s\S]*?\*/", "", m.group(1))
@@ -440,10 +429,85 @@ def _minify_style_blocks(h):
         return "<style>" + "\n".join(lines) + "</style>"
     return re.sub(r"<style>([\s\S]*?)</style>", _min, h)
 
+# Mode 1: Standalone single-file offline HTML (self-contained for file:// double-click)
+html_content = (
+    html_template
+    .replace("__ARCHIVED_OUTDOOR_JSON__", _arc_proj_json)
+    .replace("__EXTERNAL_ARCHIVE_MANIFEST__", "")
+    .replace("__DEFAULT_VAULT_JSON__", _def_vault_json)
+    .replace("__TOTAL_GAMES__", str(total_games))
+    .replace("__SAFE_JSON__", safe_json)
+    .replace("__HUB_ART_JSON__", json.dumps(_HUB_ART_OBJ, ensure_ascii=False, separators=(",", ":")))
+    .replace("__HERO_ART_URI__", _HUB_ART_OBJ["hero"])
+    .replace("__OUTDOOR_ART_URI__", _HUB_ART_OBJ["outdoor"])
+)
 html_content = _minify_style_blocks(html_content)
 html_path = os.path.join(OUT_DIR, "活動組遊戲速查工具.html")
 with open(html_path, "w", encoding="utf-8") as f:
     f.write(html_content)
+
+# Mode 2: Lean Online Web Bundle (external assets + per-year data/archives/YYYY.json lazy-load)
+def _save_art_file(img_path, dest_path, max_w, max_h, quality=80):
+    from PIL import Image
+    dest_path.parent.mkdir(parents=True, exist_ok=True)
+    with Image.open(img_path) as im:
+        im = im.convert("RGB")
+        im.thumbnail((max_w, max_h), Image.LANCZOS)
+        im.save(dest_path, format="JPEG", quality=quality, optimize=True)
+
+WEB_BUNDLE_DIR = Path(OUT_DIR) / "web_bundle"
+(WEB_BUNDLE_DIR / "assets").mkdir(parents=True, exist_ok=True)
+(WEB_BUNDLE_DIR / "data" / "archives").mkdir(parents=True, exist_ok=True)
+
+_save_art_file(_CLC_HERO, WEB_BUNDLE_DIR / "assets" / "hero.jpg", 900, 506, 80)
+_save_art_file(_CLC_HERO, WEB_BUNDLE_DIR / "assets" / "thumb.jpg", 320, 180, 80)
+
+# Export per-year archive JSON files + manifest.json
+_arc_list = json.loads(_arc_proj_path.read_text(encoding="utf-8")) if _arc_proj_path.exists() else []
+_by_year = defaultdict(list)
+for _ev in _arc_list:
+    _ym = re.search(r"(20\d{2})", str(_ev.get("archiveDate") or _ev.get("name") or _ev.get("id") or ""))
+    _yr = _ym.group(1) if _ym else "other"
+    _by_year[_yr].append(_ev)
+
+_archive_files = []
+for _yr in sorted(_by_year.keys(), reverse=True):
+    _fname = f"{_yr}.json"
+    _archive_files.append(_fname)
+    (WEB_BUNDLE_DIR / "data" / "archives" / _fname).write_text(
+        json.dumps(_by_year[_yr], ensure_ascii=False, separators=(",", ":")),
+        encoding="utf-8",
+    )
+
+(WEB_BUNDLE_DIR / "data" / "archives" / "manifest.json").write_text(
+    json.dumps({"years": sorted(_by_year.keys(), reverse=True), "files": _archive_files, "totalEvents": len(_arc_list)}, ensure_ascii=False, indent=2),
+    encoding="utf-8",
+)
+# Also export standalone reference copies of games.json & props.json
+(WEB_BUNDLE_DIR / "data" / "games.json").write_text(
+    json.dumps(games_json_list, ensure_ascii=False, indent=2), encoding="utf-8"
+)
+if _def_vault_path.exists():
+    (WEB_BUNDLE_DIR / "data" / "props.json").write_text(
+        _def_vault_path.read_text(encoding="utf-8"), encoding="utf-8"
+    )
+
+_WEB_HUB_ART_OBJ = {k: ("./assets/hero.jpg" if k == "hero" else "./assets/thumb.jpg") for k in _HUB_ART_OBJ}
+web_html_content = (
+    html_template
+    .replace("__ARCHIVED_OUTDOOR_JSON__", "[]")
+    .replace("__EXTERNAL_ARCHIVE_MANIFEST__", "./data/archives/manifest.json")
+    .replace("__DEFAULT_VAULT_JSON__", _def_vault_json)
+    .replace("__TOTAL_GAMES__", str(total_games))
+    .replace("__SAFE_JSON__", safe_json)
+    .replace("__HUB_ART_JSON__", json.dumps(_WEB_HUB_ART_OBJ, ensure_ascii=False, separators=(",", ":")))
+    .replace("__HERO_ART_URI__", "./assets/hero.jpg")
+    .replace("__OUTDOOR_ART_URI__", "./assets/thumb.jpg")
+)
+web_html_content = _minify_style_blocks(web_html_content)
+web_html_path = WEB_BUNDLE_DIR / "index.html"
+web_html_path.write_text(web_html_content, encoding="utf-8")
+print(f"[DUAL-MODE] Lean online index.html: {len(web_html_content.encode('utf-8')):,} bytes ({len(_archive_files)} yearly archive JSON files)")
 
 df_check = pd.read_csv(csv_path, encoding="utf-8-sig")
 assert len(df_check) == total_games and list(df_check.columns) == COLUMNS

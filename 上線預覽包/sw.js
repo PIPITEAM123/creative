@@ -1,6 +1,13 @@
 // Service Worker for 活動組資料庫 (offline-first cache for camp / weak-signal venues)
-const CACHE_NAME = "cl-activity-db-v91";
-const PRECACHE_URLS = ["./", "./index.html", "./manifest.json"];
+const CACHE_NAME = "cl-activity-db-v92";
+const PRECACHE_URLS = [
+  "./",
+  "./index.html",
+  "./manifest.json",
+  "./assets/hero.jpg",
+  "./assets/thumb.jpg",
+  "./data/archives/manifest.json"
+];
 
 self.addEventListener("install", (event) => {
   event.waitUntil(

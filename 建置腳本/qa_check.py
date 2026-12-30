@@ -251,6 +251,21 @@ process.stdin.on("end", () => {
     else:
         print("  [PASS] Single theme-color meta tag verified")
 
+    if 'id="toast"' not in html or 'aria-live="polite"' not in html:
+        errors.append('Missing aria-live="polite" on #toast')
+    else:
+        print("  [PASS] Toast aria-live polite region present")
+
+    if 'id="bootSkeleton"' not in html:
+        errors.append("Missing #bootSkeleton first-paint skeleton in HTML")
+    else:
+        print("  [PASS] First-paint #bootSkeleton present")
+
+    if "AbortController" not in js_joined or "function fetchWithTimeout(" not in js_joined:
+        errors.append("Missing fetchWithTimeout() with AbortController")
+    else:
+        print("  [PASS] fetchWithTimeout() AbortController resilience verified")
+
     if "function safeHref(" not in js_joined:
         errors.append("Missing safeHref() URL protocol sanitizer in JS")
     else:
@@ -271,6 +286,10 @@ process.stdin.on("end", () => {
                 errors.append(f"External asset not precached in sw.js: {ref}")
         if ext_css_refs and ext_js_refs:
             print(f"  [PASS] External hashed assets verified & precached ({', '.join(ext_css_refs + ext_js_refs)})")
+        if "isImmutable" not in sw_text or "self.location.origin" not in sw_text:
+            errors.append("sw.js missing Cache-First immutable split or cross-origin bypass")
+        else:
+            print("  [PASS] sw.js Cache-First immutable strategy & cross-origin bypass verified")
         mf = pub_dir / "manifest.json"
         if mf.exists():
             try:

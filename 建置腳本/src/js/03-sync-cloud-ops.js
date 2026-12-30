@@ -456,7 +456,7 @@ function setCloudUpdateBadge(hasUpdate, meta) {
 async function fetchCloudMeta(cfg) {
   const room = encodeURIComponent(cfg.roomId || "cl-activity-team");
   const url = `${cfg.url}/rest/v1/activity_team_state?room_id=eq.${room}&select=updated_at,updated_by`;
-  const res = await fetch(url, { headers: buildSupabaseHeaders(cfg.anonKey, {}, cfg.teamSecret) });
+  const res = await fetchWithTimeout(url, { headers: buildSupabaseHeaders(cfg.anonKey, {}, cfg.teamSecret) }, 10000);
   if (!res.ok) return null;
   const rows = await res.json();
   return Array.isArray(rows) && rows.length ? rows[0] : null;
@@ -513,7 +513,7 @@ async function cloudPushSnapshot() {
       "Content-Type": "application/json",
       "Prefer": "resolution=merge-duplicates,return=representation"
     }, cfg.teamSecret);
-    const res = await fetch(endpoint, {
+    const res = await fetchWithTimeout(endpoint, {
       method: "POST",
       headers,
       body: JSON.stringify({
@@ -522,7 +522,7 @@ async function cloudPushSnapshot() {
         updated_by: actor,
         updated_at: payload.exportedAt
       })
-    });
+    }, 12000);
     if (!res.ok) throw new Error(`HTTP ${res.status}`);
     saveCloudSyncCfg({ ...cfg, lastSyncAt: payload.exportedAt, lastUpdatedBy: actor });
     safeSet("activity_last_backup_at", payload.exportedAt);
@@ -554,7 +554,7 @@ async function cloudPullSnapshot(mode) {
   try {
     showToast("正在從 Supabase 雲端拉取最新資料...");
     const headers = buildSupabaseHeaders(cfg.anonKey, {}, cfg.teamSecret);
-    const res = await fetch(endpoint, { headers });
+    const res = await fetchWithTimeout(endpoint, { headers }, 12000);
     if (!res.ok) throw new Error(`HTTP ${res.status}`);
     const rows = await res.json();
     if (!Array.isArray(rows) || !rows.length || !rows[0].payload) {

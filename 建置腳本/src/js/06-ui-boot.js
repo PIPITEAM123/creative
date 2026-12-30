@@ -884,8 +884,18 @@ try {
   initModalFocusTrap();
   updateBackupReminderUI();
   runStorageMigration();
+  const bootSkel = document.getElementById("bootSkeleton");
+  if (bootSkel && typeof bootSkel.remove === "function") bootSkel.remove();
+  const syncOfflinePill = () => {
+    const pill = document.getElementById("offlineStatusPill");
+    if (!pill) return;
+    const isOff = typeof navigator !== "undefined" && navigator.onLine === false;
+    pill.hidden = !isOff;
+  };
+  syncOfflinePill();
   if (typeof window !== "undefined" && typeof window.addEventListener === "function") {
     window.addEventListener("online", () => {
+      syncOfflinePill();
       const cfg = loadCloudSyncCfg();
       if (cfg.url && cfg.anonKey) {
         showToast("🌐 網路已恢復連線，正在檢查雲端是否有隊友更新...");
@@ -895,6 +905,7 @@ try {
       }
     });
     window.addEventListener("offline", () => {
+      syncOfflinePill();
       showToast("📡 目前已切換至離線模式，所有編輯將安全保存在本機瀏覽器");
     });
   }

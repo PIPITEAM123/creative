@@ -12,7 +12,7 @@
 <meta name="referrer" content="no-referrer" />
 <meta http-equiv="Content-Security-Policy" content="default-src 'self' data: blob:; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; connect-src 'self' https://*.supabase.co; object-src 'none'; base-uri 'self';" />
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%231E6B68'/%3E%3Cstop offset='100%25' stop-color='%233AA69B'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='16' fill='url(%23g)'/%3E%3Cpath d='M32 14L14 48h36L32 14z' fill='none' stroke='%23ffffff' stroke-width='4.5' stroke-linejoin='round'/%3E%3Cpath d='M32 30v18' stroke='%23ffffff' stroke-width='4' stroke-linecap='round'/%3E%3C/svg%3E" />
-<link rel="stylesheet" href="./assets/app.4ef04e1f.css" />
+<link rel="stylesheet" href="./assets/app.b31cddda.css" />
 <link rel="manifest" href="manifest.json">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -86,6 +86,21 @@
   展開選單
 </button>
 <main id="mainContent" tabindex="-1">
+  <div id="offlineStatusPill" class="offline-pill" role="status" aria-live="polite" hidden>📡 目前離線中・所有編輯將自動保存在本機瀏覽器</div>
+  <div id="pwaUpdateBanner" class="pwa-update-bar" role="status" aria-live="polite" hidden>
+    <span>✨ 活動組資料庫已發佈新版</span>
+    <button type="button" class="btn btn-primary" style="padding:5px 12px;font-size:12px;" onclick="location.reload()">立即更新</button>
+  </div>
+  <div id="bootSkeleton" class="boot-skel-wrap" role="status" aria-busy="true" aria-label="正在載入活動組資料庫">
+    <div class="arc-skel-grid">
+      <div class="arc-skel-card" aria-hidden="true"><div class="arc-skel-line arc-skel-pill"></div><div class="arc-skel-line arc-skel-title"></div><div class="arc-skel-line arc-skel-meta"></div></div>
+      <div class="arc-skel-card" aria-hidden="true"><div class="arc-skel-line arc-skel-pill"></div><div class="arc-skel-line arc-skel-title"></div><div class="arc-skel-line arc-skel-meta"></div></div>
+      <div class="arc-skel-card" aria-hidden="true"><div class="arc-skel-line arc-skel-pill"></div><div class="arc-skel-line arc-skel-title"></div><div class="arc-skel-line arc-skel-meta"></div></div>
+      <div class="arc-skel-card" aria-hidden="true"><div class="arc-skel-line arc-skel-pill"></div><div class="arc-skel-line arc-skel-title"></div><div class="arc-skel-line arc-skel-meta"></div></div>
+      <div class="arc-skel-card" aria-hidden="true"><div class="arc-skel-line arc-skel-pill"></div><div class="arc-skel-line arc-skel-title"></div><div class="arc-skel-line arc-skel-meta"></div></div>
+      <div class="arc-skel-card" aria-hidden="true"><div class="arc-skel-line arc-skel-pill"></div><div class="arc-skel-line arc-skel-title"></div><div class="arc-skel-line arc-skel-meta"></div></div>
+    </div>
+  </div>
   <div id="countdownAlertHost"></div>
   <div class="hub-art-banner" id="hubArtBanner">
     <img class="hub-art-thumb" id="hubArtThumb" src="./assets/thumb.jpg" alt="分館插畫" width="120" height="68" loading="lazy" decoding="async" />
@@ -339,8 +354,8 @@
   <button type="button" class="img-lightbox-close" onclick="closeImgLightbox()" aria-label="關閉圖片預覽">×</button>
   <img id="imgLightboxEl" src="" alt="附圖預覽" decoding="async" />
 </div>
-<div class="toast" id="toast"></div>
+<div class="toast" id="toast" role="status" aria-live="polite" aria-atomic="true"></div>
 
-<script src="./assets/app.d8c436ec.js" defer></script>
+<script src="./assets/app.f0bafa23.js" defer></script>
 </body>
 </html>

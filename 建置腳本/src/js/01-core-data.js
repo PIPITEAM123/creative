@@ -443,12 +443,12 @@ function ensureExternalArchivesLoaded() {
   isLoadingExternalArchives = true;
   _extArchivesPromise = (async () => {
     try {
-      const mRes = await fetch(EXTERNAL_ARCHIVE_MANIFEST);
+      const mRes = await fetchWithTimeout(EXTERNAL_ARCHIVE_MANIFEST, {}, 10000);
       if (!mRes.ok) return [];
       const manifest = await mRes.json();
       const files = Array.isArray(manifest && manifest.files) ? manifest.files : [];
       const chunks = await Promise.all(
-        files.map(f => fetch(`./data/archives/${f}`).then(r => r.ok ? r.json() : []).catch(() => []))
+        files.map(f => fetchWithTimeout(`./data/archives/${f}`, {}, 10000).then(r => r.ok ? r.json() : []).catch(err => { console.warn("[activity-db] archive chunk failed:", f, err); return []; }))
       );
       const merged = chunks.flat().filter(Boolean);
       if (merged.length) {
@@ -473,10 +473,47 @@ function ensureExternalArchivesLoaded() {
 }
 const DEFAULT_PROP_VAULT_ITEMS = __DEFAULT_VAULT_JSON__;
 
-// === v61 PWA OFFLINE SERVICE WORKER (http/https only, safe on file://) ===
+// === v102 FETCH WITH TIMEOUT (AbortController resilience) ===
+async function fetchWithTimeout(url, options, timeoutMs) {
+  const ms = typeof timeoutMs === "number" && timeoutMs > 0 ? timeoutMs : 12000;
+  if (typeof AbortController === "undefined") {
+    return fetch(url, options || {});
+  }
+  const ctrl = new AbortController();
+  const timer = setTimeout(() => ctrl.abort(), ms);
+  try {
+    return await fetch(url, { ...(options || {}), signal: ctrl.signal });
+  } catch (err) {
+    if (err && err.name === "AbortError") {
+      throw new Error(`連線逾時（超過 ${Math.round(ms / 1000)} 秒），請檢查網路後重試`);
+    }
+    throw err;
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+// === v102 PWA OFFLINE SERVICE WORKER + UPDATE BANNER ===
 if (typeof navigator !== "undefined" && "serviceWorker" in navigator && typeof location !== "undefined" && /^https?:$/.test(location.protocol)) {
   window.addEventListener("load", () => {
-    navigator.serviceWorker.register("./sw.js").catch(() => {});
+    let hadController = Boolean(navigator.serviceWorker.controller);
+    navigator.serviceWorker.addEventListener("controllerchange", () => {
+      if (!hadController) { hadController = true; return; }
+      const bar = document.getElementById("pwaUpdateBanner");
+      if (bar) bar.hidden = false;
+    });
+    navigator.serviceWorker.register("./sw.js").then(reg => {
+      reg.addEventListener("updatefound", () => {
+        const nw = reg.installing;
+        if (!nw) return;
+        nw.addEventListener("statechange", () => {
+          if (nw.state === "installed" && navigator.serviceWorker.controller) {
+            const bar = document.getElementById("pwaUpdateBanner");
+            if (bar) bar.hidden = false;
+          }
+        });
+      });
+    }).catch(e => console.warn("[activity-db] SW registration skipped:", e));
   });
 }
 

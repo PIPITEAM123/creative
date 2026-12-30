@@ -86,6 +86,21 @@
   展開選單
 </button>
 <main id="mainContent" tabindex="-1">
+  <div id="offlineStatusPill" class="offline-pill" role="status" aria-live="polite" hidden>📡 目前離線中・所有編輯將自動保存在本機瀏覽器</div>
+  <div id="pwaUpdateBanner" class="pwa-update-bar" role="status" aria-live="polite" hidden>
+    <span>✨ 活動組資料庫已發佈新版</span>
+    <button type="button" class="btn btn-primary" style="padding:5px 12px;font-size:12px;" onclick="location.reload()">立即更新</button>
+  </div>
+  <div id="bootSkeleton" class="boot-skel-wrap" role="status" aria-busy="true" aria-label="正在載入活動組資料庫">
+    <div class="arc-skel-grid">
+      <div class="arc-skel-card" aria-hidden="true"><div class="arc-skel-line arc-skel-pill"></div><div class="arc-skel-line arc-skel-title"></div><div class="arc-skel-line arc-skel-meta"></div></div>
+      <div class="arc-skel-card" aria-hidden="true"><div class="arc-skel-line arc-skel-pill"></div><div class="arc-skel-line arc-skel-title"></div><div class="arc-skel-line arc-skel-meta"></div></div>
+      <div class="arc-skel-card" aria-hidden="true"><div class="arc-skel-line arc-skel-pill"></div><div class="arc-skel-line arc-skel-title"></div><div class="arc-skel-line arc-skel-meta"></div></div>
+      <div class="arc-skel-card" aria-hidden="true"><div class="arc-skel-line arc-skel-pill"></div><div class="arc-skel-line arc-skel-title"></div><div class="arc-skel-line arc-skel-meta"></div></div>
+      <div class="arc-skel-card" aria-hidden="true"><div class="arc-skel-line arc-skel-pill"></div><div class="arc-skel-line arc-skel-title"></div><div class="arc-skel-line arc-skel-meta"></div></div>
+      <div class="arc-skel-card" aria-hidden="true"><div class="arc-skel-line arc-skel-pill"></div><div class="arc-skel-line arc-skel-title"></div><div class="arc-skel-line arc-skel-meta"></div></div>
+    </div>
+  </div>
   <div id="countdownAlertHost"></div>
   <div class="hub-art-banner" id="hubArtBanner">
     <img class="hub-art-thumb" id="hubArtThumb" src="__OUTDOOR_ART_URI__" alt="分館插畫" width="120" height="68" loading="lazy" decoding="async" />
@@ -339,7 +354,7 @@
   <button type="button" class="img-lightbox-close" onclick="closeImgLightbox()" aria-label="關閉圖片預覽">×</button>
   <img id="imgLightboxEl" src="" alt="附圖預覽" decoding="async" />
 </div>
-<div class="toast" id="toast"></div>
+<div class="toast" id="toast" role="status" aria-live="polite" aria-atomic="true"></div>
 
 <script>
 __INJECT_JS__

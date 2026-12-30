@@ -8,11 +8,6 @@ from typing import Any
 import subprocess
 from pathlib import Path
 from collections import defaultdict
-import pandas as pd
-import openpyxl
-from openpyxl.styles import Font, PatternFill, Alignment, Border, Side
-from openpyxl.utils import get_column_letter
-from openpyxl.worksheet.datavalidation import DataValidation
 
 def load_and_validate_master_games(base_dir: Path) -> list[dict[str, Any]]:
     json_src = base_dir / "games_master.json"
@@ -86,6 +81,11 @@ def _minify_css(raw_css: str) -> str:
     return "\n".join(ln.strip() for ln in css.splitlines() if ln.strip())
 
 def main() -> None:
+    import pandas as pd
+    import openpyxl
+    from openpyxl.styles import Font, PatternFill, Alignment, Border, Side
+    from openpyxl.utils import get_column_letter
+    from openpyxl.worksheet.datavalidation import DataValidation
     OUT_DIR = str(Path(os.environ.get("OUTPUT_DIR", str(BASE_DIR.parent / "output"))).resolve())
     os.makedirs(OUT_DIR, exist_ok=True)
     all_games = load_and_validate_master_games(BASE_DIR)

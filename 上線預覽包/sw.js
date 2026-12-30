@@ -1,11 +1,11 @@
 // Service Worker for 活動組資料庫 (auto-stamped by build_db.py)
-    const CACHE_NAME = "cl-activity-db-44924313";
+    const CACHE_NAME = "cl-activity-db-dfe35ad2";
     const PRECACHE_URLS = [
       "./",
       "./index.html",
       "./manifest.json",
       "./assets/app.6a07a75b.css",
-      "./assets/app.63341ace.js",
+      "./assets/app.59a7e385.js",
       "./assets/hero.jpg",
       "./assets/thumb.jpg",
       "./data/archives/manifest.json"

@@ -171,7 +171,7 @@ process.stdin.on("end", () => {
       querySelector: () => null, querySelectorAll: () => [], createElement: makeEl, addEventListener: () => {}
     },
     localStorage: ls,
-    location: { href: "https://a0952388847-spec.github.io/creative/", search: "", hash: "", origin: "https://a0952388847-spec.github.io", pathname: "/creative/" },
+    location: { href: "https://pipiteam123.github.io/creative/", search: "", hash: "", origin: "https://pipiteam123.github.io", pathname: "/creative/" },
     navigator: { clipboard: { writeText: async () => {} }, serviceWorker: null },
     URL: { createObjectURL: () => "blob:mock" }, Blob: function(p){ this.parts = p; },
     console, setTimeout: () => 1, clearTimeout: () => {},

@@ -764,7 +764,7 @@ function loadTeamRoster() {
     } else if (typeof location !== "undefined" && /^https?:/.test(location.protocol)) {
       rosterSiteBaseUrl = location.origin + location.pathname;
     } else {
-      rosterSiteBaseUrl = "https://a0952388847-spec.github.io/creative/";
+      rosterSiteBaseUrl = "https://pipiteam123.github.io/creative/";
     }
   } catch (e) { console.warn("[activity-db]", e); }
   syncTeamRosterUI();
@@ -1033,7 +1033,7 @@ function buildMemberInviteUrl(m) {
   if (!base && typeof location !== "undefined" && /^https?:/.test(location.protocol)) {
     base = location.origin + location.pathname;
   }
-  if (!base) base = "https://a0952388847-spec.github.io/creative/";
+  if (!base) base = "https://pipiteam123.github.io/creative/";
   const sep = base.includes("?") ? "&" : "?";
   const hubsParam = (m.hubs && m.hubs.length && m.hubs.length < ALL_HUB_KEYS.length)
     ? `&hubs=${encodeURIComponent(m.hubs.join(","))}`

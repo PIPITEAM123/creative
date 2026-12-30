@@ -5536,6 +5536,16 @@ function fallbackCopy(text) {
 function esc(s) {
   return String(s || "").replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"})[c]);
 }
+function escJs(s) {
+  return String(s == null ? "" : s)
+    .replace(/\\/g, "\\\\")
+    .replace(/'/g, "\\'")
+    .replace(/\r/g, "\\r")
+    .replace(/\n/g, "\\n")
+    .replace(/\u2028/g, "\\u2028")
+    .replace(/\u2029/g, "\\u2029")
+    .replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"})[c]);
+}
 function parsePropTags(str) {
   if (!str || str.trim() === "無") return [];
   const raw = str.split(/[,，、]/).map(x => x.trim()).filter(Boolean);
@@ -6182,7 +6192,7 @@ function renderHubCatChips() {
   if (!hc) return;
   const hm = HUB_META[activeHub] || HUB_META.outdoor;
   hc.innerHTML = `<button class="chip ${hubCatFilter === "" ? "active" : ""}" onclick="hubCatFilter='';renderHubCatChips();renderGames();">全部類型</button>` +
-    hm.cats.map(c => `<button class="chip ${hubCatFilter === c ? "active" : ""}" onclick="hubCatFilter='${esc(c)}';renderHubCatChips();renderGames();">${esc(c)}</button>`).join("");
+    hm.cats.map(c => `<button class="chip ${hubCatFilter === c ? "active" : ""}" onclick="hubCatFilter='${escJs(c)}';renderHubCatChips();renderGames();">${esc(c)}</button>`).join("");
 }
 
 function setEventFilter(ev) {
@@ -6394,7 +6404,7 @@ function renderGames() {
     return `
       <div class="card ${isForked ? "selected" : ""} ${g.isCustom ? "is-custom" : ""}">
         <div class="card-head">
-          <h3 class="card-title" onclick="openDetail('${esc(g.id)}')">${esc(g.name)}</h3>
+          <h3 class="card-title" onclick="openDetail('${escJs(g.id)}')">${esc(g.name)}</h3>
           <span class="gid">${esc(g.id)}</span>
         </div>
         <div class="aliases">別名：${esc(g.aliases || "無")}</div>
@@ -6416,8 +6426,8 @@ function renderGames() {
           <span>🗓 ${esc((g.history || []).join("、") || "無紀錄")}</span>
         </div>
         <div class="card-actions">
-          <button class="btn btn-outline" onclick="openDetail('${esc(g.id)}')">查看底稿</button>
-          <button class="btn ${isForked ? "btn-selected" : "btn-primary"}" onclick="forkGameToPlan('${esc(g.id)}')">${isForked ? "✓ 已進本屆(編輯)" : "🔀 改編進本屆"}</button>
+          <button class="btn btn-outline" onclick="openDetail('${escJs(g.id)}')">查看底稿</button>
+          <button class="btn ${isForked ? "btn-selected" : "btn-primary"}" onclick="forkGameToPlan('${escJs(g.id)}')">${isForked ? "✓ 已進本屆(編輯)" : "🔀 改編進本屆"}</button>
         </div>
       </div>
     `;
@@ -6427,7 +6437,7 @@ function renderGames() {
 function renderTopProps() {
   const top15 = getPropStats().slice(0, 15);
   document.getElementById("topPropChips").innerHTML = top15.map(([p, arr]) =>
-    `<button class="prop-mini ${selectedProp === p ? "active" : ""}" onclick="selectPropFilter('${esc(p)}')">${esc(p)} (${arr.length})</button>`
+    `<button class="prop-mini ${selectedProp === p ? "active" : ""}" onclick="selectPropFilter('${escJs(p)}')">${esc(p)} (${arr.length})</button>`
   ).join("");
 }
 
@@ -6436,7 +6446,7 @@ function renderPropMatrix() {
   if (!el) return;
   const stats = getPropStats();
   el.innerHTML = stats.map(([p, arr]) => `
-    <div class="prop-card" onclick="selectPropFilter('${esc(p)}')">
+    <div class="prop-card" onclick="selectPropFilter('${escJs(p)}')">
       <div class="prop-card-top">
         <span class="prop-name">${esc(p)}</span>
         <span class="prop-count">${arr.length} 款</span>
@@ -6603,7 +6613,7 @@ function openRemixModal(uid) {
       </div>
       <button class="close-btn" onclick="closeModal('remixModal')">×</button>
     </div>
-    <form onsubmit="saveRemixForm(event, '${esc(uid)}')">
+    <form onsubmit="saveRemixForm(event, '${escJs(uid)}')">
       <div class="form-field" style="padding:12px 14px;border-radius:12px;background:var(--primary-soft);border:1.5px solid rgba(15,118,110,0.18);margin-bottom:12px;">
         <label style="color:var(--primary);font-weight:800;margin-bottom:6px;">👤 關卡負責同工（發想／承辦人）</label>
         <input id="rmIdeator" type="text" list="rmIdeatorList" value="${esc(item.ideator || "")}" placeholder="點選下方同工名字，或直接輸入新負責人的名字..." oninput="document.querySelectorAll('#rmIdeatorChips .sup-tag').forEach(b=>b.classList.toggle('active',b.dataset.owner===this.value.trim()))" />
@@ -6611,7 +6621,7 @@ function openRemixModal(uid) {
           ${getProjectOwnerRoster(proj).map(r => `<option value="${esc(r.name)}"></option>`).join("")}
         </datalist>
         <div class="support-tags" id="rmIdeatorChips" style="margin-top:8px;">
-          ${getProjectOwnerRoster(proj).map(r => `<button type="button" class="sup-tag ${(item.ideator || "").trim() === r.name ? "active" : ""}" data-owner="${esc(r.name)}" onclick="selectRemixIdeator('${esc(r.name)}',this)">${esc(r.name)}${r.count ? ` (${r.count})` : ""}</button>`).join("")}
+          ${getProjectOwnerRoster(proj).map(r => `<button type="button" class="sup-tag ${(item.ideator || "").trim() === r.name ? "active" : ""}" data-owner="${esc(r.name)}" onclick="selectRemixIdeator('${escJs(r.name)}',this)">${esc(r.name)}${r.count ? ` (${r.count})` : ""}</button>`).join("")}
         </div>
         <label style="display:flex;align-items:center;gap:6px;margin-top:8px;font-size:12.5px;font-weight:600;color:var(--ink);cursor:pointer;">
           <input id="rmAutoGroup" type="checkbox" checked style="width:15px;height:15px;accent-color:var(--primary);" />
@@ -7820,7 +7830,7 @@ function buildInlineNoteImagesHtml(item) {
       ${imgs.map(im => `
         <span class="att-thumb-wrap" title="點擊放大（約 ${im.kb || "?"} KB）">
           <img src="${im.dataUrl}" alt="備註附圖" onclick="openImgLightbox(this.src)" />
-          <button type="button" class="att-thumb-del" title="刪除" onclick="event.stopPropagation();removeAttachedImage('item','${uid}','${esc(im.id)}',false)">×</button>
+          <button type="button" class="att-thumb-del" title="刪除" onclick="event.stopPropagation();removeAttachedImage('item','${uid}','${escJs(im.id)}',false)">×</button>
         </span>
       `).join("")}
     </div>
@@ -7843,7 +7853,7 @@ function buildHubAttachmentStripHtml(scope, idOrIdx, titleLabel) {
         ${imgs.length ? imgs.map(im => `
           <span class="att-thumb-wrap lg" title="點擊放大（約 ${im.kb || "?"} KB）">
             <img src="${im.dataUrl}" alt="參考附圖" onclick="openImgLightbox(this.src)" />
-            <button type="button" class="att-thumb-del" title="刪除" onclick="event.stopPropagation();removeAttachedImage('${scope}','${refArg}','${esc(im.id)}',false)">×</button>
+            <button type="button" class="att-thumb-del" title="刪除" onclick="event.stopPropagation();removeAttachedImage('${scope}','${refArg}','${escJs(im.id)}',false)">×</button>
           </span>
         `).join("") : `<span style="font-size:12px;color:var(--muted);">尚無附圖，可點右上角上傳，或點一下這塊虛線區域直接按 Cmd+V 貼上截圖。</span>`}
       </div>
@@ -8325,7 +8335,7 @@ function renderPickerList() {
   el.innerHTML = matched.length ? matched.map(g => {
     const cd = getCooldown(g.history);
     return `
-      <div class="picker-item" onclick="fillRowFromMaster('${esc(g.id)}')">
+      <div class="picker-item" onclick="fillRowFromMaster('${escJs(g.id)}')">
         <div>
           <div style="font-weight:700;font-size:13.5px;color:var(--text);">${esc(g.id)} ${esc(g.name)}</div>
           <div style="font-size:11.5px;color:var(--muted);">${esc(g.category)}・${esc(g.mode)}・${cd.label}・道具：${esc((g.props||"").slice(0,38))}</div>
@@ -8598,13 +8608,13 @@ function renderNativeBigDayView(proj) {
         <div class="out-slot-tabs" role="tablist" aria-label="BIG DAY 固定活動工作區">
           ${bdProjs.map(p => {
             const lbl = p.id === "proj_bigday_2024_pigeon" ? "金鴿獎" : (p.id === "proj_bigday_20261226" ? "BIG DAY" : (p.name || "BIG DAY"));
-            return `<button type="button" role="tab" aria-selected="${p.id === proj.id ? "true" : "false"}" class="out-slot-btn ${p.id === proj.id ? "active" : ""}" onclick="switchProject('${esc(p.id)}')">${esc(lbl)}</button>`;
+            return `<button type="button" role="tab" aria-selected="${p.id === proj.id ? "true" : "false"}" class="out-slot-btn ${p.id === proj.id ? "active" : ""}" onclick="switchProject('${escJs(p.id)}')">${esc(lbl)}</button>`;
           }).join("")}
         </div>
         <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
           <button type="button" class="reset-btn arc-write-only" style="background:var(--primary);color:#fff;border-color:var(--primary);" onclick="openArchiveCurrentBigDayModal()">封存至歷屆檔案庫</button>
           <button type="button" class="reset-btn" onclick="copyBigDayDocText()">複製給 Google 文件</button>
-          <div class="tb-more-wrap" id="tbMoreToolsWrap">
+          <div class="tb-more-wrap">
             <button type="button" class="reset-btn" onclick="toggleToolbarMoreMenu(event)">更多工具 ▾</button>
             <div class="tb-more-menu" role="menu">
               <div class="tb-more-group">經費與手冊匯出</div>
@@ -8639,12 +8649,12 @@ function renderNativeBigDayView(proj) {
       ${(d.activities || []).map(a => `
         <div class="doc-act-item">
           <div class="doc-act-top">
-            <input class="doc-act-label" value="${esc(a.label)}" placeholder="例：會前活動" oninput="bdActSet('${esc(a.id)}','label',this.value)" />
+            <input class="doc-act-label" value="${esc(a.label)}" placeholder="例：會前活動" oninput="bdActSet('${escJs(a.id)}','label',this.value)" />
             <span style="flex:1;"></span>
-            <button class="btn btn-outline" style="flex:0 0 auto;padding:3px 9px;font-size:11.5px;margin-right:6px;" title="將此段活動收入 BIG DAY 母庫（需再次確認）" onclick="openConfirmBigDayToMaster('${esc(a.id)}')">⬆️ 收入母庫</button>
-            <button class="row-op-btn del" title="刪除此段落" onclick="bdActDel('${esc(a.id)}')">✕</button>
+            <button class="btn btn-outline" style="flex:0 0 auto;padding:3px 9px;font-size:11.5px;margin-right:6px;" title="將此段活動收入 BIG DAY 母庫（需再次確認）" onclick="openConfirmBigDayToMaster('${escJs(a.id)}')">⬆️ 收入母庫</button>
+            <button class="row-op-btn del" title="刪除此段落" onclick="bdActDel('${escJs(a.id)}')">✕</button>
           </div>
-          <textarea class="doc-act-body" placeholder="輸入此段活動說明與執行方式..." oninput="bdActSet('${esc(a.id)}','content',this.value)">${esc(a.content)}</textarea>
+          <textarea class="doc-act-body" placeholder="輸入此段活動說明與執行方式..." oninput="bdActSet('${escJs(a.id)}','content',this.value)">${esc(a.content)}</textarea>
         </div>
       `).join("")}
 
@@ -8675,14 +8685,14 @@ function renderNativeBigDayView(proj) {
           <tbody>
             ${(d.budget || []).map(r => `
               <tr>
-                <td style="text-align:center;"><button class="row-op-btn del" onclick="bdBudgetDel('${esc(r.id)}')">✕</button></td>
-                <td><input class="cell-inp" value="${esc(r.item)}" oninput="bdBudgetSet('${esc(r.id)}','item',this.value)" /></td>
-                <td><input class="cell-inp" value="${esc(r.totalCost ? '$'+Number(r.totalCost).toLocaleString() : '')}" oninput="bdBudgetSet('${esc(r.id)}','totalCost',this.value)" /></td>
-                <td><input class="cell-inp" value="${esc(r.totalQty)}" oninput="bdBudgetSet('${esc(r.id)}','totalQty',this.value)" /></td>
-                <td><input class="cell-inp" value="${esc(r.jzc)}" oninput="bdBudgetSet('${esc(r.id)}','jzc',this.value)" /></td>
-                <td><input class="cell-inp" value="${esc(r.xz)}" oninput="bdBudgetSet('${esc(r.id)}','xz',this.value)" /></td>
-                <td><input class="cell-inp" value="${esc(r.lk)}" oninput="bdBudgetSet('${esc(r.id)}','lk',this.value)" /></td>
-                <td><input class="cell-inp" value="${esc(r.note)}" oninput="bdBudgetSet('${esc(r.id)}','note',this.value)" /></td>
+                <td style="text-align:center;"><button class="row-op-btn del" onclick="bdBudgetDel('${escJs(r.id)}')">✕</button></td>
+                <td><input class="cell-inp" value="${esc(r.item)}" oninput="bdBudgetSet('${escJs(r.id)}','item',this.value)" /></td>
+                <td><input class="cell-inp" value="${esc(r.totalCost ? '$'+Number(r.totalCost).toLocaleString() : '')}" oninput="bdBudgetSet('${escJs(r.id)}','totalCost',this.value)" /></td>
+                <td><input class="cell-inp" value="${esc(r.totalQty)}" oninput="bdBudgetSet('${escJs(r.id)}','totalQty',this.value)" /></td>
+                <td><input class="cell-inp" value="${esc(r.jzc)}" oninput="bdBudgetSet('${escJs(r.id)}','jzc',this.value)" /></td>
+                <td><input class="cell-inp" value="${esc(r.xz)}" oninput="bdBudgetSet('${escJs(r.id)}','xz',this.value)" /></td>
+                <td><input class="cell-inp" value="${esc(r.lk)}" oninput="bdBudgetSet('${escJs(r.id)}','lk',this.value)" /></td>
+                <td><input class="cell-inp" value="${esc(r.note)}" oninput="bdBudgetSet('${escJs(r.id)}','note',this.value)" /></td>
               </tr>
             `).join("")}
             <tr style="background:#F4F9F6;font-weight:800;">
@@ -9227,7 +9237,7 @@ function renderGenericEscapeSheetsView(proj) {
           <button type="button" class="reset-btn arc-write-only" style="background:var(--primary);color:#fff;border-color:var(--primary);" onclick="openArchiveCurrentEscapeModal()">封存至歷屆檔案庫</button>
           <button type="button" class="reset-btn" onclick="exportEscapeMultiSheetExcel()">匯出完整 Excel 總檔</button>
           <button type="button" class="reset-btn" onclick="copyGenericSheetTSV()">複製目前分頁給 Excel</button>
-          <div class="tb-more-wrap" id="tbMoreToolsWrap">
+          <div class="tb-more-wrap">
             <button type="button" class="reset-btn" onclick="toggleToolbarMoreMenu(event)">更多工具 ▾</button>
             <div class="tb-more-menu" role="menu">
               <div class="tb-more-group">現場執行與經費</div>
@@ -9352,10 +9362,10 @@ function renderNativeEscapeView(proj) {
           </tr></thead>
           <tbody>
             ${(w.clues||[]).map(r => `<tr>
-              <td class="sticky-c0" style="text-align:center;"><button class="row-op-btn del" onclick="escRowDel('clues','${esc(r.id)}')">✕</button></td>
-              <td class="sticky-c1"><input class="cell-inp" value="${esc(r.owner)}" oninput="escRowSet('clues','${esc(r.id)}','owner',this.value)" /></td>
-              <td><input class="cell-inp" value="${esc(r.clue)}" oninput="escRowSet('clues','${esc(r.id)}','clue',this.value)" /></td>
-              ${["s1","s2","s3","s4","s5","s6","s7","s8","letterClue","note"].map(k => `<td><textarea class="cell-ta" oninput="escRowSet('clues','${esc(r.id)}','${k}',this.value)">${esc(r[k]||"")}</textarea></td>`).join("")}
+              <td class="sticky-c0" style="text-align:center;"><button class="row-op-btn del" onclick="escRowDel('clues','${escJs(r.id)}')">✕</button></td>
+              <td class="sticky-c1"><input class="cell-inp" value="${esc(r.owner)}" oninput="escRowSet('clues','${escJs(r.id)}','owner',this.value)" /></td>
+              <td><input class="cell-inp" value="${esc(r.clue)}" oninput="escRowSet('clues','${escJs(r.id)}','clue',this.value)" /></td>
+              ${["s1","s2","s3","s4","s5","s6","s7","s8","letterClue","note"].map(k => `<td><textarea class="cell-ta" oninput="escRowSet('clues','${escJs(r.id)}','${k}',this.value)">${esc(r[k]||"")}</textarea></td>`).join("")}
             </tr>`).join("")}
           </tbody>
         </table>
@@ -9371,9 +9381,9 @@ function renderNativeEscapeView(proj) {
           <thead><tr><th style="width:42px;">刪</th><th style="width:180px;">項目</th><th>內容</th></tr></thead>
           <tbody>
             ${(w.profile||[]).map(r => `<tr>
-              <td style="text-align:center;"><button class="row-op-btn del" onclick="escRowDel('profile','${esc(r.id)}')">✕</button></td>
-              <td><input class="cell-inp" value="${esc(r.k)}" oninput="escRowSet('profile','${esc(r.id)}','k',this.value)" /></td>
-              <td><input class="cell-inp" value="${esc(r.v)}" oninput="escRowSet('profile','${esc(r.id)}','v',this.value)" /></td>
+              <td style="text-align:center;"><button class="row-op-btn del" onclick="escRowDel('profile','${escJs(r.id)}')">✕</button></td>
+              <td><input class="cell-inp" value="${esc(r.k)}" oninput="escRowSet('profile','${escJs(r.id)}','k',this.value)" /></td>
+              <td><input class="cell-inp" value="${esc(r.v)}" oninput="escRowSet('profile','${escJs(r.id)}','v',this.value)" /></td>
             </tr>`).join("")}
           </tbody>
         </table>
@@ -9387,11 +9397,11 @@ function renderNativeEscapeView(proj) {
           <thead><tr><th style="width:42px;">刪</th><th style="min-width:180px;">線索題目</th><th style="min-width:180px;">正確答案</th><th style="min-width:140px;">容錯／備註1</th><th style="min-width:140px;">備註2</th></tr></thead>
           <tbody>
             ${(w.answers||[]).map(r => `<tr>
-              <td style="text-align:center;"><button class="row-op-btn del" onclick="escRowDel('answers','${esc(r.id)}')">✕</button></td>
-              <td><input class="cell-inp" value="${esc(r.q)}" oninput="escRowSet('answers','${esc(r.id)}','q',this.value)" /></td>
-              <td><input class="cell-inp" style="font-weight:700;color:var(--primary);" value="${esc(r.a)}" oninput="escRowSet('answers','${esc(r.id)}','a',this.value)" /></td>
-              <td><input class="cell-inp" value="${esc(r.n1)}" oninput="escRowSet('answers','${esc(r.id)}','n1',this.value)" /></td>
-              <td><input class="cell-inp" value="${esc(r.n2)}" oninput="escRowSet('answers','${esc(r.id)}','n2',this.value)" /></td>
+              <td style="text-align:center;"><button class="row-op-btn del" onclick="escRowDel('answers','${escJs(r.id)}')">✕</button></td>
+              <td><input class="cell-inp" value="${esc(r.q)}" oninput="escRowSet('answers','${escJs(r.id)}','q',this.value)" /></td>
+              <td><input class="cell-inp" style="font-weight:700;color:var(--primary);" value="${esc(r.a)}" oninput="escRowSet('answers','${escJs(r.id)}','a',this.value)" /></td>
+              <td><input class="cell-inp" value="${esc(r.n1)}" oninput="escRowSet('answers','${escJs(r.id)}','n1',this.value)" /></td>
+              <td><input class="cell-inp" value="${esc(r.n2)}" oninput="escRowSet('answers','${escJs(r.id)}','n2',this.value)" /></td>
             </tr>`).join("")}
           </tbody>
         </table>
@@ -9419,9 +9429,9 @@ function renderNativeEscapeView(proj) {
           </tr></thead>
           <tbody>
             ${(w.propsList||[]).map(r => `<tr>
-              <td class="sticky-c0" style="text-align:center;"><button class="row-op-btn del" onclick="escRowDel('propsList','${esc(r.id)}')">✕</button></td>
-              <td class="sticky-c1"><input class="cell-inp" value="${esc(r.owner)}" oninput="escRowSet('propsList','${esc(r.id)}','owner',this.value)" /></td>
-              ${["clue","role","s1","s2","s3","s4","s5","s6","total"].map(k => `<td><textarea class="cell-ta" oninput="escRowSet('propsList','${esc(r.id)}','${k}',this.value)">${esc(r[k]||"")}</textarea></td>`).join("")}
+              <td class="sticky-c0" style="text-align:center;"><button class="row-op-btn del" onclick="escRowDel('propsList','${escJs(r.id)}')">✕</button></td>
+              <td class="sticky-c1"><input class="cell-inp" value="${esc(r.owner)}" oninput="escRowSet('propsList','${escJs(r.id)}','owner',this.value)" /></td>
+              ${["clue","role","s1","s2","s3","s4","s5","s6","total"].map(k => `<td><textarea class="cell-ta" oninput="escRowSet('propsList','${escJs(r.id)}','${k}',this.value)">${esc(r[k]||"")}</textarea></td>`).join("")}
             </tr>`).join("")}
           </tbody>
         </table>
@@ -9439,9 +9449,9 @@ function renderNativeEscapeView(proj) {
           <thead><tr><th style="width:42px;">刪</th><th style="min-width:200px;">需要借的</th><th style="min-width:280px;">認領人*數量</th></tr></thead>
           <tbody>
             ${(w.borrowItems||[]).map(r => `<tr>
-              <td style="text-align:center;"><button class="row-op-btn del" onclick="escRowDel('borrowItems','${esc(r.id)}')">✕</button></td>
-              <td><input class="cell-inp" value="${esc(r.item)}" oninput="escRowSet('borrowItems','${esc(r.id)}','item',this.value)" /></td>
-              <td><input class="cell-inp" value="${esc(r.claim)}" oninput="escRowSet('borrowItems','${esc(r.id)}','claim',this.value)" /></td>
+              <td style="text-align:center;"><button class="row-op-btn del" onclick="escRowDel('borrowItems','${escJs(r.id)}')">✕</button></td>
+              <td><input class="cell-inp" value="${esc(r.item)}" oninput="escRowSet('borrowItems','${escJs(r.id)}','item',this.value)" /></td>
+              <td><input class="cell-inp" value="${esc(r.claim)}" oninput="escRowSet('borrowItems','${escJs(r.id)}','claim',this.value)" /></td>
             </tr>`).join("")}
           </tbody>
         </table>
@@ -9465,8 +9475,8 @@ function renderNativeEscapeView(proj) {
           </tr></thead>
           <tbody>
             ${(rows||[]).map(r => `<tr>
-              <td style="text-align:center;"><button class="row-op-btn del" onclick="escRowDel('${arrKey}','${esc(r.id)}')">✕</button></td>
-              ${["no","time","hostA","hostB","npc","ctrl","pax","note"].map(k => `<td><input class="cell-inp" value="${esc(r[k]||"")}" oninput="escRowSet('${arrKey}','${esc(r.id)}','${k}',this.value)" /></td>`).join("")}
+              <td style="text-align:center;"><button class="row-op-btn del" onclick="escRowDel('${arrKey}','${escJs(r.id)}')">✕</button></td>
+              ${["no","time","hostA","hostB","npc","ctrl","pax","note"].map(k => `<td><input class="cell-inp" value="${esc(r[k]||"")}" oninput="escRowSet('${arrKey}','${escJs(r.id)}','${k}',this.value)" /></td>`).join("")}
             </tr>`).join("")}
           </tbody>
         </table>
@@ -9490,10 +9500,10 @@ function renderNativeEscapeView(proj) {
           <thead><tr><th style="width:42px;">刪</th><th style="width:92px;">類型</th><th style="min-width:300px;">男</th><th style="min-width:300px;">女</th></tr></thead>
           <tbody>
             ${(w.praise||[]).map(r => `<tr>
-              <td style="text-align:center;"><button class="row-op-btn del" onclick="escRowDel('praise','${esc(r.id)}')">✕</button></td>
-              <td><select class="cell-sel" onchange="escRowSet('praise','${esc(r.id)}','type',this.value)">${["開場白","離場","讚美"].map(o => `<option ${r.type===o?"selected":""}>${o}</option>`).join("")}</select></td>
-              <td><textarea class="cell-ta" oninput="escRowSet('praise','${esc(r.id)}','male',this.value)">${esc(r.male||"")}</textarea></td>
-              <td><textarea class="cell-ta" oninput="escRowSet('praise','${esc(r.id)}','female',this.value)">${esc(r.female||"")}</textarea></td>
+              <td style="text-align:center;"><button class="row-op-btn del" onclick="escRowDel('praise','${escJs(r.id)}')">✕</button></td>
+              <td><select class="cell-sel" onchange="escRowSet('praise','${escJs(r.id)}','type',this.value)">${["開場白","離場","讚美"].map(o => `<option ${r.type===o?"selected":""}>${o}</option>`).join("")}</select></td>
+              <td><textarea class="cell-ta" oninput="escRowSet('praise','${escJs(r.id)}','male',this.value)">${esc(r.male||"")}</textarea></td>
+              <td><textarea class="cell-ta" oninput="escRowSet('praise','${escJs(r.id)}','female',this.value)">${esc(r.female||"")}</textarea></td>
             </tr>`).join("")}
           </tbody>
         </table>
@@ -9509,9 +9519,9 @@ function renderNativeEscapeView(proj) {
           <thead><tr><th style="width:42px;">刪</th><th style="min-width:260px;">成功</th><th style="min-width:260px;">失敗</th></tr></thead>
           <tbody>
             ${(w.photoCards||[]).map(r => `<tr>
-              <td style="text-align:center;"><button class="row-op-btn del" onclick="escRowDel('photoCards','${esc(r.id)}')">✕</button></td>
-              <td><input class="cell-inp" value="${esc(r.win||"")}" oninput="escRowSet('photoCards','${esc(r.id)}','win',this.value)" /></td>
-              <td><input class="cell-inp" value="${esc(r.lose||"")}" oninput="escRowSet('photoCards','${esc(r.id)}','lose',this.value)" /></td>
+              <td style="text-align:center;"><button class="row-op-btn del" onclick="escRowDel('photoCards','${escJs(r.id)}')">✕</button></td>
+              <td><input class="cell-inp" value="${esc(r.win||"")}" oninput="escRowSet('photoCards','${escJs(r.id)}','win',this.value)" /></td>
+              <td><input class="cell-inp" value="${esc(r.lose||"")}" oninput="escRowSet('photoCards','${escJs(r.id)}','lose',this.value)" /></td>
             </tr>`).join("")}
           </tbody>
         </table>
@@ -9528,7 +9538,7 @@ function renderNativeEscapeView(proj) {
           <button type="button" class="reset-btn arc-write-only" style="background:var(--primary);color:#fff;border-color:var(--primary);" onclick="openArchiveCurrentEscapeModal()">封存至歷屆檔案庫</button>
           <button type="button" class="reset-btn" onclick="exportEscapeMultiSheetExcel()">匯出完整 Excel 總檔</button>
           <button type="button" class="reset-btn" onclick="copyEscapeTabTSV()">複製目前分頁給 Excel</button>
-          <div class="tb-more-wrap" id="tbMoreToolsWrap">
+          <div class="tb-more-wrap">
             <button type="button" class="reset-btn" onclick="toggleToolbarMoreMenu(event)">更多工具 ▾</button>
             <div class="tb-more-menu" role="menu">
               <div class="tb-more-group">母庫與場控工具</div>
@@ -9606,7 +9616,7 @@ function buildOwnerProgressHtml(items) {
   const gap = Math.max(0, reqHosts - filledHosts);
 
   const ownerChips = Array.from(stats.entries()).map(([name, st]) => `
-    <button type="button" class="owner-chip ${planOwnerFilter === name ? "active" : ""}" onclick="setPlanOwnerFilter('${esc(name)}')">
+    <button type="button" class="owner-chip ${planOwnerFilter === name ? "active" : ""}" onclick="setPlanOwnerFilter('${escJs(name)}')">
       <span>${esc(name)}</span>
       <span class="oc-stat">${st.approved}/${st.total}通過</span>
     </button>
@@ -9897,13 +9907,13 @@ function renderFastReviewBody() {
       </div>
       <div class="form-field" style="margin-top:10px;margin-bottom:0;">
         <label>會議回饋／需修改備註（會自動存進這關並匯入散會功課）</label>
-        <input id="frNoteInp" type="text" value="${esc(x.reviewNote || "")}" placeholder="例：道具太複雜請簡化、時間縮短到 5 分鐘..." onpaste="onAttachPasteEvent(event,'item','${esc(x.uid)}',true)" />
-        <div style="margin-top:6px;">${(Array.isArray(x.noteImages) ? x.noteImages : []).length || true ? `<div class="cell-img-bar" style="border:1px dashed #CBD5E1;border-radius:8px;"><label class="cell-img-add">＋ 附加圖片<input type="file" accept="image/*" multiple style="display:none;" onchange="onAttachFileInput(event,'item','${esc(x.uid)}',true)" /></label>${(Array.isArray(x.noteImages) ? x.noteImages : []).map(im => `<span class="att-thumb-wrap lg" title="點擊放大"><img src="${im.dataUrl}" alt="備註附圖" onclick="openImgLightbox(this.src)" /><button type="button" class="att-thumb-del" onclick="event.stopPropagation();removeAttachedImage('item','${esc(x.uid)}','${esc(im.id)}',true)">×</button></span>`).join("")}</div>` : ""}</div>
+        <input id="frNoteInp" type="text" value="${esc(x.reviewNote || "")}" placeholder="例：道具太複雜請簡化、時間縮短到 5 分鐘..." onpaste="onAttachPasteEvent(event,'item','${escJs(x.uid)}',true)" />
+        <div style="margin-top:6px;">${(Array.isArray(x.noteImages) ? x.noteImages : []).length || true ? `<div class="cell-img-bar" style="border:1px dashed #CBD5E1;border-radius:8px;"><label class="cell-img-add">＋ 附加圖片<input type="file" accept="image/*" multiple style="display:none;" onchange="onAttachFileInput(event,'item','${escJs(x.uid)}',true)" /></label>${(Array.isArray(x.noteImages) ? x.noteImages : []).map(im => `<span class="att-thumb-wrap lg" title="點擊放大"><img src="${im.dataUrl}" alt="備註附圖" onclick="openImgLightbox(this.src)" /><button type="button" class="att-thumb-del" onclick="event.stopPropagation();removeAttachedImage('item','${escJs(x.uid)}','${escJs(im.id)}',true)">×</button></span>`).join("")}</div>` : ""}</div>
       </div>
       <div class="fast-rev-actions">
-        <button type="button" class="fast-rev-btn pass" onclick="applyFastReview('${esc(x.uid)}','pass')">✅ 審核通過</button>
-        <button type="button" class="fast-rev-btn revise" onclick="applyFastReview('${esc(x.uid)}','revise')">✏️ 需修改</button>
-        <button type="button" class="fast-rev-btn drop" onclick="applyFastReview('${esc(x.uid)}','drop')">✕ 暫不採用</button>
+        <button type="button" class="fast-rev-btn pass" onclick="applyFastReview('${escJs(x.uid)}','pass')">✅ 審核通過</button>
+        <button type="button" class="fast-rev-btn revise" onclick="applyFastReview('${escJs(x.uid)}','revise')">✏️ 需修改</button>
+        <button type="button" class="fast-rev-btn drop" onclick="applyFastReview('${escJs(x.uid)}','drop')">✕ 暫不採用</button>
       </div>
     </div>
     <div style="display:flex;justify-content:space-between;margin-top:12px;">
@@ -10082,7 +10092,7 @@ function renderIdeaSpinnerBody() {
             <h4>${esc(g.name)}</h4>
             <p>${esc((g.summary || g.rules || "").slice(0, 110))}${(g.summary || g.rules || "").length > 110 ? "..." : ""}</p>
             <div style="font-size:11.5px;color:#475569;"><strong>道具：</strong>${esc(g.props || "無")}</div>
-            <button type="button" class="btn btn-primary" style="margin-top:4px;padding:7px 10px;font-size:12.5px;" onclick="pickIdeaIntoProject('${esc(g.id)}')">＋ 加入本屆企劃並指派負責同工</button>
+            <button type="button" class="btn btn-primary" style="margin-top:4px;padding:7px 10px;font-size:12.5px;" onclick="pickIdeaIntoProject('${escJs(g.id)}')">＋ 加入本屆企劃並指派負責同工</button>
           </div>
         `).join("")}
       </div>
@@ -10210,18 +10220,18 @@ function renderPlanView() {
         </thead>
         <tbody>
           ${visibleRows.length ? visibleRows.map(({ x, idx }, vIdx) => `
-            <tr class="${x.riskChecked ? "row-done" : ""}" data-uid="${esc(x.uid)}" ondragstart="onPlanRowDragStart(event,'${esc(x.uid)}')" ondragover="onPlanRowDragOver(event,'${esc(x.uid)}')" ondragleave="onPlanRowDragLeave(event)" ondrop="onPlanRowDrop(event,'${esc(x.uid)}')" ondragend="onPlanRowDragEnd(event)">
+            <tr class="${x.riskChecked ? "row-done" : ""}" data-uid="${esc(x.uid)}" ondragstart="onPlanRowDragStart(event,'${escJs(x.uid)}')" ondragover="onPlanRowDragOver(event,'${escJs(x.uid)}')" ondragleave="onPlanRowDragLeave(event)" ondrop="onPlanRowDrop(event,'${escJs(x.uid)}')" ondragend="onPlanRowDragEnd(event)">
               <td class="sticky-c0">
                 <div class="row-ops-compact">
                   <div class="row-ops-r">
-                    <span class="row-drag-handle" style="width:18px;flex-shrink:0;" title="按住拖曳調整關卡順序" aria-label="拖曳調整關卡順序" onmousedown="armPlanRowDrag(this,'${esc(x.uid)}')" onmouseup="disarmPlanRowDrag(this.closest('tr'))">⋮⋮</span>
-                    <button type="button" class="row-op-btn rev-btn" style="flex:1;" title="單項聚焦審視此關（免橫向拉捲軸）" aria-label="單項聚焦審視此關" onclick="openFastReviewByUid('${esc(x.uid)}')">審</button>
-                    <button type="button" class="row-op-btn more-btn" title="更多操作（帶入／複製／手機卡／回寫／刪除）" aria-label="更多操作" aria-haspopup="menu" aria-expanded="false" onclick="toggleRowActionsMenu(event, this, '${esc(x.uid)}')"><svg viewBox="0 0 24 24" width="14" height="14" fill="currentColor" stroke="none"><circle cx="12" cy="5" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="12" cy="19" r="2"/></svg></button>
+                    <span class="row-drag-handle" style="width:18px;flex-shrink:0;" title="按住拖曳調整關卡順序" aria-label="拖曳調整關卡順序" onmousedown="armPlanRowDrag(this,'${escJs(x.uid)}')" onmouseup="disarmPlanRowDrag(this.closest('tr'))">⋮⋮</span>
+                    <button type="button" class="row-op-btn rev-btn" style="flex:1;" title="單項聚焦審視此關（免橫向拉捲軸）" aria-label="單項聚焦審視此關" onclick="openFastReviewByUid('${escJs(x.uid)}')">審</button>
+                    <button type="button" class="row-op-btn more-btn" title="更多操作（帶入／複製／手機卡／回寫／刪除）" aria-label="更多操作" aria-haspopup="menu" aria-expanded="false" onclick="toggleRowActionsMenu(event, this, '${escJs(x.uid)}')"><svg viewBox="0 0 24 24" width="14" height="14" fill="currentColor" stroke="none"><circle cx="12" cy="5" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="12" cy="19" r="2"/></svg></button>
                   </div>
                   <div class="row-ops-r">
-                    <button type="button" class="row-op-btn" style="flex:1;" title="上移" aria-label="上移" onclick="movePlanRow('${esc(x.uid)}',-1)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="18 15 12 9 6 15"/></svg></button>
-                    <button type="button" class="row-op-btn" style="flex:1;" title="下移" aria-label="下移" onclick="movePlanRow('${esc(x.uid)}',1)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg></button>
-                    <button type="button" class="row-op-btn" style="flex:1;" title="開詳細抽屜（跨組支援/編輯）" aria-label="詳細編輯" onclick="openRemixModal('${esc(x.uid)}')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg></button>
+                    <button type="button" class="row-op-btn" style="flex:1;" title="上移" aria-label="上移" onclick="movePlanRow('${escJs(x.uid)}',-1)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="18 15 12 9 6 15"/></svg></button>
+                    <button type="button" class="row-op-btn" style="flex:1;" title="下移" aria-label="下移" onclick="movePlanRow('${escJs(x.uid)}',1)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg></button>
+                    <button type="button" class="row-op-btn" style="flex:1;" title="開詳細抽屜（跨組支援/編輯）" aria-label="詳細編輯" onclick="openRemixModal('${escJs(x.uid)}')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg></button>
                   </div>
                 </div>
               </td>
@@ -10229,15 +10239,15 @@ function renderPlanView() {
                 const tdCls = ci === 0 ? "sticky-c1" : "";
                 const val = x[col.key];
                 if (col.type === "check") {
-                  return `<td class="${tdCls}"><label class="cell-chk-wrap"><input type="checkbox" data-row="${vIdx}" data-col="${ci}" ${val ? "checked" : ""} onchange="updatePlanCell('${esc(x.uid)}','${col.key}',this.checked)" /></label></td>`;
+                  return `<td class="${tdCls}"><label class="cell-chk-wrap"><input type="checkbox" data-row="${vIdx}" data-col="${ci}" ${val ? "checked" : ""} onchange="updatePlanCell('${escJs(x.uid)}','${col.key}',this.checked)" /></label></td>`;
                 }
                 if (col.type === "select") {
-                  return `<td class="${tdCls}"><select class="cell-sel" data-row="${vIdx}" data-col="${ci}" onchange="updatePlanCell('${esc(x.uid)}','${col.key}',this.value)">${col.opts.map(o => `<option value="${esc(o)}" ${val === o ? "selected" : ""}>${esc(String(o || "").replace(/^(?:[\u{1F300}-\u{1FAFF}\u2300-\u23FF\u2600-\u27BF\uFE0F]+\s*)+/u, ""))}</option>`).join("")}</select></td>`;
+                  return `<td class="${tdCls}"><select class="cell-sel" data-row="${vIdx}" data-col="${ci}" onchange="updatePlanCell('${escJs(x.uid)}','${col.key}',this.value)">${col.opts.map(o => `<option value="${esc(o)}" ${val === o ? "selected" : ""}>${esc(String(o || "").replace(/^(?:[\u{1F300}-\u{1FAFF}\u2300-\u23FF\u2600-\u27BF\uFE0F]+\s*)+/u, ""))}</option>`).join("")}</select></td>`;
                 }
                 if (col.type === "textarea") {
-                  return `<td class="${tdCls}"><textarea class="cell-ta" data-row="${vIdx}" data-col="${ci}" placeholder="${esc(col.ph||"")}" oninput="updatePlanCell('${esc(x.uid)}','${col.key}',this.value)" onkeydown="onSheetKeyDown(event,${vIdx},${ci},true)" ${col.key === "notes" ? `onpaste="onAttachPasteEvent(event,'item','${esc(x.uid)}',false)"` : ""}>${esc(val||"")}</textarea>${col.key === "notes" ? buildInlineNoteImagesHtml(x) : ""}</td>`;
+                  return `<td class="${tdCls}"><textarea class="cell-ta" data-row="${vIdx}" data-col="${ci}" placeholder="${esc(col.ph||"")}" oninput="updatePlanCell('${escJs(x.uid)}','${col.key}',this.value)" onkeydown="onSheetKeyDown(event,${vIdx},${ci},true)" ${col.key === "notes" ? `onpaste="onAttachPasteEvent(event,'item','${escJs(x.uid)}',false)"` : ""}>${esc(val||"")}</textarea>${col.key === "notes" ? buildInlineNoteImagesHtml(x) : ""}</td>`;
                 }
-                return `<td class="${tdCls}"><input class="cell-inp" type="text" data-row="${vIdx}" data-col="${ci}" value="${esc(val||"")}" placeholder="${esc(col.ph||"")}" oninput="updatePlanCell('${esc(x.uid)}','${col.key}',this.value)" onkeydown="onSheetKeyDown(event,${vIdx},${ci},false)" />${ci === 0 ? `<div style="text-align:center;">${getRowReviewBadgeHtml(x)}</div>` : ""}</td>`;
+                return `<td class="${tdCls}"><input class="cell-inp" type="text" data-row="${vIdx}" data-col="${ci}" value="${esc(val||"")}" placeholder="${esc(col.ph||"")}" oninput="updatePlanCell('${escJs(x.uid)}','${col.key}',this.value)" onkeydown="onSheetKeyDown(event,${vIdx},${ci},false)" />${ci === 0 ? `<div style="text-align:center;">${getRowReviewBadgeHtml(x)}</div>` : ""}</td>`;
               }).join("")}
             </tr>
           `).join("") : `
@@ -10268,7 +10278,7 @@ function renderPlanView() {
               ${et === "bigday" ? `段次 ${esc(x.spot||(idx+1))} ${x.timeSlot ? "("+esc(x.timeSlot)+")" : ""}` : (et === "escape" ? `[${esc(x.escapeBranch||"主線")}] 謎題 #${esc(x.spot||(idx+1))}` : `點位 #${esc(x.spot||(idx+1))}`)}
               ・${x.isOriginal ? "✨ 本屆原創" : `🔀 改編自 ${esc(x.sourceId)}`}
             </div>
-            <h3 class="card-title" onclick="openRemixModal('${esc(x.uid)}')">${esc(x.themeTitle || "（未命名）")}</h3>
+            <h3 class="card-title" onclick="openRemixModal('${escJs(x.uid)}')">${esc(x.themeTitle || "（未命名）")}</h3>
           </div>
           <span class="badge ${x.riskChecked ? "low" : "mid"}">${x.riskChecked ? "✓ 已確認" : "待審"}</span>
         </div>
@@ -10289,10 +10299,10 @@ function renderPlanView() {
           <span>🎒 道具負責：${esc(x.propOwner || "待排")}</span>
         </div>
         <div class="card-actions">
-          <button class="btn btn-primary" onclick="openRemixModal('${esc(x.uid)}')">✏️ 編輯詳細</button>
-          <button class="btn btn-outline" onclick="copyRemixHostLine('${esc(x.uid)}')">📋 複製LINE單</button>
-          <button class="btn btn-outline" onclick="writeBackToMaster('${esc(x.uid)}')">⬆️ 回寫母庫</button>
-          <button class="reset-btn" onclick="removeRemixItem('${esc(x.uid)}')">移除</button>
+          <button class="btn btn-primary" onclick="openRemixModal('${escJs(x.uid)}')">✏️ 編輯詳細</button>
+          <button class="btn btn-outline" onclick="copyRemixHostLine('${escJs(x.uid)}')">📋 複製LINE單</button>
+          <button class="btn btn-outline" onclick="writeBackToMaster('${escJs(x.uid)}')">⬆️ 回寫母庫</button>
+          <button class="reset-btn" onclick="removeRemixItem('${escJs(x.uid)}')">移除</button>
         </div>
       </div>`;
   }).join("") : `
@@ -10387,7 +10397,7 @@ function renderPlanView() {
       ${activeOutdoorStage === "meetings" ? "" : `
         <div class="stage-bar-right">
           <button type="button" class="btn btn-primary" style="flex:0 0 auto;padding:6px 13px;font-size:12.5px;" onclick="setEventFilter('${et}');switchTab('games');">從母庫挑選</button>
-          <div class="tb-more-wrap" id="tbMoreToolsWrap">
+          <div class="tb-more-wrap">
             <button type="button" class="btn btn-outline" style="flex:0 0 auto;padding:6px 12px;font-size:12.5px;background:#fff;" onclick="toggleToolbarMoreMenu(event)">更多工具 ▾</button>
             <div class="tb-more-menu" role="menu">
               <div class="tb-more-group">開會與群組通知</div>
@@ -10582,17 +10592,17 @@ function openDetail(id) {
         <div class="form-field" style="margin-bottom:6px;"><label>YouTube 參考影片</label><input id="extraVideoInput" type="text" value="${esc(g.videoUrl || "")}" /></div>
         <div class="form-field" style="margin-bottom:6px;"><label>參考檔案／密室資料連結</label><input id="extraDocInput" type="text" value="${esc(g.docLinks || "")}" /></div>
         <div class="form-field" style="margin-bottom:8px;"><label>RPG／主持台詞</label><textarea id="extraScriptInput" style="min-height:54px;">${esc(g.script || "")}</textarea></div>
-        <button class="btn btn-primary" style="width:100%;" onclick="saveQuickExtras('${esc(g.id)}')">儲存補充資料</button>
+        <button class="btn btn-primary" style="width:100%;" onclick="saveQuickExtras('${escJs(g.id)}')">儲存補充資料</button>
       </div>
     </details>
     ${typeof buildArchiveAppearanceStripHtml === "function" ? buildArchiveAppearanceStripHtml(g, true) : ""}
     ${renderSimilarGamesHtml(g)}
     ${buildRetroDetailBoxHtml(g)}
     <div class="card-actions" style="margin-top:14px;">
-      <button class="btn btn-outline" onclick="copyHostBrief('${esc(g.id)}')">📋 複製母庫說明</button>
-      <button class="btn btn-primary" onclick="closeModal('detailModal');forkGameToPlan('${esc(g.id)}');">🔀 改編進本屆企劃</button>
+      <button class="btn btn-outline" onclick="copyHostBrief('${escJs(g.id)}')">📋 複製母庫說明</button>
+      <button class="btn btn-primary" onclick="closeModal('detailModal');forkGameToPlan('${escJs(g.id)}');">🔀 改編進本屆企劃</button>
     </div>
-    ${g.isCustom ? `<div class="card-actions" style="margin-top:8px;"><button class="btn btn-outline" onclick="closeModal('detailModal');openGameForm('${esc(g.id)}');">✏️ 編輯母庫</button><button class="btn btn-danger" onclick="deleteCustomGame('${esc(g.id)}')">🗑️ 刪除</button></div>` : ""}
+    ${g.isCustom ? `<div class="card-actions" style="margin-top:8px;"><button class="btn btn-outline" onclick="closeModal('detailModal');openGameForm('${escJs(g.id)}');">✏️ 編輯母庫</button><button class="btn btn-danger" onclick="deleteCustomGame('${escJs(g.id)}')">🗑️ 刪除</button></div>` : ""}
   `;
   document.getElementById("detailModal").classList.add("open");
 }
@@ -10662,7 +10672,7 @@ function openGameForm(editId) {
       <div class="form-field">
         <label>常備道具標籤（可點快選）</label>
         <input id="fgPropTags" type="text" value="${esc(curTags.join(", "))}" />
-        <div class="prop-chip-row" id="formPropChips">${topProps.map(t => `<button type="button" class="prop-mini ${curTags.includes(t) ? "active" : ""}" data-tag="${esc(t)}" onclick="toggleFormPropChip('${esc(t)}')">${esc(t)}</button>`).join("")}</div>
+        <div class="prop-chip-row" id="formPropChips">${topProps.map(t => `<button type="button" class="prop-mini ${curTags.includes(t) ? "active" : ""}" data-tag="${esc(t)}" onclick="toggleFormPropChip('${escJs(t)}')">${esc(t)}</button>`).join("")}</div>
       </div>
       <div class="form-grid">
         <div class="form-field"><label>🔐 密室答案／密碼（選填）</label><input id="fgEscAns" type="text" value="${esc(editing ? (editing.escapeAnswer || "") : "")}" /></div>
@@ -11145,10 +11155,10 @@ function renderOpsChecklist() {
         ${(grp.items || []).length ? grp.items.map(it => `
           <div class="ops-item-row">
             <label class="chk-item ${opsChecked[it.id] ? "done" : ""}">
-              <input type="checkbox" ${opsChecked[it.id] ? "checked" : ""} onchange="toggleOpsItem('${esc(it.id)}')" />
+              <input type="checkbox" ${opsChecked[it.id] ? "checked" : ""} onchange="toggleOpsItem('${escJs(it.id)}')" />
               <span><span class="chk-time">${esc(it.time)}</span>${esc(it.text)}</span>
             </label>
-            <button type="button" class="ops-del-btn" title="刪除此項" onclick="deleteOpsItem(${gIdx},'${esc(it.id)}')">✕</button>
+            <button type="button" class="ops-del-btn" title="刪除此項" onclick="deleteOpsItem(${gIdx},'${escJs(it.id)}')">✕</button>
           </div>
         `).join("") : `<div style="font-size:12.5px;color:#64748B;padding:6px 2px;">尚無檢查項目，點右上角「＋ 新增項目」即可加入。</div>`}
       </div>
@@ -11261,7 +11271,7 @@ function renderSimilarGamesHtml(g) {
       <div class="sim-box-title">✨ 智能推薦：這 ${sims.length} 款類似遊戲也可搭配或替代</div>
       <div class="sim-grid">
         ${sims.map(s => `
-          <button type="button" class="sim-card" onclick="openDetail('${esc(s.game.id)}')">
+          <button type="button" class="sim-card" onclick="openDetail('${escJs(s.game.id)}')">
             <div class="sim-card-name">${esc(s.game.id)} ${esc(s.game.name)}</div>
             <div class="sim-card-why">${esc(s.reasons.join(" ｜ ") || s.game.category)}</div>
             <div class="sim-card-meta">${esc(s.game.mode || "")} ・ ${s.game.water ? "💧用水" : "無水"} ・ ${esc(s.game.prep || "")}</div>
@@ -12492,27 +12502,27 @@ function renderRosterModal() {
           <div class="roster-card ${m.enabled ? "" : "disabled"}">
             <div class="roster-card-top">
               <div class="roster-name-wrap">
-                <button type="button" class="roster-enable-btn ${m.enabled ? "on" : "off"}" onclick="toggleMemberEnabled('${esc(m.id)}')">${m.enabled ? "✓ 已開通" : "已停用"}</button>
+                <button type="button" class="roster-enable-btn ${m.enabled ? "on" : "off"}" onclick="toggleMemberEnabled('${escJs(m.id)}')">${m.enabled ? "✓ 已開通" : "已停用"}</button>
                 <span class="roster-name">${esc(m.name)}</span>
                 ${m.group ? `<span class="roster-group-tag">${esc(m.group)}</span>` : ""}
                 ${m.note ? `<span style="font-size:11.5px;color:var(--muted);">${esc(m.note)}</span>` : ""}
               </div>
               <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
-                <select class="roster-role-sel" onchange="setMemberRole('${esc(m.id)}', this.value)">
+                <select class="roster-role-sel" onchange="setMemberRole('${escJs(m.id)}', this.value)">
                   <option value="admin" ${m.role === "admin" ? "selected" : ""}>管理員</option>
                   <option value="edit" ${m.role === "edit" ? "selected" : ""}>可編輯</option>
                   <option value="view" ${m.role === "view" ? "selected" : ""}>僅瀏覽</option>
                 </select>
-                <button type="button" class="reset-btn" style="padding:4px 9px;font-size:12px;" onclick="previewAsMember('${esc(m.id)}')">預覽視角</button>
-                <button type="button" class="btn btn-primary" style="padding:5px 10px;font-size:12px;" onclick="copyMemberInviteLink('${esc(m.id)}')">複製專屬連結</button>
-                <button type="button" class="reset-btn" style="padding:4px 8px;font-size:12px;color:var(--danger-fg);" onclick="deleteRosterMember('${esc(m.id)}')">移除</button>
+                <button type="button" class="reset-btn" style="padding:4px 9px;font-size:12px;" onclick="previewAsMember('${escJs(m.id)}')">預覽視角</button>
+                <button type="button" class="btn btn-primary" style="padding:5px 10px;font-size:12px;" onclick="copyMemberInviteLink('${escJs(m.id)}')">複製專屬連結</button>
+                <button type="button" class="reset-btn" style="padding:4px 8px;font-size:12px;color:var(--danger-fg);" onclick="deleteRosterMember('${escJs(m.id)}')">移除</button>
               </div>
             </div>
             <div class="roster-hub-row">
               <span style="font-size:11.5px;font-weight:700;color:var(--muted);margin-right:2px;">開放分館：</span>
               ${ALL_HUB_KEYS.map(hk => {
                 const on = (m.hubs || ALL_HUB_KEYS).includes(hk);
-                return `<button type="button" class="roster-hub-chip ${on ? "on" : ""}" onclick="toggleMemberHub('${esc(m.id)}','${hk}')">${HUB_SHORT_LABELS[hk]}</button>`;
+                return `<button type="button" class="roster-hub-chip ${on ? "on" : ""}" onclick="toggleMemberHub('${escJs(m.id)}','${hk}')">${HUB_SHORT_LABELS[hk]}</button>`;
               }).join("")}
             </div>
           </div>
@@ -12636,11 +12646,18 @@ function updateVaultProp(idx, field, val) {
 
 async function deleteVaultProp(idx) {
   if (!propVault[idx]) return;
-  const nm = propVault[idx].name || "此項目";
+  const removed = propVault[idx];
+  const nm = removed.name || "此項目";
   if (!await uiConfirm(`確定要刪除「${nm}」嗎？`)) return;
   propVault.splice(idx, 1);
   savePropVault();
   renderPropVault();
+  showToast(`已刪除道具「${nm}」`, () => {
+    propVault.splice(Math.min(idx, propVault.length), 0, removed);
+    savePropVault();
+    renderPropVault();
+    showToast(`已復原道具「${nm}」`);
+  });
 }
 
 function downloadPropTemplate() {
@@ -12842,9 +12859,18 @@ function setTripReturnStatus(tripId, status) {
 }
 
 function removeTripItem(tripId) {
-  propTrip.items = propTrip.items.filter(x => x.id !== tripId);
+  const idx = propTrip.items.findIndex(x => x.id === tripId);
+  if (idx < 0) return;
+  const removed = propTrip.items[idx];
+  propTrip.items.splice(idx, 1);
   savePropTrip();
   renderPropVault();
+  showToast(`已從出庫區移除「${removed.name || "項目"}」`, () => {
+    propTrip.items.splice(Math.min(idx, propTrip.items.length), 0, removed);
+    savePropTrip();
+    renderPropVault();
+    showToast(`已復原「${removed.name || "項目"}」至出庫區`);
+  });
 }
 
 function markBoxAllReturned(locName) {
@@ -12902,10 +12928,16 @@ async function clearPropTripZone() {
     ? `目前還有 ${pendingCnt} 項尚未標記歸還，確定要結案並清空本次活動出庫區嗎？（大倉母庫資料不會受影響）`
     : `全部道具已點收完成！確定要結案清空本次活動出庫區，準備下一場活動嗎？`;
   if (!await uiConfirm(msg)) return;
+  const snapshot = JSON.parse(JSON.stringify(propTrip));
   propTrip = { eventName: "", mode: "pick", returnFilter: "all", items: [] };
   savePropTrip();
   renderPropVault();
-  showToast("已結案並清空本次活動出庫區");
+  showToast(`已清空本次出庫區（${snapshot.items.length} 項）`, () => {
+    propTrip = snapshot;
+    savePropTrip();
+    renderPropVault();
+    showToast(`已復原出庫區（${snapshot.items.length} 項）`);
+  });
 }
 
 function openPropImportModal() {
@@ -13260,7 +13292,7 @@ function renderPropTripZoneHtml(locOptions) {
               return `
                 <div class="trip-item-row ${rowCls}">
                   ${mode === "pick" ? `
-                    <input type="checkbox" class="trip-pick-chk" ${t.picked ? "checked" : ""} onchange="toggleTripPicked('${esc(t.id)}')" />
+                    <input type="checkbox" class="trip-pick-chk" ${t.picked ? "checked" : ""} onchange="toggleTripPicked('${escJs(t.id)}')" />
                   ` : ""}
                   <div style="flex:1;min-width:160px;">
                     <div style="font-weight:800;font-size:14px;color:var(--text);">${esc(t.name)}</div>
@@ -13270,17 +13302,17 @@ function renderPropTripZoneHtml(locOptions) {
                   </div>
                   <div style="display:flex;align-items:center;gap:6px;">
                     <span style="font-size:12px;color:var(--muted);">本次</span>
-                    <input type="text" inputmode="numeric" class="vault-inp" style="width:62px;text-align:center;" value="${esc(t.takeQty)}" oninput="updateTripItemField('${esc(t.id)}','takeQty',this.value)" />
-                    <input type="text" class="vault-inp" style="width:120px;" value="${esc(t.note || "")}" placeholder="備註（哪一關借用）" oninput="updateTripItemField('${esc(t.id)}','note',this.value)" />
+                    <input type="text" inputmode="numeric" class="vault-inp" style="width:62px;text-align:center;" value="${esc(t.takeQty)}" oninput="updateTripItemField('${escJs(t.id)}','takeQty',this.value)" />
+                    <input type="text" class="vault-inp" style="width:120px;" value="${esc(t.note || "")}" placeholder="備註（哪一關借用）" oninput="updateTripItemField('${escJs(t.id)}','note',this.value)" />
                   </div>
                   ${mode === "return" ? `
                     <div class="trip-status-group">
-                      <button type="button" class="trip-status-btn ${t.returnStatus === "returned" ? "on-returned" : ""}" onclick="setTripReturnStatus('${esc(t.id)}','returned')">${t.returnStatus === "returned" ? "✓ 已歸還原箱" : "已歸還"}</button>
-                      <button type="button" class="trip-status-btn ${t.returnStatus === "consumed" ? "on-consumed" : ""}" onclick="setTripReturnStatus('${esc(t.id)}','consumed')">消耗用完</button>
-                      <button type="button" class="trip-status-btn ${t.returnStatus === "damaged" ? "on-damaged" : ""}" onclick="setTripReturnStatus('${esc(t.id)}','damaged')">損壞待修</button>
+                      <button type="button" class="trip-status-btn ${t.returnStatus === "returned" ? "on-returned" : ""}" onclick="setTripReturnStatus('${escJs(t.id)}','returned')">${t.returnStatus === "returned" ? "✓ 已歸還原箱" : "已歸還"}</button>
+                      <button type="button" class="trip-status-btn ${t.returnStatus === "consumed" ? "on-consumed" : ""}" onclick="setTripReturnStatus('${escJs(t.id)}','consumed')">消耗用完</button>
+                      <button type="button" class="trip-status-btn ${t.returnStatus === "damaged" ? "on-damaged" : ""}" onclick="setTripReturnStatus('${escJs(t.id)}','damaged')">損壞待修</button>
                     </div>
                   ` : `
-                    <button type="button" class="reset-btn" style="padding:4px 8px;color:var(--danger-fg);" onclick="removeTripItem('${esc(t.id)}')" title="移出本次分區">✕</button>
+                    <button type="button" class="reset-btn" style="padding:4px 8px;color:var(--danger-fg);" onclick="removeTripItem('${escJs(t.id)}')" title="移出本次分區">✕</button>
                   `}
                 </div>
               `;
@@ -13775,10 +13807,18 @@ function updateCalEvent(id, field, val) {
 async function deleteCalEvent(id) {
   const idx = calendarEvents.findIndex(x => x.id === id);
   if (idx < 0) return;
-  if (!await uiConfirm(`確定刪除「${calendarEvents[idx].title || "此活動"}」？`)) return;
+  const removed = calendarEvents[idx];
+  const title = removed.title || "此活動";
+  if (!await uiConfirm(`確定刪除「${title}」？`)) return;
   calendarEvents.splice(idx, 1);
   saveCalendar();
   renderAnnualCalendar();
+  showToast(`已刪除行事曆「${title}」`, () => {
+    calendarEvents.splice(Math.min(idx, calendarEvents.length), 0, removed);
+    saveCalendar();
+    renderAnnualCalendar();
+    showToast(`已復原「${title}」`);
+  });
 }
 
 function jumpCalToHub(typeKey) {
@@ -13837,7 +13877,7 @@ function renderAnnualCalendar() {
             ${mEvents.length ? mEvents.map(ev => {
               const tMeta = CAL_TYPES.find(t => t.key === ev.type) || CAL_TYPES[0];
               return `
-                <div class="cal-ev-chip t-${esc(ev.type)}" onclick="calViewMode='table';calSearch='${esc(ev.title)}';renderAnnualCalendar();" title="點擊於總表編輯此活動與負責人">
+                <div class="cal-ev-chip t-${esc(ev.type)}" onclick="calViewMode='table';calSearch='${escJs(ev.title)}';renderAnnualCalendar();" title="點擊於總表編輯此活動與負責人">
                   <div class="cal-ev-title">
                     <span>${esc(ev.title)}</span>
                     <span style="font-size:11px;color:#64748B;white-space:nowrap;">${esc(ev.date || "")}</span>
@@ -13848,7 +13888,7 @@ function renderAnnualCalendar() {
                   </div>
                   <div class="cal-ev-meta" style="margin-top:4px;align-items:center;">
                     <span>${ev.venue ? `📍 ${esc(ev.venue)}` : ""}</span>
-                    <button type="button" class="cal-ev-jump" onclick="event.stopPropagation();jumpCalToHub('${esc(ev.type)}')" title="直接前往對應分館">↗ 前往${esc(tMeta.label)}</button>
+                    <button type="button" class="cal-ev-jump" onclick="event.stopPropagation();jumpCalToHub('${escJs(ev.type)}')" title="直接前往對應分館">↗ 前往${esc(tMeta.label)}</button>
                   </div>
                 </div>
               `;
@@ -13882,31 +13922,31 @@ function renderAnnualCalendar() {
           ${filtered.length ? filtered.map(ev => `
             <tr>
               <td>
-                <select class="vault-inp" onchange="updateCalEvent('${esc(ev.id)}','month',this.value);renderAnnualCalendar();">
+                <select class="vault-inp" onchange="updateCalEvent('${escJs(ev.id)}','month',this.value);renderAnnualCalendar();">
                   ${Array.from({length:12}, (_,i) => `<option value="${i+1}" ${Number(ev.month)===(i+1)?"selected":""}>${i+1}月</option>`).join("")}
                 </select>
               </td>
-              <td><input class="vault-inp" value="${esc(ev.date || "")}" placeholder="04/17" oninput="updateCalEvent('${esc(ev.id)}','date',this.value)" /></td>
+              <td><input class="vault-inp" value="${esc(ev.date || "")}" placeholder="04/17" oninput="updateCalEvent('${escJs(ev.id)}','date',this.value)" /></td>
               <td>
-                <select class="vault-inp" onchange="updateCalEvent('${esc(ev.id)}','type',this.value)">
+                <select class="vault-inp" onchange="updateCalEvent('${escJs(ev.id)}','type',this.value)">
                   ${CAL_TYPES.map(t => `<option value="${t.key}" ${ev.type===t.key?"selected":""}>${t.label}</option>`).join("")}
                 </select>
               </td>
-              <td><input class="vault-inp" style="font-weight:700;" value="${esc(ev.title || "")}" placeholder="活動名稱..." oninput="updateCalEvent('${esc(ev.id)}','title',this.value)" /></td>
-              <td><input class="vault-inp" style="font-weight:700;color:var(--primary);" value="${esc(ev.lead || "")}" placeholder="主要負責人..." oninput="updateCalEvent('${esc(ev.id)}','lead',this.value)" /></td>
-              <td><input class="vault-inp" value="${esc(ev.coLead || "")}" placeholder="副召/協辦..." oninput="updateCalEvent('${esc(ev.id)}','coLead',this.value)" /></td>
-              <td><input class="vault-inp" value="${esc(ev.programLead || "")}" placeholder="關卡/節目..." oninput="updateCalEvent('${esc(ev.id)}','programLead',this.value)" /></td>
-              <td><input class="vault-inp" value="${esc(ev.opsLead || "")}" placeholder="道具/場控..." oninput="updateCalEvent('${esc(ev.id)}','opsLead',this.value)" /></td>
-              <td><input class="vault-inp" value="${esc(ev.venue || "")}" placeholder="地點..." oninput="updateCalEvent('${esc(ev.id)}','venue',this.value)" /></td>
+              <td><input class="vault-inp" style="font-weight:700;" value="${esc(ev.title || "")}" placeholder="活動名稱..." oninput="updateCalEvent('${escJs(ev.id)}','title',this.value)" /></td>
+              <td><input class="vault-inp" style="font-weight:700;color:var(--primary);" value="${esc(ev.lead || "")}" placeholder="主要負責人..." oninput="updateCalEvent('${escJs(ev.id)}','lead',this.value)" /></td>
+              <td><input class="vault-inp" value="${esc(ev.coLead || "")}" placeholder="副召/協辦..." oninput="updateCalEvent('${escJs(ev.id)}','coLead',this.value)" /></td>
+              <td><input class="vault-inp" value="${esc(ev.programLead || "")}" placeholder="關卡/節目..." oninput="updateCalEvent('${escJs(ev.id)}','programLead',this.value)" /></td>
+              <td><input class="vault-inp" value="${esc(ev.opsLead || "")}" placeholder="道具/場控..." oninput="updateCalEvent('${escJs(ev.id)}','opsLead',this.value)" /></td>
+              <td><input class="vault-inp" value="${esc(ev.venue || "")}" placeholder="地點..." oninput="updateCalEvent('${escJs(ev.id)}','venue',this.value)" /></td>
               <td>
-                <select class="vault-inp" onchange="updateCalEvent('${esc(ev.id)}','status',this.value)">
+                <select class="vault-inp" onchange="updateCalEvent('${escJs(ev.id)}','status',this.value)">
                   ${CAL_STATUSES.map(s => `<option ${ev.status===s?"selected":""}>${s}</option>`).join("")}
                 </select>
               </td>
-              <td><input class="vault-inp" value="${esc(ev.notes || "")}" placeholder="備註..." oninput="updateCalEvent('${esc(ev.id)}','notes',this.value)" /></td>
+              <td><input class="vault-inp" value="${esc(ev.notes || "")}" placeholder="備註..." oninput="updateCalEvent('${escJs(ev.id)}','notes',this.value)" /></td>
               <td style="white-space:nowrap;">
-                <button type="button" class="reset-btn" style="padding:4px 7px;color:var(--primary);" onclick="jumpCalToHub('${esc(ev.type)}')" title="前往對應活動館">↗</button>
-                <button type="button" class="reset-btn" style="padding:4px 7px;color:var(--danger-fg);" onclick="deleteCalEvent('${esc(ev.id)}')" title="刪除">✕</button>
+                <button type="button" class="reset-btn" style="padding:4px 7px;color:var(--primary);" onclick="jumpCalToHub('${escJs(ev.type)}')" title="前往對應活動館">↗</button>
+                <button type="button" class="reset-btn" style="padding:4px 7px;color:var(--danger-fg);" onclick="deleteCalEvent('${escJs(ev.id)}')" title="刪除">✕</button>
               </td>
             </tr>
           `).join("") : `<tr><td colspan="12" style="text-align:center;padding:24px;color:var(--muted);">本年度尚無符合條件的活動排程</td></tr>`}
@@ -14662,7 +14702,7 @@ function buildArchiveAppearanceStripHtml(game, isDetail) {
   return `
     <div class="arc-link-strip" ${isDetail ? 'style="margin:10px 0;padding:8px 10px;background:var(--bg-soft,#F8FAFC);border:1px solid var(--border,#E2E8F0);border-radius:10px;"' : ""}>
       <span style="font-weight:700;">歷屆出場：</span>
-      ${shown.map(x => `<button type="button" class="arc-link-pill" onclick="event.stopPropagation();jumpToArchivedStation('${esc(x.evId)}','${esc(x.stTitle)}')" title="前往歷屆檔案庫查看：${esc(x.evName)} — ${esc(x.stTitle)}">${esc(x.yr)} ${esc(x.typeLabel)}${isDetail ? `（${esc(x.stTitle)}）` : ""}</button>`).join("")}
+      ${shown.map(x => `<button type="button" class="arc-link-pill" onclick="event.stopPropagation();jumpToArchivedStation('${escJs(x.evId)}','${escJs(x.stTitle)}')" title="前往歷屆檔案庫查看：${esc(x.evName)} — ${esc(x.stTitle)}">${esc(x.yr)} ${esc(x.typeLabel)}${isDetail ? `（${esc(x.stTitle)}）` : ""}</button>`).join("")}
       ${moreCnt > 0 ? `<span style="font-size:11px;color:var(--muted);">+${moreCnt} 屆</span>` : ""}
     </div>
   `;
@@ -14702,7 +14742,7 @@ function openArchiveToMasterModal(evId, uid) {
     <div class="form-field" style="margin-bottom:14px;"><label>備註／避雷提醒</label><textarea id="a2mNotes" style="min-height:50px;">${esc(st.notes || "")}</textarea></div>
     <div style="display:flex;justify-content:flex-end;gap:8px;">
       <button type="button" class="btn btn-outline" onclick="closeModal('detailModal')">取消</button>
-      <button type="button" class="btn btn-primary" onclick="confirmArchiveToMaster('${esc(ev.id)}','${esc(st.uid)}')">確認收錄進母庫</button>
+      <button type="button" class="btn btn-primary" onclick="confirmArchiveToMaster('${escJs(ev.id)}','${escJs(st.uid)}')">確認收錄進母庫</button>
     </div>
   `;
   openModal("detailModal");
@@ -15230,7 +15270,7 @@ function renderArcStationCard(ev, st, showEventBadge) {
         ${hostBits.length ? `<div class="arc-st-sub">${esc(hostBits.join(" ｜ "))}</div>` : ""}
         ${(isExpanded ? fullRules : shortRules) ? `<div class="arc-st-rule">${esc(isExpanded ? fullRules : shortRules)}</div>` : ""}
         ${isExpanded && st.script ? `<div class="arc-st-notes"><strong>${ev.eventType === "escape" ? "線索／提示：" : "台詞／劇本："}</strong>${esc(st.script)}</div>` : ""}
-        ${isLong ? `<button type="button" class="arc-expand-btn" onclick="toggleArcExpand('${esc(st.uid)}')">${isExpanded ? "收合完整內容 ▲" : "展開完整內容 ▼"}</button>` : ""}
+        ${isLong ? `<button type="button" class="arc-expand-btn" onclick="toggleArcExpand('${escJs(st.uid)}')">${isExpanded ? "收合完整內容 ▲" : "展開完整內容 ▼"}</button>` : ""}
       </div>
       <div>
         ${st.props ? `<div class="arc-st-props-lbl">所需道具</div><div class="arc-st-props">${esc(st.props)}</div>` : `<div class="arc-st-props-lbl">所需道具</div><div class="arc-st-sub">未填寫</div>`}
@@ -15240,13 +15280,13 @@ function renderArcStationCard(ev, st, showEventBadge) {
         ${(() => {
           if (st.category === "流程總檔" || st.category === "場控檢討") return "";
           if (!isOutdoor) {
-            return `<button type="button" class="arc-btn arc-write-only" onclick="openArchiveToMasterModal('${esc(ev.id)}','${esc(st.uid)}')" title="收入${esc(arcTypeLabel(ev.eventType))}母庫">收錄進母庫</button>`;
+            return `<button type="button" class="arc-btn arc-write-only" onclick="openArchiveToMasterModal('${escJs(ev.id)}','${escJs(st.uid)}')" title="收入${esc(arcTypeLabel(ev.eventType))}母庫">收錄進母庫</button>`;
           }
           const m = findMasterMatchForArchived(st);
           const badge = m
-            ? `<button type="button" class="arc-master-badge" onclick="openDetail('${esc(m.id)}')" title="點擊查看資料母庫：${esc(m.name)}">已在母庫 ${esc(m.id)}</button>`
-            : `<button type="button" class="arc-btn arc-write-only" onclick="openArchiveToMasterModal('${esc(ev.id)}','${esc(st.uid)}')" title="將此關卡去年度化後收入資料母庫">收錄進母庫</button>`;
-          return badge + `<button type="button" class="arc-btn arc-write-only" onclick="copyArchivedStationToActive('${esc(ev.id)}','${esc(st.uid)}')" title="將此關卡加入目前嘉年華／HOORAY 企劃">＋ 加入企劃</button>`;
+            ? `<button type="button" class="arc-master-badge" onclick="openDetail('${escJs(m.id)}')" title="點擊查看資料母庫：${esc(m.name)}">已在母庫 ${esc(m.id)}</button>`
+            : `<button type="button" class="arc-btn arc-write-only" onclick="openArchiveToMasterModal('${escJs(ev.id)}','${escJs(st.uid)}')" title="將此關卡去年度化後收入資料母庫">收錄進母庫</button>`;
+          return badge + `<button type="button" class="arc-btn arc-write-only" onclick="copyArchivedStationToActive('${escJs(ev.id)}','${escJs(st.uid)}')" title="將此關卡加入目前嘉年華／HOORAY 企劃">＋ 加入企劃</button>`;
         })()}
       </div>
     </div>
@@ -15326,7 +15366,7 @@ function renderArchivesHub(preserveSearchFocus) {
       const wCnt = (ev.items || []).filter(i => i.water).length;
       const unit = (ev.eventType === "bigday" || ev.eventType === "escape") ? "筆" : "關";
       return `
-        <button type="button" class="arc-ev-card ${curEv && curEv.id === ev.id ? "active" : ""}" onclick="selectArcEvent('${esc(ev.id)}')">
+        <button type="button" class="arc-ev-card ${curEv && curEv.id === ev.id ? "active" : ""}" onclick="selectArcEvent('${escJs(ev.id)}')">
           <div class="arc-ev-top">
             <span class="arc-type-tag ${esc(ev.eventType || "hooray")}">${esc(yr)} ${esc(arcTypeLabel(ev.eventType))}</span>
             <span class="arc-ev-cnt">${stCnt} ${unit}</span>
@@ -15379,14 +15419,14 @@ function renderArchivesHub(preserveSearchFocus) {
             </div>
           </div>
           <div class="arc-detail-actions">
-            <button type="button" class="arc-btn arc-btn-primary arc-write-only" onclick="openArchiveImportModal('${esc(curEv.id)}')">＋ 補充匯入／原檔來源</button>
+            <button type="button" class="arc-btn arc-btn-primary arc-write-only" onclick="openArchiveImportModal('${escJs(curEv.id)}')">＋ 補充匯入／原檔來源</button>
             ${isCurOutdoor
-              ? `<button type="button" class="arc-btn arc-write-only" onclick="cloneArchivedEventToPlan('${esc(curEv.id)}')">帶入當年度工作區</button>`
-              : (curEv.sourceProjectId ? `<button type="button" class="arc-btn" onclick="jumpToSourceHubProject('${esc(curEv.eventType)}','${esc(curEv.sourceProjectId)}')">前往${esc(arcTypeLabel(curEv.eventType))}館 ↗</button>` : "")}
+              ? `<button type="button" class="arc-btn arc-write-only" onclick="cloneArchivedEventToPlan('${escJs(curEv.id)}')">帶入當年度工作區</button>`
+              : (curEv.sourceProjectId ? `<button type="button" class="arc-btn" onclick="jumpToSourceHubProject('${escJs(curEv.eventType)}','${escJs(curEv.sourceProjectId)}')">前往${esc(arcTypeLabel(curEv.eventType))}館 ↗</button>` : "")}
             ${curEv.driveUrl ? `<a class="arc-btn" href="${esc(curEv.driveUrl)}" target="_blank" rel="noopener noreferrer" style="text-decoration:none;">開啟原檔來源 ↗</a>` : ""}
-            <button type="button" class="arc-btn" onclick="exportArchivedEventCsv('${esc(curEv.id)}')">匯出 CSV</button>
-            ${curEv._hasSupplement ? `<button type="button" class="arc-btn arc-write-only" onclick="resetArchiveSupplement('${esc(curEv.id)}')" style="color:#B45309;">還原補充</button>` : ""}
-            ${curEv.isCustomArchive ? `<button type="button" class="arc-btn arc-write-only" onclick="deleteCustomArchiveEvent('${esc(curEv.id)}')" style="color:#B91C1C;">移除</button>` : ""}
+            <button type="button" class="arc-btn" onclick="exportArchivedEventCsv('${escJs(curEv.id)}')">匯出 CSV</button>
+            ${curEv._hasSupplement ? `<button type="button" class="arc-btn arc-write-only" onclick="resetArchiveSupplement('${escJs(curEv.id)}')" style="color:#B45309;">還原補充</button>` : ""}
+            ${curEv.isCustomArchive ? `<button type="button" class="arc-btn arc-write-only" onclick="deleteCustomArchiveEvent('${escJs(curEv.id)}')" style="color:#B91C1C;">移除</button>` : ""}
           </div>
         </div>
         <div class="arc-station-list">
@@ -15475,7 +15515,7 @@ function renderMeetingsArchive() {
     <div class="ma-layout">
       <div class="ma-list">
         ${list.length ? list.map(m => `
-          <button type="button" class="ma-item ${m.id === activeArchiveMeetingId ? "active" : ""}" onclick="selectArchiveMeeting('${esc(m.id)}')">
+          <button type="button" class="ma-item ${m.id === activeArchiveMeetingId ? "active" : ""}" onclick="selectArchiveMeeting('${escJs(m.id)}')">
             <div class="ma-item-top">
               <span class="ma-badge ${catCls(m.category)}">${esc(m.category || "組務例會")}</span>
               <span class="ma-date">${esc(m.date || "")}</span>
@@ -15494,43 +15534,43 @@ function renderMeetingsArchive() {
             </div>
             <div style="display:flex;gap:6px;flex-wrap:wrap;">
               ${active.formUrl ? `<a class="reset-btn" style="text-decoration:none;color:var(--primary);background:var(--primary-light);" href="${esc(active.formUrl)}" target="_blank" rel="noopener">開啟外部文件／表單</a>` : ""}
-              <button type="button" class="reset-btn" onclick="copyArchiveMeetingText('${esc(active.id)}')">複製整篇（貼 LINE）</button>
-              <button type="button" class="reset-btn" onclick="exportSingleArchiveMeetingCSV('${esc(active.id)}')">匯出此篇 CSV</button>
-              <button type="button" class="reset-btn" onclick="printArchiveMeetings(['${esc(active.id)}'])">列印／存 PDF</button>
-              <button type="button" class="reset-btn" style="color:var(--danger-fg);" onclick="deleteArchiveMeeting('${esc(active.id)}')">刪除</button>
+              <button type="button" class="reset-btn" onclick="copyArchiveMeetingText('${escJs(active.id)}')">複製整篇（貼 LINE）</button>
+              <button type="button" class="reset-btn" onclick="exportSingleArchiveMeetingCSV('${escJs(active.id)}')">匯出此篇 CSV</button>
+              <button type="button" class="reset-btn" onclick="printArchiveMeetings(['${escJs(active.id)}'])">列印／存 PDF</button>
+              <button type="button" class="reset-btn" style="color:var(--danger-fg);" onclick="deleteArchiveMeeting('${escJs(active.id)}')">刪除</button>
             </div>
           </div>
 
           <div class="ma-meta-grid">
             <div class="ma-field" style="grid-column:span 2;">
               <label>會議標題</label>
-              <input type="text" value="${esc(active.title || "")}" oninput="updateArchiveMeetingField('${esc(active.id)}','title',this.value)" />
+              <input type="text" value="${esc(active.title || "")}" oninput="updateArchiveMeetingField('${escJs(active.id)}','title',this.value)" />
             </div>
             <div class="ma-field">
               <label>開會日期（新到舊排序）</label>
-              <input type="date" value="${esc(normalizeMeetingDate(active.date))}" onchange="updateArchiveMeetingField('${esc(active.id)}','date',this.value,true)" />
+              <input type="date" value="${esc(normalizeMeetingDate(active.date))}" onchange="updateArchiveMeetingField('${escJs(active.id)}','date',this.value,true)" />
             </div>
             <div class="ma-field">
               <label>所屬活動類別</label>
-              <select onchange="updateArchiveMeetingField('${esc(active.id)}','category',this.value,true)">
+              <select onchange="updateArchiveMeetingField('${escJs(active.id)}','category',this.value,true)">
                 ${MEETING_CATS.slice(1).map(c => `<option value="${c}" ${active.category === c ? "selected" : ""}>${c}</option>`).join("")}
               </select>
             </div>
             <div class="ma-field">
               <label>所屬專案／活動名稱</label>
-              <input type="text" value="${esc(active.projectName || "")}" placeholder="例：2026 嘉年華、聖誕 BIG DAY" oninput="updateArchiveMeetingField('${esc(active.id)}','projectName',this.value)" />
+              <input type="text" value="${esc(active.projectName || "")}" placeholder="例：2026 嘉年華、聖誕 BIG DAY" oninput="updateArchiveMeetingField('${escJs(active.id)}','projectName',this.value)" />
             </div>
             <div class="ma-field">
               <label>與會人員／紀錄者</label>
-              <input type="text" list="teamRosterDatalist" value="${esc(active.attendees || "")}" placeholder="例：阿拍、苡瑄、若晴" oninput="updateArchiveMeetingField('${esc(active.id)}','attendees',this.value)" />
+              <input type="text" list="teamRosterDatalist" value="${esc(active.attendees || "")}" placeholder="例：阿拍、苡瑄、若晴" oninput="updateArchiveMeetingField('${escJs(active.id)}','attendees',this.value)" />
             </div>
             <div class="ma-field">
               <label>下次開會時間</label>
-              <input type="text" value="${esc(active.nextMeeting || "")}" placeholder="例：6/22 晚上 8:00" oninput="updateArchiveMeetingField('${esc(active.id)}','nextMeeting',this.value)" />
+              <input type="text" value="${esc(active.nextMeeting || "")}" placeholder="例：6/22 晚上 8:00" oninput="updateArchiveMeetingField('${escJs(active.id)}','nextMeeting',this.value)" />
             </div>
             <div class="ma-field">
               <label>相關連結（Google Doc／表單）</label>
-              <input type="url" value="${esc(active.formUrl || "")}" placeholder="https://..." onchange="updateArchiveMeetingField('${esc(active.id)}','formUrl',this.value,true)" />
+              <input type="url" value="${esc(active.formUrl || "")}" placeholder="https://..." onchange="updateArchiveMeetingField('${escJs(active.id)}','formUrl',this.value,true)" />
             </div>
           </div>
 
@@ -16203,18 +16243,18 @@ function buildParkingLotHtml(targetType, recordId, notes, editorId) {
         <span>開會冒出的格式外雜項先記這裡，散會可轉成「散會功課」或「道具倉庫」</span>
       </div>
       <div class="parking-add-row">
-        <input type="text" id="${esc(inpId)}" placeholder="例：下次要確認營服尺寸、雨備需多借 2 把大傘、補買大聲公電池..." onkeydown="if(event.key==='Enter'){event.preventDefault();addParkingNote('${esc(targetType)}','${esc(recordId)}','${esc(inpId)}');}" />
-        <button type="button" class="btn-primary" style="padding:7px 14px;font-size:12.5px;" onclick="addParkingNote('${esc(targetType)}','${esc(recordId)}','${esc(inpId)}')">＋ 記一筆</button>
+        <input type="text" id="${esc(inpId)}" placeholder="例：下次要確認營服尺寸、雨備需多借 2 把大傘、補買大聲公電池..." onkeydown="if(event.key==='Enter'){event.preventDefault();addParkingNote('${escJs(targetType)}','${escJs(recordId)}','${escJs(inpId)}');}" />
+        <button type="button" class="btn-primary" style="padding:7px 14px;font-size:12.5px;" onclick="addParkingNote('${escJs(targetType)}','${escJs(recordId)}','${escJs(inpId)}')">＋ 記一筆</button>
       </div>
       <div class="parking-list">
         ${list.length ? list.map(n => `
           <div class="parking-item ${n.done ? "done" : ""}">
-            <input type="checkbox" ${n.done ? "checked" : ""} onchange="toggleParkingNote('${esc(targetType)}','${esc(recordId)}','${esc(n.id)}')" />
+            <input type="checkbox" ${n.done ? "checked" : ""} onchange="toggleParkingNote('${escJs(targetType)}','${escJs(recordId)}','${escJs(n.id)}')" />
             <span class="parking-text">${esc(n.text)}</span>
             <div class="parking-acts">
-              <button type="button" class="parking-btn hw" onclick="promoteParkingToHomework('${esc(targetType)}','${esc(recordId)}','${esc(n.id)}','${esc(editorId)}')">→ 轉散會功課</button>
-              <button type="button" class="parking-btn prop" onclick="promoteParkingToPropVault('${esc(targetType)}','${esc(recordId)}','${esc(n.id)}')">→ 轉道具倉庫</button>
-              <button type="button" class="parking-btn del" onclick="deleteParkingNote('${esc(targetType)}','${esc(recordId)}','${esc(n.id)}')">刪除</button>
+              <button type="button" class="parking-btn hw" onclick="promoteParkingToHomework('${escJs(targetType)}','${escJs(recordId)}','${escJs(n.id)}','${escJs(editorId)}')">→ 轉散會功課</button>
+              <button type="button" class="parking-btn prop" onclick="promoteParkingToPropVault('${escJs(targetType)}','${escJs(recordId)}','${escJs(n.id)}')">→ 轉道具倉庫</button>
+              <button type="button" class="parking-btn del" onclick="deleteParkingNote('${escJs(targetType)}','${escJs(recordId)}','${escJs(n.id)}')">刪除</button>
             </div>
           </div>
         `).join("") : `<div style="font-size:12px;color:#B45309;padding:4px 2px;">目前尚無臨時動議便條，想到什麼格式外的事項隨時輸入按 Enter 即可暫存。</div>`}
@@ -16330,7 +16370,7 @@ function buildRetroDetailBoxHtml(g) {
     <div class="retro-note-box">
       <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:6px;">
         <strong style="font-size:13.5px;color:#92400E;">歷屆結案熱度評分與防雷交接</strong>
-        <button type="button" class="reset-btn" style="background:#fff;border-color:#FCD34D;color:#92400E;" onclick="openSingleGameRetroModal('${esc(g.id)}')">${r ? "修改評分與心得" : "＋ 撰寫結案評分"}</button>
+        <button type="button" class="reset-btn" style="background:#fff;border-color:#FCD34D;color:#92400E;" onclick="openSingleGameRetroModal('${escJs(g.id)}')">${r ? "修改評分與心得" : "＋ 撰寫結案評分"}</button>
       </div>
       ${r ? `
         <div style="display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-bottom:6px;">
@@ -16394,17 +16434,17 @@ function renderRetroModalBody(list, title, isSingle) {
                 <div style="font-size:11.5px;color:#64748B;">${esc(row.sub)}</div>
               </div>
               <div class="retro-stars">
-                ${[1,2,3,4,5].map(s => `<button type="button" class="retro-star-btn ${d.score >= s ? "on" : ""}" onclick="setRetroScore('${esc(row.gid)}',${s},this)">★${s}</button>`).join("")}
+                ${[1,2,3,4,5].map(s => `<button type="button" class="retro-star-btn ${d.score >= s ? "on" : ""}" onclick="setRetroScore('${escJs(row.gid)}',${s},this)">★${s}</button>`).join("")}
               </div>
             </div>
             <div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px;">
-              ${RETRO_POS_TAGS.map(t => `<button type="button" class="retro-tag-btn ${(d.tags||[]).includes(t) ? "on" : ""}" onclick="toggleRetroTag('${esc(row.gid)}','${t}',this)">${t}</button>`).join("")}
-              ${RETRO_WARN_TAGS.map(t => `<button type="button" class="retro-tag-btn warn-t ${(d.tags||[]).includes(t) ? "on" : ""}" onclick="toggleRetroTag('${esc(row.gid)}','${t}',this)">${t}</button>`).join("")}
+              ${RETRO_POS_TAGS.map(t => `<button type="button" class="retro-tag-btn ${(d.tags||[]).includes(t) ? "on" : ""}" onclick="toggleRetroTag('${escJs(row.gid)}','${t}',this)">${t}</button>`).join("")}
+              ${RETRO_WARN_TAGS.map(t => `<button type="button" class="retro-tag-btn warn-t ${(d.tags||[]).includes(t) ? "on" : ""}" onclick="toggleRetroTag('${escJs(row.gid)}','${t}',this)">${t}</button>`).join("")}
             </div>
             <input type="text" style="width:100%;padding:7px 10px;border-radius:8px;border:1px solid #CBD5E1;font-size:13px;"
                    placeholder="明年交接備忘（例：高中生超愛但每場限時改 6 分鐘比較不塞車）"
                    value="${esc(d.note || "")}"
-                   oninput="setRetroNote('${esc(row.gid)}',this.value)" />
+                   oninput="setRetroNote('${escJs(row.gid)}',this.value)" />
           </div>
         `;
       }).join("")}
@@ -16678,40 +16718,9 @@ let packingLists = (() => {
   } catch (e) {}
   return {};
 })();
-let _packFilter = "all"; // all | needOut | missingIn
-
 function savePackingLists() {
   safeSet(PACKING_STORAGE_KEY, JSON.stringify(packingLists));
   if (typeof markWorkspaceEdited === "function") markWorkspaceEdited();
-}
-
-function getActivePackingKey() {
-  const proj = getActiveProject();
-  return proj ? proj.id : "global_vault";
-}
-
-function ensurePackingItems(key) {
-  if (!Array.isArray(packingLists[key])) packingLists[key] = [];
-  if (packingLists[key].length === 0) {
-    const proj = getActiveProject();
-    const seen = new Set();
-    const addRow = (name, source) => {
-      const clean = String(name || "").trim();
-      if (!clean || seen.has(clean)) return;
-      seen.add(clean);
-      packingLists[key].push({ id: "pk_" + Date.now() + "_" + packingLists[key].length, boxNo: "A1箱", name: clean, source, outChecked: false, inChecked: false });
-    };
-    if (proj && Array.isArray(proj.items)) {
-      proj.items.filter(x => x.status !== "淘汰").forEach(it => {
-        String(it.props || "").split(/[、,，\n／/]+/).forEach(p => addRow(p, it.name));
-      });
-    }
-    if (typeof propVault !== "undefined" && Array.isArray(propVault)) {
-      propVault.slice(0, 20).forEach(pv => addRow(pv.name, "道具倉庫"));
-    }
-    savePackingLists();
-  }
-  return packingLists[key];
 }
 
 function openPackingCheckModal() {
@@ -16720,133 +16729,6 @@ function openPackingCheckModal() {
   vaultSubTab = "trip";
   if (typeof renderPropVault === "function") renderPropVault();
   showToast("已切換至道具倉庫「本次活動出庫／歸還區」");
-}
-
-function renderPackingCheckModal() {
-  const body = document.getElementById("syncModalBody");
-  if (!body) return;
-  const proj = getActiveProject();
-  const key = getActivePackingKey();
-  const list = ensurePackingItems(key);
-  const outDone = list.filter(x => x.outChecked).length;
-  const inDone = list.filter(x => x.inChecked).length;
-  const missingList = list.filter(x => x.outChecked && !x.inChecked);
-  const shown = list.filter(x => {
-    if (_packFilter === "needOut") return !x.outChecked;
-    if (_packFilter === "missingIn") return x.outChecked && !x.inChecked;
-    return true;
-  });
-
-  body.innerHTML = `
-    <div class="modal-header">
-      <div>
-        <h2>出車裝箱 ⇄ 撤場歸還 雙向清點</h2>
-        <div style="font-size:12.5px;color:#64748B;margin-top:2px;">專案：${esc(proj ? proj.name : "道具倉庫總清點")}｜出發勾「已上車」、撤場勾「已點收」，有出沒回會自動標紅！</div>
-      </div>
-      <div style="display:flex;gap:8px;align-items:center;">
-        <button type="button" class="reset-btn" onclick="closeModal('syncModal');switchHub('props');vaultSubTab='trip';renderPropVault();">🚚 前往道具倉庫分箱歸還</button>
-        <button type="button" class="close-btn" onclick="closeModal('syncModal')">✕</button>
-      </div>
-    </div>
-
-    <div class="pack-stats">
-      <button type="button" class="pack-stat-pill ${_packFilter === "all" ? "active" : ""}" onclick="_packFilter='all';renderPackingCheckModal();">全部（${list.length}）</button>
-      <button type="button" class="pack-stat-pill ${_packFilter === "needOut" ? "active" : ""}" onclick="_packFilter='needOut';renderPackingCheckModal();">待裝車（${list.length - outDone}）</button>
-      <button type="button" class="pack-stat-pill missing ${_packFilter === "missingIn" ? "active" : ""}" onclick="_packFilter='missingIn';renderPackingCheckModal();">撤場未歸還（${missingList.length}）</button>
-      <span style="margin-left:auto;font-size:12px;font-weight:700;color:#475569;align-self:center;">上車 ${outDone}/${list.length}｜歸還 ${inDone}/${list.length}</span>
-    </div>
-
-    <div style="display:flex;gap:7px;margin-bottom:10px;flex-wrap:wrap;">
-      <input type="text" id="packNewBox" placeholder="箱號 (如 A1箱)" value="A1箱" style="width:96px;padding:7px 9px;border-radius:9px;border:1px solid #CBD5E1;font-size:13px;" />
-      <input type="text" id="packNewName" placeholder="臨時追加裝備／道具（按 Enter 新增）..." style="flex:1;min-width:160px;padding:7px 10px;border-radius:9px;border:1px solid #CBD5E1;font-size:13px;" onkeydown="if(event.key==='Enter'){event.preventDefault();addPackingItem();}" />
-      <button type="button" class="btn btn-primary" style="flex:0 0 auto;padding:7px 14px;font-size:12.5px;" onclick="addPackingItem()">＋ 加入清點</button>
-      <button type="button" class="reset-btn" onclick="copyPackingMissingText()">複製漏帶／未歸還名單</button>
-    </div>
-
-    <div style="max-height:52vh;overflow-y:auto;padding-right:4px;">
-      ${shown.length ? shown.map(item => {
-        const isMissing = item.outChecked && !item.inChecked;
-        const allDone = item.outChecked && item.inChecked;
-        return `
-          <div class="pack-row ${isMissing ? "is-missing" : (allDone ? "all-done" : "")}">
-            <input type="text" class="pack-box-inp" value="${esc(item.boxNo || "")}" placeholder="箱號" onchange="updatePackingBox('${esc(item.id)}',this.value)" />
-            <div>
-              <div style="font-weight:800;font-size:13.5px;color:#0F172A;">${esc(item.name)}</div>
-              <div style="font-size:11px;color:#64748B;">${esc(item.source || "手動新增")}${isMissing ? '・<b style="color:#DC2626;">尚未點收歸還</b>' : ""}</div>
-            </div>
-            <button type="button" class="pack-chk-btn ${item.outChecked ? "out-on" : ""}" onclick="togglePackingFlag('${esc(item.id)}','outChecked')">${item.outChecked ? "✓ 已上車" : "待上車"}</button>
-            <button type="button" class="pack-chk-btn ${item.inChecked ? "in-on" : ""}" onclick="togglePackingFlag('${esc(item.id)}','inChecked')">${item.inChecked ? "✓ 已歸還" : "待點收"}</button>
-            <button type="button" class="reset-btn" style="padding:4px 6px;color:#DC2626;" onclick="deletePackingItem('${esc(item.id)}')">✕</button>
-          </div>
-        `;
-      }).join("") : `<div style="text-align:center;padding:32px;color:#64748B;">目前此篩選條件下沒有項目！</div>`}
-    </div>
-  `;
-}
-
-function addPackingItem() {
-  const box = (document.getElementById("packNewBox")?.value || "A1箱").trim();
-  const name = (document.getElementById("packNewName")?.value || "").trim();
-  if (!name) return;
-  const key = getActivePackingKey();
-  const list = ensurePackingItems(key);
-  list.unshift({ id: "pk_" + Date.now(), boxNo: box, name, source: "手動追加", outChecked: false, inChecked: false });
-  savePackingLists();
-  renderPackingCheckModal();
-}
-
-function updatePackingBox(id, val) {
-  const list = ensurePackingItems(getActivePackingKey());
-  const item = list.find(x => x.id === id);
-  if (!item) return;
-  item.boxNo = val.trim();
-  savePackingLists();
-}
-
-function togglePackingFlag(id, field) {
-  const list = ensurePackingItems(getActivePackingKey());
-  const item = list.find(x => x.id === id);
-  if (!item) return;
-  item[field] = !item[field];
-  savePackingLists();
-  renderPackingCheckModal();
-}
-
-function deletePackingItem(id) {
-  const key = getActivePackingKey();
-  const list = ensurePackingItems(key);
-  const idx = list.findIndex(x => x.id === id);
-  if (idx === -1) return;
-  const removed = list[idx];
-  list.splice(idx, 1);
-  savePackingLists();
-  renderPackingCheckModal();
-  showToast(`已移除「${removed.name}」`, () => {
-    list.splice(Math.min(idx, list.length), 0, removed);
-    savePackingLists();
-    renderPackingCheckModal();
-    showToast("已復原清點項目！");
-  });
-}
-
-function copyPackingMissingText() {
-  const proj = getActiveProject();
-  const list = ensurePackingItems(getActivePackingKey());
-  const needOut = list.filter(x => !x.outChecked);
-  const missingIn = list.filter(x => x.outChecked && !x.inChecked);
-  const lines = [`【出車裝箱 ⇄ 撤場清點回報】${proj ? proj.name : ""}`];
-  if (missingIn.length) {
-    lines.push(`\n⚠️ 已出車但尚未歸還點收（${missingIn.length} 項）：`);
-    missingIn.forEach(x => lines.push(`・[${x.boxNo || "未分箱"}] ${x.name}（${x.source || ""}）`));
-  }
-  if (needOut.length) {
-    lines.push(`\n📦 尚未裝車（${needOut.length} 項）：`);
-    needOut.forEach(x => lines.push(`・[${x.boxNo || "未分箱"}] ${x.name}`));
-  }
-  if (!missingIn.length && !needOut.length) {
-    lines.push("\n✅ 全數道具已安全上車並全數點收歸還！");
-  }
-  copyText(lines.join("\n"), "已複製清點回報（可直接貼 LINE 群組）！");
 }
 
 /* === v33: Sidebar Focus Mode, Dark Mode, Mobile Nav & 14-Day Countdown Dashboard === */
@@ -17058,11 +16940,11 @@ function renderEscapeOpsModal() {
         </div>
         ${data.resets.map(r => `
           <div class="esc-reset-row ${r.done ? "done" : ""}">
-            <input type="checkbox" style="width:18px;height:18px;cursor:pointer;accent-color:var(--primary);" ${r.done ? "checked" : ""} onchange="toggleEscapeReset('${esc(r.id)}')" />
-            <input type="text" value="${esc(r.item)}" placeholder="道具或鎖頭名稱" onchange="updateEscapeResetField('${esc(r.id)}','item',this.value)" />
-            <input type="text" value="${esc(r.setting)}" placeholder="歸零密碼／狀態" onchange="updateEscapeResetField('${esc(r.id)}','setting',this.value)" />
-            <input type="text" value="${esc(r.location)}" placeholder="藏放位置" onchange="updateEscapeResetField('${esc(r.id)}','location',this.value)" />
-            <button type="button" class="reset-btn" style="padding:4px 6px;color:#DC2626;" onclick="deleteEscapeResetRow('${esc(r.id)}')">✕</button>
+            <input type="checkbox" style="width:18px;height:18px;cursor:pointer;accent-color:var(--primary);" ${r.done ? "checked" : ""} onchange="toggleEscapeReset('${escJs(r.id)}')" />
+            <input type="text" value="${esc(r.item)}" placeholder="道具或鎖頭名稱" onchange="updateEscapeResetField('${escJs(r.id)}','item',this.value)" />
+            <input type="text" value="${esc(r.setting)}" placeholder="歸零密碼／狀態" onchange="updateEscapeResetField('${escJs(r.id)}','setting',this.value)" />
+            <input type="text" value="${esc(r.location)}" placeholder="藏放位置" onchange="updateEscapeResetField('${escJs(r.id)}','location',this.value)" />
+            <button type="button" class="reset-btn" style="padding:4px 6px;color:#DC2626;" onclick="deleteEscapeResetRow('${escJs(r.id)}')">✕</button>
           </div>
         `).join("")}
       </div>
@@ -17075,21 +16957,21 @@ function renderEscapeOpsModal() {
         ${data.hints.map(h => `
           <div class="hint-card">
             <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
-              <input type="text" style="flex:1;font-weight:800;font-size:14px;padding:5px 8px;border-radius:8px;border:1px solid #CBD5E1;" value="${esc(h.puzzle)}" onchange="updateEscapeHintField('${esc(h.id)}','puzzle',this.value)" />
-              <button type="button" class="reset-btn" style="color:#DC2626;" onclick="deleteEscapeHintCard('${esc(h.id)}')">刪除</button>
+              <input type="text" style="flex:1;font-weight:800;font-size:14px;padding:5px 8px;border-radius:8px;border:1px solid #CBD5E1;" value="${esc(h.puzzle)}" onchange="updateEscapeHintField('${escJs(h.id)}','puzzle',this.value)" />
+              <button type="button" class="reset-btn" style="color:#DC2626;" onclick="deleteEscapeHintCard('${escJs(h.id)}')">刪除</button>
             </div>
             <div class="hint-tiers">
               <div class="hint-tier t1">
                 <label>① 輕提示（方向引導）</label>
-                <textarea onchange="updateEscapeHintField('${esc(h.id)}','t1',this.value)">${esc(h.t1)}</textarea>
+                <textarea onchange="updateEscapeHintField('${escJs(h.id)}','t1',this.value)">${esc(h.t1)}</textarea>
               </div>
               <div class="hint-tier t2">
                 <label>② 中提示（關鍵線索）</label>
-                <textarea onchange="updateEscapeHintField('${esc(h.id)}','t2',this.value)">${esc(h.t2)}</textarea>
+                <textarea onchange="updateEscapeHintField('${escJs(h.id)}','t2',this.value)">${esc(h.t2)}</textarea>
               </div>
               <div class="hint-tier t3">
                 <label>③ 直給答案（點擊解除模糊）</label>
-                <textarea class="spoiler-blur" onclick="this.classList.add('revealed')" onchange="updateEscapeHintField('${esc(h.id)}','t3',this.value)">${esc(h.t3)}</textarea>
+                <textarea class="spoiler-blur" onclick="this.classList.add('revealed')" onchange="updateEscapeHintField('${escJs(h.id)}','t3',this.value)">${esc(h.t3)}</textarea>
               </div>
             </div>
           </div>
@@ -17249,14 +17131,14 @@ function renderBudgetModal() {
         <tbody>
           ${b.items.map(r => `
             <tr>
-              <td><input type="text" value="${esc(r.name)}" placeholder="項目名稱" onchange="updateBudgetField('${esc(r.id)}','name',this.value)" /></td>
-              <td><input type="text" value="${esc(r.cat)}" placeholder="類別" onchange="updateBudgetField('${esc(r.id)}','cat',this.value)" /></td>
-              <td><input type="number" value="${r.est || 0}" onchange="updateBudgetField('${esc(r.id)}','est',Number(this.value)||0,true)" /></td>
-              <td><input type="number" value="${r.actual || 0}" onchange="updateBudgetField('${esc(r.id)}','actual',Number(this.value)||0,true)" /></td>
-              <td><input type="text" value="${esc(r.payer || "")}" placeholder="例：阿拍" onchange="updateBudgetField('${esc(r.id)}','payer',this.value,true)" /></td>
-              <td style="text-align:center;"><input type="checkbox" ${r.hasReceipt ? "checked" : ""} onchange="updateBudgetField('${esc(r.id)}','hasReceipt',this.checked)" /></td>
-              <td style="text-align:center;"><input type="checkbox" ${r.reimbursed ? "checked" : ""} onchange="updateBudgetField('${esc(r.id)}','reimbursed',this.checked,true)" /></td>
-              <td><button type="button" class="reset-btn" style="padding:3px 6px;color:#DC2626;" onclick="deleteBudgetRow('${esc(r.id)}')">✕</button></td>
+              <td><input type="text" value="${esc(r.name)}" placeholder="項目名稱" onchange="updateBudgetField('${escJs(r.id)}','name',this.value)" /></td>
+              <td><input type="text" value="${esc(r.cat)}" placeholder="類別" onchange="updateBudgetField('${escJs(r.id)}','cat',this.value)" /></td>
+              <td><input type="number" value="${r.est || 0}" onchange="updateBudgetField('${escJs(r.id)}','est',Number(this.value)||0,true)" /></td>
+              <td><input type="number" value="${r.actual || 0}" onchange="updateBudgetField('${escJs(r.id)}','actual',Number(this.value)||0,true)" /></td>
+              <td><input type="text" value="${esc(r.payer || "")}" placeholder="例：阿拍" onchange="updateBudgetField('${escJs(r.id)}','payer',this.value,true)" /></td>
+              <td style="text-align:center;"><input type="checkbox" ${r.hasReceipt ? "checked" : ""} onchange="updateBudgetField('${escJs(r.id)}','hasReceipt',this.checked)" /></td>
+              <td style="text-align:center;"><input type="checkbox" ${r.reimbursed ? "checked" : ""} onchange="updateBudgetField('${escJs(r.id)}','reimbursed',this.checked,true)" /></td>
+              <td><button type="button" class="reset-btn" style="padding:3px 6px;color:#DC2626;" onclick="deleteBudgetRow('${escJs(r.id)}')">✕</button></td>
             </tr>
           `).join("")}
         </tbody>
@@ -17629,19 +17511,20 @@ function printEventHandbook() {
 /* === v35: Grouped Toolbar Dropdown Controller === */
 function toggleToolbarMoreMenu(ev) {
   if (ev && ev.stopPropagation) ev.stopPropagation();
-  const w = document.getElementById("tbMoreToolsWrap");
-  if (w) w.classList.toggle("open");
+  const target = (ev && ev.currentTarget && ev.currentTarget.closest) ? ev.currentTarget.closest(".tb-more-wrap") : document.querySelector(".tb-more-wrap");
+  const willOpen = target ? !target.classList.contains("open") : false;
+  closeToolbarMoreMenu();
+  if (target && willOpen) target.classList.add("open");
 }
 function closeToolbarMoreMenu() {
-  const w = document.getElementById("tbMoreToolsWrap");
-  if (w) w.classList.remove("open");
+  if (typeof document === "undefined" || !document.querySelectorAll) return;
+  document.querySelectorAll(".tb-more-wrap.open").forEach(w => w.classList.remove("open"));
 }
 if (typeof document !== "undefined" && document.addEventListener) {
   document.addEventListener("click", e => {
-    const w = document.getElementById("tbMoreToolsWrap");
-    if (w && w.classList.contains("open") && (!w.contains || !w.contains(e.target))) {
-      w.classList.remove("open");
-    }
+    document.querySelectorAll(".tb-more-wrap.open").forEach(w => {
+      if (!w.contains || !w.contains(e.target)) w.classList.remove("open");
+    });
   });
 }
 

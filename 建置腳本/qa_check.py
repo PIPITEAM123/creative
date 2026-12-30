@@ -202,6 +202,28 @@ console.log(JSON.stringify(res));
     else:
         print(f"  [PASS] Bundle size within budget ({size_bytes:,} / {max_budget:,} bytes)")
 
+    # 8b. v100 Security & UX hardening checks
+    if 'name="referrer" content="no-referrer"' not in html:
+        errors.append('Missing <meta name="referrer" content="no-referrer" />')
+    else:
+        print("  [PASS] Referrer-Policy no-referrer meta present")
+
+    if 'http-equiv="Content-Security-Policy"' not in html:
+        errors.append('Missing Content-Security-Policy meta tag')
+    else:
+        print("  [PASS] Content-Security-Policy meta present")
+
+    theme_metas = re.findall(r'<meta\s+name="theme-color"[^>]*>', html, flags=re.IGNORECASE)
+    if len(theme_metas) != 1:
+        errors.append(f"Expected exactly 1 theme-color meta tag, found {len(theme_metas)}")
+    else:
+        print("  [PASS] Single theme-color meta tag verified")
+
+    if "function safeHref(" not in js_joined:
+        errors.append("Missing safeHref() URL protocol sanitizer in JS")
+    else:
+        print("  [PASS] safeHref() URL protocol sanitizer verified")
+
     # 9. Optional PWA bundle check
     if check_pwa:
         pub_dir = html_path.parent

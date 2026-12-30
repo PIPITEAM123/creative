@@ -434,11 +434,13 @@ function safeSet(k, v) {
 let ARCHIVED_OUTDOOR_PROJECTS = __ARCHIVED_OUTDOOR_JSON__;
 const EXTERNAL_ARCHIVE_MANIFEST = "__EXTERNAL_ARCHIVE_MANIFEST__";
 let _extArchivesPromise = null;
+let isLoadingExternalArchives = false;
 function ensureExternalArchivesLoaded() {
   if (!EXTERNAL_ARCHIVE_MANIFEST || EXTERNAL_ARCHIVE_MANIFEST.startsWith("__") || ARCHIVED_OUTDOOR_PROJECTS.length > 0) {
     return Promise.resolve(ARCHIVED_OUTDOOR_PROJECTS);
   }
   if (_extArchivesPromise) return _extArchivesPromise;
+  isLoadingExternalArchives = true;
   _extArchivesPromise = (async () => {
     try {
       const mRes = await fetch(EXTERNAL_ARCHIVE_MANIFEST);
@@ -460,6 +462,11 @@ function ensureExternalArchivesLoaded() {
     } catch (e) {
       console.warn("External archive lazy-load skipped:", e);
       return [];
+    } finally {
+      isLoadingExternalArchives = false;
+      if (typeof activeHub !== "undefined" && activeHub === "archives" && typeof renderArchivesHub === "function") {
+        renderArchivesHub(true);
+      }
     }
   })();
   return _extArchivesPromise;
@@ -599,6 +606,12 @@ function escJs(s) {
     .replace(/\u2028/g, "\\u2028")
     .replace(/\u2029/g, "\\u2029")
     .replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"})[c]);
+}
+function safeHref(url) {
+  const s = String(url || "").trim();
+  if (!s) return "#";
+  if (/^(https?:\/\/|mailto:|#|\.\/|\/)/i.test(s)) return s;
+  return "#";
 }
 function parsePropTags(str) {
   if (!str || str.trim() === "無") return [];
@@ -4281,7 +4294,7 @@ function renderGenericEscapeSheetsView(proj) {
               <div class="tb-more-group">現場執行與經費</div>
               <button type="button" class="tb-more-item" onclick="closeToolbarMoreMenu();openEscapeOpsModal();"><span>5分鐘場復＋三段提示卡</span><small>場控工具</small></button>
               <button type="button" class="tb-more-item" onclick="closeToolbarMoreMenu();openBudgetModal();"><span>預算與墊款報帳</span><small>教會財務</small></button>
-              ${proj.driveUrl ? `<div class="tb-more-div"></div><a class="tb-more-item" style="text-decoration:none;color:inherit;" href="${esc(proj.driveUrl)}" target="_blank" rel="noopener" onclick="closeToolbarMoreMenu();"><span>開啟原檔來源</span><small>雲端 ↗</small></a>` : ""}
+              ${proj.driveUrl ? `<div class="tb-more-div"></div><a class="tb-more-item" style="text-decoration:none;color:inherit;" href="${esc(safeHref(proj.driveUrl))}" target="_blank" rel="noopener noreferrer" onclick="closeToolbarMoreMenu();"><span>開啟原檔來源</span><small>雲端 ↗</small></a>` : ""}
             </div>
           </div>
         </div>
@@ -4344,7 +4357,7 @@ function renderGenericEscapeSheetsView(proj) {
                   const isLong = v.length > 26 || v.includes("\n");
                   const isUrl = /^https?:\/\//.test(v.trim());
                   if (isUrl) {
-                    return `<td class="${cIdx === 0 ? "sticky-c1" : ""}"><div style="display:flex;align-items:center;gap:4px;padding:3px 6px;"><a href="${esc(v.trim())}" target="_blank" rel="noopener" class="reset-btn" style="text-decoration:none;color:var(--primary);white-space:nowrap;padding:3px 7px;">🔗 開啟</a><input class="cell-inp" value="${esc(v)}" oninput="gsCellSet(${activeGenericSheetIdx},${rIdx},${cIdx},this.value)" /></div></td>`;
+                    return `<td class="${cIdx === 0 ? "sticky-c1" : ""}"><div style="display:flex;align-items:center;gap:4px;padding:3px 6px;"><a href="${esc(safeHref(v.trim()))}" target="_blank" rel="noopener noreferrer" class="reset-btn" style="text-decoration:none;color:var(--primary);white-space:nowrap;padding:3px 7px;">🔗 開啟</a><input class="cell-inp" value="${esc(v)}" oninput="gsCellSet(${activeGenericSheetIdx},${rIdx},${cIdx},this.value)" /></div></td>`;
                   }
                   return `<td class="${cIdx === 0 ? "sticky-c1" : ""}">${isLong
                     ? `<textarea class="cell-ta" style="min-height:${Math.min(180, Math.max(54, Math.ceil(v.length / 24) * 20))}px;" oninput="gsCellSet(${activeGenericSheetIdx},${rIdx},${cIdx},this.value)">${esc(v)}</textarea>`
@@ -4583,7 +4596,7 @@ function renderNativeEscapeView(proj) {
               <button type="button" class="tb-more-item" onclick="closeToolbarMoreMenu();openConfirmEscapeToMaster('native2019',activeEscapeTab);"><span>目前分頁收入密室母庫</span><small>收錄</small></button>
               <button type="button" class="tb-more-item" onclick="closeToolbarMoreMenu();openEscapeOpsModal();"><span>5分鐘場復＋三段提示卡</span><small>場控工具</small></button>
               <button type="button" class="tb-more-item" onclick="closeToolbarMoreMenu();openBudgetModal();"><span>預算與墊款報帳</span><small>教會財務</small></button>
-              ${w.driveUrl ? `<div class="tb-more-div"></div><a class="tb-more-item" style="text-decoration:none;color:inherit;" href="${esc(w.driveUrl)}" target="_blank" rel="noopener" onclick="closeToolbarMoreMenu();"><span>開啟原檔來源</span><small>雲端 ↗</small></a>` : ""}
+              ${w.driveUrl ? `<div class="tb-more-div"></div><a class="tb-more-item" style="text-decoration:none;color:inherit;" href="${esc(safeHref(w.driveUrl))}" target="_blank" rel="noopener noreferrer" onclick="closeToolbarMoreMenu();"><span>開啟原檔來源</span><small>雲端 ↗</small></a>` : ""}
             </div>
           </div>
         </div>
@@ -5613,7 +5626,7 @@ function openDetail(id) {
       <strong>場地：</strong>${esc(g.venue)}｜<strong>時長：</strong>${g.duration}分｜<strong>人力：</strong>${g.hosts}人<br/>
       <strong>賽制：</strong>${esc(g.format)}${g.hostTitle ? `｜<strong>常用關主名詞：</strong>${esc(g.hostTitle)}` : ""}
     </div>
-    ${pureUrl ? `<div style="margin:8px 0;"><a class="btn btn-video" style="display:inline-block;width:100%;" href="${esc(pureUrl)}" target="_blank" rel="noopener">🎬 開啟參考示範影片</a></div>` : ""}
+    ${pureUrl ? `<div style="margin:8px 0;"><a class="btn btn-video" style="display:inline-block;width:100%;" href="${esc(safeHref(pureUrl))}" target="_blank" rel="noopener noreferrer">🎬 開啟參考示範影片</a></div>` : ""}
     ${g.script ? `<div class="sec-title">🎭 角色／主持台詞</div><div class="script-box">${esc(g.script)}</div>` : ""}
     <div class="sec-title">標準執行步驟</div>
     <div class="rules-box">${esc(g.rules || "尚未填寫")}</div>
@@ -5848,11 +5861,11 @@ function loadCloudSyncCfg() {
     if (raw) {
       const parsed = JSON.parse(raw);
       if (parsed && typeof parsed === "object") {
-        return { url: "", anonKey: "", roomId: "cl-activity-team", lastSyncAt: "", lastUpdatedBy: "", ...parsed };
+        return { url: "", anonKey: "", roomId: "cl-activity-team", teamSecret: "", lastSyncAt: "", lastUpdatedBy: "", ...parsed };
       }
     }
   } catch (e) { console.warn("[activity-db]", e); }
-  return { url: "", anonKey: "", roomId: "cl-activity-team", lastSyncAt: "", lastUpdatedBy: "" };
+  return { url: "", anonKey: "", roomId: "cl-activity-team", teamSecret: "", lastSyncAt: "", lastUpdatedBy: "" };
 }
 function saveCloudSyncCfg(cfg) {
   safeSet(CLOUD_SYNC_CFG_KEY, JSON.stringify(cfg));
@@ -5865,7 +5878,8 @@ function saveCloudSyncCfgFromUI() {
   const url = rawUrl.replace(/\/+$/, "");
   const anonKey = (document.getElementById("cloudSyncKey")?.value || "").trim();
   const roomId = (document.getElementById("cloudSyncRoom")?.value || "").trim() || "cl-activity-team";
-  saveCloudSyncCfg({ ...cur, url, anonKey, roomId });
+  const teamSecret = (document.getElementById("cloudSyncSecret")?.value || "").trim();
+  saveCloudSyncCfg({ ...cur, url, anonKey, roomId, teamSecret });
   if (document.getElementById("syncModal")?.classList.contains("open")) openSyncModal();
   showToast("已儲存 Supabase 雲端同步設定（僅存於本機瀏覽器）");
 }
@@ -5877,17 +5891,49 @@ function copySupabaseSetupSql() {
   updated_at timestamptz not null default now()
 );
 alter table public.activity_team_state enable row level security;
+-- 基本團隊共用策略（如需更高資安，可改用下方 x-team-secret 策略）
 create policy "activity_team_rw" on public.activity_team_state
-  for all using (true) with check (true);`;
+  for all using (true) with check (true);
+
+-- 【選配強化版 RLS】取消註解並把 YOUR_SECRET 換成團隊密語，同時在前端填入「團隊通關密語」：
+-- drop policy if exists "activity_team_rw" on public.activity_team_state;
+-- create policy "activity_team_secret_rw" on public.activity_team_state
+--   for all
+--   using ((current_setting('request.headers', true)::json ->> 'x-team-secret') = 'YOUR_SECRET')
+--   with check ((current_setting('request.headers', true)::json ->> 'x-team-secret') = 'YOUR_SECRET');`;
   copyText(sql);
-  showToast("已複製 Supabase 建表 SQL，貼到 SQL Editor 執行即可啟用！");
+  showToast("已複製 Supabase 建表 SQL（含選配通關密語 RLS），貼到 SQL Editor 執行即可！");
 }
-function buildSupabaseHeaders(anonKey, extra) {
+function buildSupabaseHeaders(anonKey, extra, teamSecret) {
   const headers = { "apikey": anonKey, ...(extra || {}) };
   if (!String(anonKey || "").startsWith("sb_publishable_")) {
     headers["Authorization"] = `Bearer ${anonKey}`;
   }
+  if (teamSecret) {
+    headers["x-team-secret"] = teamSecret;
+  }
   return headers;
+}
+let _cloudSyncBusy = false;
+function setCloudSyncButtonsBusy(busy, activeBtnId, loadingText) {
+  const ids = ["btnCloudPush", "btnCloudPullMerge", "btnCloudPullReplace"];
+  ids.forEach(id => {
+    const el = document.getElementById(id);
+    if (!el) return;
+    if (busy) {
+      if (!el.dataset.origLabel) el.dataset.origLabel = el.textContent;
+      el.disabled = true;
+      el.classList.add("is-loading");
+      if (id === activeBtnId && loadingText) el.textContent = loadingText;
+    } else {
+      el.disabled = false;
+      el.classList.remove("is-loading");
+      if (el.dataset.origLabel) {
+        el.textContent = el.dataset.origLabel;
+        delete el.dataset.origLabel;
+      }
+    }
+  });
 }
 function setCloudUpdateBadge(hasUpdate, meta) {
   const btn = document.getElementById("btnOpenSync");
@@ -5904,7 +5950,7 @@ function setCloudUpdateBadge(hasUpdate, meta) {
 async function fetchCloudMeta(cfg) {
   const room = encodeURIComponent(cfg.roomId || "cl-activity-team");
   const url = `${cfg.url}/rest/v1/activity_team_state?room_id=eq.${room}&select=updated_at,updated_by`;
-  const res = await fetch(url, { headers: buildSupabaseHeaders(cfg.anonKey) });
+  const res = await fetch(url, { headers: buildSupabaseHeaders(cfg.anonKey, {}, cfg.teamSecret) });
   if (!res.ok) return null;
   const rows = await res.json();
   return Array.isArray(rows) && rows.length ? rows[0] : null;
@@ -5928,11 +5974,14 @@ async function checkCloudUpdateBadge() {
   }
 }
 async function cloudPushSnapshot() {
+  if (_cloudSyncBusy) return;
   const cfg = loadCloudSyncCfg();
   if (!cfg.url || !cfg.anonKey) {
     showToast("請先填寫並儲存 Supabase Project URL 與 Publishable Key");
     return;
   }
+  _cloudSyncBusy = true;
+  setCloudSyncButtonsBusy(true, "btnCloudPush", "⏳ 上傳中...");
   const actor = (typeof activeAccessSession !== "undefined" && activeAccessSession && activeAccessSession.name) ? activeAccessSession.name : "活動組同工";
   const payload = buildTeamBackupPayload();
   const endpoint = `${cfg.url}/rest/v1/activity_team_state?on_conflict=room_id`;
@@ -5957,7 +6006,7 @@ async function cloudPushSnapshot() {
     const headers = buildSupabaseHeaders(cfg.anonKey, {
       "Content-Type": "application/json",
       "Prefer": "resolution=merge-duplicates,return=representation"
-    });
+    }, cfg.teamSecret);
     const res = await fetch(endpoint, {
       method: "POST",
       headers,
@@ -5979,22 +6028,26 @@ async function cloudPushSnapshot() {
   } catch (err) {
     console.warn("Cloud push failed:", err);
     showToast(`雲端上傳失敗：${err.message || err}`);
+  } finally {
+    _cloudSyncBusy = false;
+    setCloudSyncButtonsBusy(false);
   }
 }
 async function cloudPullSnapshot(mode) {
+  if (_cloudSyncBusy) return;
   const cfg = loadCloudSyncCfg();
   if (!cfg.url || !cfg.anonKey) {
-    showToast("請先填寫並儲存 Supabase Project URL 與 Anon Key");
+    showToast("請先填寫並儲存 Supabase Project URL 與 Publishable Key");
     return;
   }
+  _cloudSyncBusy = true;
+  const activeId = mode === "replace" ? "btnCloudPullReplace" : "btnCloudPullMerge";
+  setCloudSyncButtonsBusy(true, activeId, "⏳ 拉取中...");
   const room = encodeURIComponent(cfg.roomId || "cl-activity-team");
   const endpoint = `${cfg.url}/rest/v1/activity_team_state?room_id=eq.${room}&select=room_id,payload,updated_at,updated_by`;
   try {
     showToast("正在從 Supabase 雲端拉取最新資料...");
-    const headers = { "apikey": cfg.anonKey };
-    if (!String(cfg.anonKey || "").startsWith("sb_publishable_")) {
-      headers["Authorization"] = `Bearer ${cfg.anonKey}`;
-    }
+    const headers = buildSupabaseHeaders(cfg.anonKey, {}, cfg.teamSecret);
     const res = await fetch(endpoint, { headers });
     if (!res.ok) throw new Error(`HTTP ${res.status}`);
     const rows = await res.json();
@@ -6009,6 +6062,9 @@ async function cloudPullSnapshot(mode) {
   } catch (err) {
     console.warn("Cloud pull failed:", err);
     showToast(`雲端拉取失敗：${err.message || err}`);
+  } finally {
+    _cloudSyncBusy = false;
+    setCloudSyncButtonsBusy(false);
   }
 }
 
@@ -6243,15 +6299,16 @@ function openSyncModal() {
     <div class="sync-box" style="margin-bottom:10px;">
       <div style="font-size:12.5px;color:var(--text);margin-bottom:10px;">${syncInfo}</div>
       <div class="card-actions" style="margin-bottom:${isCloudReady ? '8px' : '10px'};">
-        <button type="button" class="btn btn-primary" style="font-size:12.5px;" onclick="cloudPushSnapshot()">⬆️ 上傳至雲端</button>
-        <button type="button" class="btn btn-outline" style="font-size:12.5px;" onclick="cloudPullSnapshot('merge')">⬇️ 雲端拉取合併</button>
-        <button type="button" class="btn btn-outline" style="font-size:12.5px;color:var(--danger-fg);" onclick="cloudPullSnapshot('replace')">🔄 雲端覆蓋本機</button>
+        <button id="btnCloudPush" type="button" class="btn btn-primary" style="font-size:12.5px;" onclick="cloudPushSnapshot()">⬆️ 上傳至雲端</button>
+        <button id="btnCloudPullMerge" type="button" class="btn btn-outline" style="font-size:12.5px;" onclick="cloudPullSnapshot('merge')">⬇️ 雲端拉取合併</button>
+        <button id="btnCloudPullReplace" type="button" class="btn btn-outline" style="font-size:12.5px;color:var(--danger-fg);" onclick="cloudPullSnapshot('replace')">🔄 雲端覆蓋本機</button>
       </div>
       <details ${isCloudReady ? "" : "open"} style="margin-top:6px;border-top:1px solid var(--border);padding-top:8px;">
         <summary style="cursor:pointer;font-size:12px;font-weight:700;color:var(--muted);">⚙️ 雲端連線設定（${isCloudReady ? "已連線・點此展開修改" : "首次設定"}）</summary>
         <div style="display:grid;gap:6px;margin-top:8px;">
           <input id="cloudSyncUrl" class="vault-inp" type="url" placeholder="Supabase Project URL（例：https://xxxx.supabase.co）" value="${esc(cloudCfg.url)}" />
           <input id="cloudSyncKey" class="vault-inp" type="password" placeholder="Supabase Publishable Key（sb_publishable_...）或 Legacy Anon Key" value="${esc(cloudCfg.anonKey)}" />
+          <input id="cloudSyncSecret" class="vault-inp" type="password" placeholder="選填：團隊通關密語（對應 Supabase RLS x-team-secret）" value="${esc(cloudCfg.teamSecret || "")}" />
           <div style="display:flex;gap:6px;">
             <input id="cloudSyncRoom" class="vault-inp" style="flex:1;" type="text" placeholder="團隊同步房號" value="${esc(cloudCfg.roomId || "cl-activity-team")}" />
             <button type="button" class="btn btn-outline" style="flex:0 0 auto;padding:6px 12px;font-size:12px;" onclick="saveCloudSyncCfgFromUI()">儲存連線</button>
@@ -8977,7 +9034,7 @@ function renderMeetingsPane(proj) {
         </div>
         ${m ? `
           <div style="display:flex;gap:6px;flex-wrap:wrap;">
-            ${m.formUrl ? `<a class="reset-btn" style="text-decoration:none;color:var(--primary);background:var(--primary-light);" href="${esc(m.formUrl)}" target="_blank" rel="noopener">🔗 開啟表單連結</a>` : ""}
+            ${m.formUrl ? `<a class="reset-btn" style="text-decoration:none;color:var(--primary);background:var(--primary-light);" href="${esc(safeHref(m.formUrl))}" target="_blank" rel="noopener noreferrer">🔗 開啟表單連結</a>` : ""}
             <button type="button" class="reset-btn" onclick="copyActiveMeetingText()">📋 複製整篇紀錄</button>
             <button type="button" class="reset-btn" style="color:var(--danger-fg);" onclick="deleteActiveMeeting()">刪除</button>
           </div>
@@ -10656,7 +10713,16 @@ function renderArchivesHub(preserveSearchFocus) {
   const isCrossSearch = q.length > 0 || arcWaterOnly;
 
   let bodyHtml = "";
-  if (isCrossSearch) {
+  if (typeof isLoadingExternalArchives !== "undefined" && isLoadingExternalArchives && !allEvents.length) {
+    const skelCards = Array.from({ length: 6 }).map(() => `
+      <div class="arc-skel-card" aria-hidden="true">
+        <div class="arc-skel-line arc-skel-pill"></div>
+        <div class="arc-skel-line arc-skel-title"></div>
+        <div class="arc-skel-line arc-skel-meta"></div>
+      </div>
+    `).join("");
+    bodyHtml = `<div class="arc-skel-grid" role="status" aria-busy="true" aria-label="正在載入歷屆檔案庫">${skelCards}</div>`;
+  } else if (isCrossSearch) {
     const matches = [];
     filteredEvents.forEach(ev => {
       (ev.items || []).forEach(st => {
@@ -10757,7 +10823,7 @@ function renderArchivesHub(preserveSearchFocus) {
             ${isCurOutdoor
               ? `<button type="button" class="arc-btn arc-write-only" onclick="cloneArchivedEventToPlan('${escJs(curEv.id)}')">帶入當年度工作區</button>`
               : (curEv.sourceProjectId ? `<button type="button" class="arc-btn" onclick="jumpToSourceHubProject('${escJs(curEv.eventType)}','${escJs(curEv.sourceProjectId)}')">前往${esc(arcTypeLabel(curEv.eventType))}館 ↗</button>` : "")}
-            ${curEv.driveUrl ? `<a class="arc-btn" href="${esc(curEv.driveUrl)}" target="_blank" rel="noopener noreferrer" style="text-decoration:none;">開啟原檔來源 ↗</a>` : ""}
+            ${curEv.driveUrl ? `<a class="arc-btn" href="${esc(safeHref(curEv.driveUrl))}" target="_blank" rel="noopener noreferrer" style="text-decoration:none;">開啟原檔來源 ↗</a>` : ""}
             <button type="button" class="arc-btn" onclick="exportArchivedEventCsv('${escJs(curEv.id)}')">匯出 CSV</button>
             ${curEv._hasSupplement ? `<button type="button" class="arc-btn arc-write-only" onclick="resetArchiveSupplement('${escJs(curEv.id)}')" style="color:var(--warn-fg);">還原補充</button>` : ""}
             ${curEv.isCustomArchive ? `<button type="button" class="arc-btn arc-write-only" onclick="deleteCustomArchiveEvent('${escJs(curEv.id)}')" style="color:var(--danger-fg);">移除</button>` : ""}
@@ -10867,7 +10933,7 @@ function renderMeetingsArchive() {
               ${active.sourceMeetingId ? "已與專案「③ 會議記錄」自動連動" : "獨立存檔紀錄"}
             </div>
             <div style="display:flex;gap:6px;flex-wrap:wrap;">
-              ${active.formUrl ? `<a class="reset-btn" style="text-decoration:none;color:var(--primary);background:var(--primary-light);" href="${esc(active.formUrl)}" target="_blank" rel="noopener">開啟外部文件／表單</a>` : ""}
+              ${active.formUrl ? `<a class="reset-btn" style="text-decoration:none;color:var(--primary);background:var(--primary-light);" href="${esc(safeHref(active.formUrl))}" target="_blank" rel="noopener noreferrer">開啟外部文件／表單</a>` : ""}
               <button type="button" class="reset-btn" onclick="copyArchiveMeetingText('${escJs(active.id)}')">複製整篇（貼 LINE）</button>
               <button type="button" class="reset-btn" onclick="exportSingleArchiveMeetingCSV('${escJs(active.id)}')">匯出此篇 CSV</button>
               <button type="button" class="reset-btn" onclick="printArchiveMeetings(['${escJs(active.id)}'])">列印／存 PDF</button>
@@ -11048,7 +11114,7 @@ function printArchiveMeetings(ids) {
         <table class="mt-meta">
           <tr><th>開會日期</th><td>${esc(m.date || "—")}</td><th>活動類別</th><td>${esc(m.category || "組務例會")}</td></tr>
           <tr><th>所屬活動</th><td>${esc(m.projectName || "—")}</td><th>與會人員</th><td>${esc(m.attendees || "—")}</td></tr>
-          <tr><th>下次開會</th><td>${esc(m.nextMeeting || "—")}</td><th>相關連結</th><td>${m.formUrl ? `<a href="${esc(m.formUrl)}" target="_blank" rel="noopener">${esc(m.formUrl)}</a>` : "—"}</td></tr>
+          <tr><th>下次開會</th><td>${esc(m.nextMeeting || "—")}</td><th>相關連結</th><td>${m.formUrl ? `<a href="${esc(safeHref(m.formUrl))}" target="_blank" rel="noopener noreferrer">${esc(m.formUrl)}</a>` : "—"}</td></tr>
         </table>
         <div class="mt-body">${bodyHtml}</div>
         ${parkItems}
@@ -12078,6 +12144,8 @@ function toggleDarkMode(forceState) {
   const isDark = typeof forceState === "boolean" ? forceState : document.body.dataset.theme !== "dark";
   document.body.dataset.theme = isDark ? "dark" : "light";
   safeSet("activity_dark_mode", isDark ? "1" : "0");
+  const metaTheme = document.getElementById("metaThemeColor");
+  if (metaTheme) metaTheme.setAttribute("content", isDark ? "#0B1120" : "#1E6B68");
   const btn = document.getElementById("btnToggleDark");
   if (btn) {
     btn.innerHTML = isDark
@@ -12952,6 +13020,20 @@ try {
   initModalFocusTrap();
   updateBackupReminderUI();
   runStorageMigration();
+  if (typeof window !== "undefined" && typeof window.addEventListener === "function") {
+    window.addEventListener("online", () => {
+      const cfg = loadCloudSyncCfg();
+      if (cfg.url && cfg.anonKey) {
+        showToast("🌐 網路已恢復連線，正在檢查雲端是否有隊友更新...");
+        if (typeof checkCloudUpdateBadge === "function") checkCloudUpdateBadge();
+      } else {
+        showToast("🌐 網路已恢復連線");
+      }
+    });
+    window.addEventListener("offline", () => {
+      showToast("📡 目前已切換至離線模式，所有編輯將安全保存在本機瀏覽器");
+    });
+  }
   if (typeof setTimeout === 'function') {
     setTimeout(() => { if (typeof ensureExternalArchivesLoaded === 'function') ensureExternalArchivesLoaded(); }, 600);
     setTimeout(() => { if (typeof checkCloudUpdateBadge === 'function') checkCloudUpdateBadge(); }, 900);

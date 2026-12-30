@@ -13,6 +13,9 @@
 <style>:root {
 --bg: #F6F8F5;
 --card: #FFFFFF;
+--surface: #FFFFFF;
+--bg-soft: #F8FAFC;
+--ink-soft: #334155;
 --primary: #1E6B68;
 --primary-mid: #2A857F;
 --primary-light: #E6F4F1;
@@ -4206,7 +4209,17 @@ input[type="text"], input[type="search"], input[type="url"], input[type="date"],
 .modal { max-height: 92vh; border-radius: 16px 16px 0 0; padding-bottom: calc(16px + env(safe-area-inset-bottom, 0px)); }
 }
 body[data-theme="dark"], body.dark-mode {
---surface-soft: #1E293B;
+--bg: #0B1120;
+--card: #1E293B;
+--surface: #1E293B;
+--surface-soft: #162032;
+--bg-soft: #0F172A;
+--text: #F1F5F9;
+--ink: #F8FAFC;
+--ink-soft: #CBD5E1;
+--muted: #94A3B8;
+--border: #334155;
+--primary-light: rgba(45, 212, 191, 0.16);
 --warn-bg: rgba(245, 158, 11, 0.14);
 --warn-fg: #FCD34D;
 --warn-border: rgba(245, 158, 11, 0.35);
@@ -4214,7 +4227,23 @@ body[data-theme="dark"], body.dark-mode {
 --info-fg: #7DD3FC;
 --info-border: rgba(56, 189, 248, 0.35);
 --ok-fg: #4ADE80;
-}</style>
+}
+body[data-theme="dark"] .arc-kpi-val,
+body.dark-mode .arc-kpi-val,
+body[data-theme="dark"] .arc-ev-yr,
+body.dark-mode .arc-ev-yr { color: #2DD4BF; }
+body[data-theme="dark"] .arc-btn,
+body.dark-mode .arc-btn { background: #1E293B; color: #E2E8F0; border-color: #334155; }
+body[data-theme="dark"] .arc-btn:hover,
+body.dark-mode .arc-btn:hover { border-color: #2DD4BF; color: #5EEAD4; }
+body[data-theme="dark"] .arc-btn-primary,
+body.dark-mode .arc-btn-primary { background: var(--primary); color: #FFFFFF; border-color: var(--primary); }
+body[data-theme="dark"] .vault-table-wrap,
+body.dark-mode .vault-table-wrap,
+body[data-theme="dark"] .stage-bar-pro,
+body.dark-mode .stage-bar-pro { background: #1E293B; border-color: #334155; }
+body[data-theme="dark"] .vault-table th,
+body.dark-mode .vault-table th { background: #0F172A; color: #CBD5E1; border-color: #334155; }</style>
 <link rel="manifest" href="manifest.json">
 <meta name="theme-color" content="#1B4332">
 <meta name="apple-mobile-web-app-capable" content="yes">

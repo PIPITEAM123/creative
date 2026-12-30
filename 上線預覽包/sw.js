@@ -1,5 +1,5 @@
 // Service Worker for 活動組資料庫 (offline-first cache for camp / weak-signal venues)
-const CACHE_NAME = "cl-activity-db-v95";
+const CACHE_NAME = "cl-activity-db-v96";
 const PRECACHE_URLS = [
   "./",
   "./index.html",

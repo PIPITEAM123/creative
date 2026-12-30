@@ -9622,13 +9622,6 @@ function formatHostLineBrief(proj, x) {
   return lines.join("\n");
 }
 
-function copyHostLineBrief(uid) {
-  const proj = getActiveProject();
-  const x = (proj.items || []).find(it => it.uid === uid);
-  if (!x) return;
-  copyText(formatHostLineBrief(proj, x));
-  showToast(`已複製「${x.themeTitle}」LINE 關主文字，可直接貼上群組`);
-}
 
 function copyAllApprovedHostBriefs() {
   const proj = getActiveProject();
@@ -17470,10 +17463,15 @@ _HUB_ART_OBJ = {
     "archives": _clc_thumb_uri,
 }
 
+def _compact_json_file(p):
+    if not p.exists():
+        return "[]"
+    return json.dumps(json.loads(p.read_text(encoding="utf-8")), ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
+
 _arc_proj_path = BASE_DIR / "archived_outdoor_projects.json"
-_arc_proj_json = _arc_proj_path.read_text(encoding="utf-8").replace("</", "<\\/") if _arc_proj_path.exists() else "[]"
+_arc_proj_json = _compact_json_file(_arc_proj_path)
 _def_vault_path = BASE_DIR / "default_prop_vault.json"
-_def_vault_json = _def_vault_path.read_text(encoding="utf-8").replace("</", "<\\/") if _def_vault_path.exists() else "[]"
+_def_vault_json = _compact_json_file(_def_vault_path)
 
 html_content = (
     html_template
@@ -17481,11 +17479,20 @@ html_content = (
     .replace("__DEFAULT_VAULT_JSON__", _def_vault_json)
     .replace("__TOTAL_GAMES__", str(total_games))
     .replace("__SAFE_JSON__", safe_json)
-    .replace("__HUB_ART_JSON__", json.dumps(_HUB_ART_OBJ, ensure_ascii=False))
+    .replace("__HUB_ART_JSON__", json.dumps(_HUB_ART_OBJ, ensure_ascii=False, separators=(",", ":")))
     .replace("__HERO_ART_URI__", _HUB_ART_OBJ["hero"])
     .replace("__OUTDOOR_ART_URI__", _HUB_ART_OBJ["outdoor"])
 )
 
+def _minify_style_blocks(h):
+    def _min(m):
+        css = re.sub(r"/\*[\s\S]*?\*/", "", m.group(1))
+        css = re.sub(r"[ \t]+", " ", css)
+        lines = [ln.strip() for ln in css.splitlines() if ln.strip()]
+        return "<style>" + "\n".join(lines) + "</style>"
+    return re.sub(r"<style>([\s\S]*?)</style>", _min, h)
+
+html_content = _minify_style_blocks(html_content)
 html_path = os.path.join(OUT_DIR, "活動組遊戲速查工具.html")
 with open(html_path, "w", encoding="utf-8") as f:
     f.write(html_content)

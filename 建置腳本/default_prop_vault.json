@@ -13,7 +13,7 @@
   {
     "id": "PV002",
     "name": "塑膠袋",
-    "category": "消耗品補充",
+    "category": "消耗品與文具",
     "qty": "多數",
     "unit": "個",
     "location": "大倉｜常用",
@@ -24,7 +24,7 @@
   {
     "id": "PV003",
     "name": "麥克筆補充液",
-    "category": "消耗品補充",
+    "category": "消耗品與文具",
     "qty": "1",
     "unit": "個",
     "location": "大倉｜常用",
@@ -46,7 +46,7 @@
   {
     "id": "PV005",
     "name": "紙鈔",
-    "category": "消耗品補充",
+    "category": "消耗品與文具",
     "qty": "1",
     "unit": "個",
     "location": "大倉｜常用",
@@ -57,7 +57,7 @@
   {
     "id": "PV006",
     "name": "玩具鈔",
-    "category": "其他",
+    "category": "消耗品與文具",
     "qty": "1",
     "unit": "個",
     "location": "大倉｜常用",
@@ -79,7 +79,7 @@
   {
     "id": "PV008",
     "name": "值星背帶",
-    "category": "其他",
+    "category": "裝扮與頭飾",
     "qty": "1",
     "unit": "個",
     "location": "大倉｜常用",
@@ -90,7 +90,7 @@
   {
     "id": "PV009",
     "name": "L夾",
-    "category": "其他",
+    "category": "消耗品與文具",
     "qty": "1",
     "unit": "個",
     "location": "大倉｜常用",
@@ -101,7 +101,7 @@
   {
     "id": "PV010",
     "name": "資料夾",
-    "category": "其他",
+    "category": "消耗品與文具",
     "qty": "1",
     "unit": "個",
     "location": "大倉｜常用",
@@ -112,7 +112,7 @@
   {
     "id": "PV011",
     "name": "大夾鏈袋",
-    "category": "消耗品補充",
+    "category": "消耗品與文具",
     "qty": "1",
     "unit": "個",
     "location": "大倉｜常用",
@@ -255,7 +255,7 @@
   {
     "id": "PV024",
     "name": "紙杯",
-    "category": "水類與容器",
+    "category": "消耗品與文具",
     "qty": "1",
     "unit": "個",
     "location": "大白箱｜A.容器",
@@ -266,7 +266,7 @@
   {
     "id": "PV025",
     "name": "紙碗",
-    "category": "水類與容器",
+    "category": "消耗品與文具",
     "qty": "1",
     "unit": "個",
     "location": "大白箱｜A.容器",
@@ -299,7 +299,7 @@
   {
     "id": "PV028",
     "name": "紙盤",
-    "category": "水類與容器",
+    "category": "消耗品與文具",
     "qty": "1",
     "unit": "個",
     "location": "大白箱｜A.容器",
@@ -332,7 +332,7 @@
   {
     "id": "PV031",
     "name": "草帽",
-    "category": "場佈與桌椅",
+    "category": "裝扮與頭飾",
     "qty": "1",
     "unit": "個",
     "location": "大白箱｜B.裝扮",
@@ -343,7 +343,7 @@
   {
     "id": "PV032",
     "name": "假手指頭",
-    "category": "場佈與桌椅",
+    "category": "桌遊與趣味道具",
     "qty": "1",
     "unit": "個",
     "location": "大白箱｜B.裝扮",
@@ -354,7 +354,7 @@
   {
     "id": "PV033",
     "name": "小學生帽",
-    "category": "場佈與桌椅",
+    "category": "裝扮與頭飾",
     "qty": "1",
     "unit": "個",
     "location": "大白箱｜B.裝扮",
@@ -365,7 +365,7 @@
   {
     "id": "PV034",
     "name": "漁夫帽",
-    "category": "場佈與桌椅",
+    "category": "裝扮與頭飾",
     "qty": "1",
     "unit": "個",
     "location": "大白箱｜B.裝扮",
@@ -376,7 +376,7 @@
   {
     "id": "PV035",
     "name": "棒球帽",
-    "category": "場佈與桌椅",
+    "category": "裝扮與頭飾",
     "qty": "1",
     "unit": "個",
     "location": "大白箱｜B.裝扮",
@@ -387,7 +387,7 @@
   {
     "id": "PV036",
     "name": "黑豹面具",
-    "category": "場佈與桌椅",
+    "category": "裝扮與頭飾",
     "qty": "1",
     "unit": "個",
     "location": "大白箱｜B.裝扮",
@@ -398,7 +398,7 @@
   {
     "id": "PV037",
     "name": "馬臉",
-    "category": "場佈與桌椅",
+    "category": "裝扮與頭飾",
     "qty": "1",
     "unit": "個",
     "location": "大白箱｜B.裝扮",
@@ -409,7 +409,7 @@
   {
     "id": "PV038",
     "name": "拳擊手套",
-    "category": "場佈與桌椅",
+    "category": "裝扮與頭飾",
     "qty": "1",
     "unit": "個",
     "location": "大白箱｜B.裝扮",
@@ -420,7 +420,7 @@
   {
     "id": "PV039",
     "name": "鵝頭",
-    "category": "場佈與桌椅",
+    "category": "裝扮與頭飾",
     "qty": "1",
     "unit": "個",
     "location": "大白箱｜B.裝扮",
@@ -431,7 +431,7 @@
   {
     "id": "PV040",
     "name": "護目面罩",
-    "category": "場佈與桌椅",
+    "category": "裝扮與頭飾",
     "qty": "多數",
     "unit": "個",
     "location": "大白箱｜B.裝扮",
@@ -442,7 +442,7 @@
   {
     "id": "PV041",
     "name": "學士服",
-    "category": "場佈與桌椅",
+    "category": "裝扮與頭飾",
     "qty": "1",
     "unit": "個",
     "location": "大白箱｜B.裝扮",
@@ -453,7 +453,7 @@
   {
     "id": "PV042",
     "name": "墨鏡",
-    "category": "場佈與桌椅",
+    "category": "裝扮與頭飾",
     "qty": "1",
     "unit": "個",
     "location": "大白箱｜B.裝扮",
@@ -464,7 +464,7 @@
   {
     "id": "PV043",
     "name": "道具鏟子",
-    "category": "場佈與桌椅",
+    "category": "場佈與工具",
     "qty": "1",
     "unit": "個",
     "location": "大白箱｜B.裝扮",
@@ -475,7 +475,7 @@
   {
     "id": "PV044",
     "name": "拳擊面罩",
-    "category": "場佈與桌椅",
+    "category": "裝扮與頭飾",
     "qty": "1",
     "unit": "個",
     "location": "大白箱｜B.裝扮",
@@ -486,7 +486,7 @@
   {
     "id": "PV045",
     "name": "玩具防毒面具",
-    "category": "場佈與桌椅",
+    "category": "裝扮與頭飾",
     "qty": "1",
     "unit": "個",
     "location": "大白箱｜B.裝扮",
@@ -497,7 +497,7 @@
   {
     "id": "PV046",
     "name": "艾斯帽子",
-    "category": "場佈與桌椅",
+    "category": "裝扮與頭飾",
     "qty": "1",
     "unit": "個",
     "location": "大白箱｜B.裝扮",
@@ -508,7 +508,7 @@
   {
     "id": "PV047",
     "name": "金鴿頭套",
-    "category": "場佈與桌椅",
+    "category": "裝扮與頭飾",
     "qty": "1",
     "unit": "個",
     "location": "大白箱｜B.裝扮",
@@ -519,7 +519,7 @@
   {
     "id": "PV048",
     "name": "紅色領結",
-    "category": "場佈與桌椅",
+    "category": "裝扮與頭飾",
     "qty": "1",
     "unit": "個",
     "location": "大白箱｜B.裝扮",
@@ -530,7 +530,7 @@
   {
     "id": "PV049",
     "name": "藍色染髮噴霧",
-    "category": "場佈與桌椅",
+    "category": "裝扮與頭飾",
     "qty": "1",
     "unit": "個",
     "location": "大白箱｜B.裝扮",
@@ -541,7 +541,7 @@
   {
     "id": "PV050",
     "name": "綠色染髮噴霧",
-    "category": "場佈與桌椅",
+    "category": "裝扮與頭飾",
     "qty": "1",
     "unit": "個",
     "location": "大白箱｜B.裝扮",
@@ -552,7 +552,7 @@
   {
     "id": "PV051",
     "name": "迷彩帽",
-    "category": "場佈與桌椅",
+    "category": "裝扮與頭飾",
     "qty": "1",
     "unit": "個",
     "location": "大白箱｜B.裝扮",
@@ -563,7 +563,7 @@
   {
     "id": "PV052",
     "name": "展示架",
-    "category": "場佈與桌椅",
+    "category": "場佈與工具",
     "qty": "1",
     "unit": "個",
     "location": "大白箱｜B.裝扮",
@@ -574,7 +574,7 @@
   {
     "id": "PV053",
     "name": "廚師圍裙",
-    "category": "場佈與桌椅",
+    "category": "裝扮與頭飾",
     "qty": "1",
     "unit": "個",
     "location": "大白箱｜B.裝扮",
@@ -585,7 +585,7 @@
   {
     "id": "PV054",
     "name": "文具用品",
-    "category": "其他",
+    "category": "消耗品與文具",
     "qty": "1",
     "unit": "個",
     "location": "大白箱｜D.一般道具",
@@ -596,7 +596,7 @@
   {
     "id": "PV055",
     "name": "餐具",
-    "category": "其他",
+    "category": "消耗品與文具",
     "qty": "1",
     "unit": "個",
     "location": "大白箱｜D.一般道具",
@@ -607,7 +607,7 @@
   {
     "id": "PV056",
     "name": "一次性手套",
-    "category": "消耗品補充",
+    "category": "消耗品與文具",
     "qty": "1",
     "unit": "個",
     "location": "大白箱｜D.一般道具",
@@ -618,7 +618,7 @@
   {
     "id": "PV057",
     "name": "絲襪",
-    "category": "其他",
+    "category": "桌遊與趣味道具",
     "qty": "1",
     "unit": "個",
     "location": "大白箱｜D.一般道具",
@@ -629,7 +629,7 @@
   {
     "id": "PV058",
     "name": "野餐墊",
-    "category": "場佈與桌椅",
+    "category": "場佈與工具",
     "qty": "1",
     "unit": "個",
     "location": "大白箱｜D.一般道具",
@@ -640,7 +640,7 @@
   {
     "id": "PV059",
     "name": "白板",
-    "category": "場佈與桌椅",
+    "category": "場佈與工具",
     "qty": "1",
     "unit": "個",
     "location": "大白箱｜D.一般道具",
@@ -651,7 +651,7 @@
   {
     "id": "PV060",
     "name": "餐檯布",
-    "category": "場佈與桌椅",
+    "category": "場佈與工具",
     "qty": "1",
     "unit": "個",
     "location": "大白箱｜D.一般道具",
@@ -662,7 +662,7 @@
   {
     "id": "PV061",
     "name": "墨汁、宣紙",
-    "category": "其他",
+    "category": "消耗品與文具",
     "qty": "1",
     "unit": "個",
     "location": "大白箱｜D.一般道具",
@@ -673,7 +673,7 @@
   {
     "id": "PV062",
     "name": "翻翻樂",
-    "category": "其他",
+    "category": "桌遊與趣味道具",
     "qty": "1",
     "unit": "個",
     "location": "大白箱｜D.一般道具",
@@ -684,7 +684,7 @@
   {
     "id": "PV063",
     "name": "曬衣夾",
-    "category": "其他",
+    "category": "場佈與工具",
     "qty": "1",
     "unit": "個",
     "location": "大白箱｜D.一般道具",
@@ -695,7 +695,7 @@
   {
     "id": "PV064",
     "name": "搶尾巴",
-    "category": "其他",
+    "category": "繩索與障礙",
     "qty": "1",
     "unit": "個",
     "location": "大白箱｜D.一般道具",
@@ -706,7 +706,7 @@
   {
     "id": "PV065",
     "name": "跳繩",
-    "category": "場佈與桌椅",
+    "category": "繩索與障礙",
     "qty": "1",
     "unit": "個",
     "location": "大白箱｜D.一般道具",
@@ -717,7 +717,7 @@
   {
     "id": "PV066",
     "name": "濕背秀道具",
-    "category": "其他",
+    "category": "桌遊與趣味道具",
     "qty": "1",
     "unit": "個",
     "location": "大白箱｜D.一般道具",
@@ -728,7 +728,7 @@
   {
     "id": "PV067",
     "name": "充氣樂器",
-    "category": "其他",
+    "category": "計時與聲光",
     "qty": "1",
     "unit": "個",
     "location": "大白箱｜D.一般道具",
@@ -750,7 +750,7 @@
   {
     "id": "PV069",
     "name": "生日帽",
-    "category": "其他",
+    "category": "裝扮與頭飾",
     "qty": "1",
     "unit": "個",
     "location": "大白箱｜D.一般道具",
@@ -761,7 +761,7 @@
   {
     "id": "PV070",
     "name": "紅白旗",
-    "category": "其他",
+    "category": "計時與聲光",
     "qty": "1",
     "unit": "個",
     "location": "大白箱｜D.一般道具",
@@ -772,7 +772,7 @@
   {
     "id": "PV071",
     "name": "拉砲",
-    "category": "消耗品補充",
+    "category": "消耗品與文具",
     "qty": "1",
     "unit": "個",
     "location": "大白箱｜D.一般道具",
@@ -783,7 +783,7 @@
   {
     "id": "PV072",
     "name": "氣球",
-    "category": "消耗品補充",
+    "category": "球類與體育",
     "qty": "1",
     "unit": "個",
     "location": "大白箱｜D.一般道具",
@@ -794,7 +794,7 @@
   {
     "id": "PV073",
     "name": "打氣筒",
-    "category": "其他",
+    "category": "場佈與工具",
     "qty": "1",
     "unit": "個",
     "location": "大白箱｜D.一般道具",
@@ -805,7 +805,7 @@
   {
     "id": "PV074",
     "name": "紙鈔",
-    "category": "消耗品補充",
+    "category": "消耗品與文具",
     "qty": "1",
     "unit": "個",
     "location": "大白箱｜D.一般道具",
@@ -816,7 +816,7 @@
   {
     "id": "PV075",
     "name": "充氣機",
-    "category": "其他",
+    "category": "場佈與工具",
     "qty": "1",
     "unit": "個",
     "location": "大白箱｜D.一般道具",
@@ -827,7 +827,7 @@
   {
     "id": "PV076",
     "name": "鐵鍊",
-    "category": "其他",
+    "category": "繩索與障礙",
     "qty": "1",
     "unit": "個",
     "location": "大白箱｜D.一般道具",
@@ -838,7 +838,7 @@
   {
     "id": "PV077",
     "name": "口罩",
-    "category": "消耗品補充",
+    "category": "消耗品與文具",
     "qty": "1",
     "unit": "個",
     "location": "大白箱｜D.一般道具",
@@ -849,7 +849,7 @@
   {
     "id": "PV078",
     "name": "積木",
-    "category": "其他",
+    "category": "桌遊與趣味道具",
     "qty": "1",
     "unit": "個",
     "location": "大白箱｜D.一般道具",
@@ -860,7 +860,7 @@
   {
     "id": "PV079",
     "name": "橡皮筋",
-    "category": "消耗品補充",
+    "category": "消耗品與文具",
     "qty": "1",
     "unit": "個",
     "location": "大白箱｜D.一般道具",
@@ -871,7 +871,7 @@
   {
     "id": "PV080",
     "name": "彈弓",
-    "category": "其他",
+    "category": "桌遊與趣味道具",
     "qty": "1",
     "unit": "個",
     "location": "大白箱｜D.一般道具",
@@ -882,7 +882,7 @@
   {
     "id": "PV081",
     "name": "魔鬼氈",
-    "category": "其他",
+    "category": "繩索與障礙",
     "qty": "1",
     "unit": "個",
     "location": "大白箱｜D.一般道具",
@@ -893,7 +893,7 @@
   {
     "id": "PV082",
     "name": "涼感噴霧",
-    "category": "其他",
+    "category": "消耗品與文具",
     "qty": "1",
     "unit": "個",
     "location": "大白箱｜D.一般道具",
@@ -904,7 +904,7 @@
   {
     "id": "PV083",
     "name": "海綿",
-    "category": "其他",
+    "category": "消耗品與文具",
     "qty": "1",
     "unit": "個",
     "location": "大白箱｜D.一般道具",
@@ -915,7 +915,7 @@
   {
     "id": "PV084",
     "name": "木槍",
-    "category": "其他",
+    "category": "桌遊與趣味道具",
     "qty": "1",
     "unit": "個",
     "location": "大白箱｜D.一般道具",
@@ -926,7 +926,7 @@
   {
     "id": "PV085",
     "name": "彈力繩",
-    "category": "場佈與桌椅",
+    "category": "繩索與障礙",
     "qty": "1",
     "unit": "個",
     "location": "大白箱｜D.一般道具",
@@ -937,7 +937,7 @@
   {
     "id": "PV086",
     "name": "泡泡",
-    "category": "其他",
+    "category": "消耗品與文具",
     "qty": "1",
     "unit": "個",
     "location": "大白箱｜D.一般道具",
@@ -948,7 +948,7 @@
   {
     "id": "PV087",
     "name": "吹塵球",
-    "category": "其他",
+    "category": "場佈與工具",
     "qty": "1",
     "unit": "個",
     "location": "大白箱｜D.一般道具",
@@ -959,7 +959,7 @@
   {
     "id": "PV088",
     "name": "羽毛",
-    "category": "其他",
+    "category": "消耗品與文具",
     "qty": "1",
     "unit": "個",
     "location": "大白箱｜D.一般道具",
@@ -970,7 +970,7 @@
   {
     "id": "PV089",
     "name": "貼紙",
-    "category": "消耗品補充",
+    "category": "消耗品與文具",
     "qty": "1",
     "unit": "個",
     "location": "大白箱｜D.一般道具",
@@ -981,7 +981,7 @@
   {
     "id": "PV090",
     "name": "手扒雞手套",
-    "category": "消耗品補充",
+    "category": "消耗品與文具",
     "qty": "1",
     "unit": "個",
     "location": "大白箱｜D.一般道具",
@@ -992,7 +992,7 @@
   {
     "id": "PV091",
     "name": "竹筷",
-    "category": "消耗品補充",
+    "category": "消耗品與文具",
     "qty": "1",
     "unit": "個",
     "location": "大白箱｜D.一般道具",
@@ -1003,7 +1003,7 @@
   {
     "id": "PV092",
     "name": "空白拼圖",
-    "category": "其他",
+    "category": "桌遊與趣味道具",
     "qty": "1",
     "unit": "個",
     "location": "大白箱｜D.一般道具",
@@ -1014,7 +1014,7 @@
   {
     "id": "PV093",
     "name": "海報套",
-    "category": "其他",
+    "category": "場佈與工具",
     "qty": "1",
     "unit": "個",
     "location": "大白箱｜D.一般道具",
@@ -1146,7 +1146,7 @@
   {
     "id": "PV105",
     "name": "呼拉圈",
-    "category": "球類與投擲",
+    "category": "球類與體育",
     "qty": "1",
     "unit": "個",
     "location": "大白箱｜體育",
@@ -1157,7 +1157,7 @@
   {
     "id": "PV106",
     "name": "飛盤",
-    "category": "球類與投擲",
+    "category": "球類與體育",
     "qty": "1",
     "unit": "個",
     "location": "大白箱｜體育",
@@ -1190,7 +1190,7 @@
   {
     "id": "PV109",
     "name": "桌球拍",
-    "category": "球類與投擲",
+    "category": "球類與體育",
     "qty": "1",
     "unit": "個",
     "location": "大白箱｜體育",
@@ -1201,7 +1201,7 @@
   {
     "id": "PV110",
     "name": "塑膠小球拍",
-    "category": "球類與投擲",
+    "category": "球類與體育",
     "qty": "8",
     "unit": "個",
     "location": "大白箱｜體育",
@@ -1212,7 +1212,7 @@
   {
     "id": "PV111",
     "name": "釣竿",
-    "category": "球類與投擲",
+    "category": "球類與體育",
     "qty": "4",
     "unit": "個",
     "location": "大白箱｜體育",
@@ -1223,7 +1223,7 @@
   {
     "id": "PV112",
     "name": "沙包",
-    "category": "球類與投擲",
+    "category": "球類與體育",
     "qty": "1",
     "unit": "個",
     "location": "大白箱｜體育",
@@ -1234,7 +1234,7 @@
   {
     "id": "PV113",
     "name": "乒乓球",
-    "category": "球類與投擲",
+    "category": "球類與體育",
     "qty": "1",
     "unit": "個",
     "location": "大白箱｜體育",
@@ -1245,7 +1245,7 @@
   {
     "id": "PV114",
     "name": "玩具高爾夫球",
-    "category": "球類與投擲",
+    "category": "球類與體育",
     "qty": "1",
     "unit": "個",
     "location": "大白箱｜體育",
@@ -1256,7 +1256,7 @@
   {
     "id": "PV115",
     "name": "不規則彈跳球",
-    "category": "球類與投擲",
+    "category": "球類與體育",
     "qty": "3",
     "unit": "個",
     "location": "大白箱｜體育",
@@ -1267,7 +1267,7 @@
   {
     "id": "PV116",
     "name": "吸盤球",
-    "category": "球類與投擲",
+    "category": "球類與體育",
     "qty": "1",
     "unit": "個",
     "location": "大白箱｜體育",
@@ -1278,7 +1278,7 @@
   {
     "id": "PV117",
     "name": "塑膠羽毛球",
-    "category": "球類與投擲",
+    "category": "球類與體育",
     "qty": "1",
     "unit": "個",
     "location": "大白箱｜體育",
@@ -1289,7 +1289,7 @@
   {
     "id": "PV118",
     "name": "泳圈",
-    "category": "球類與投擲",
+    "category": "水類與容器",
     "qty": "1",
     "unit": "個",
     "location": "大白箱｜體育",
@@ -1300,7 +1300,7 @@
   {
     "id": "PV119",
     "name": "軟Q小球",
-    "category": "球類與投擲",
+    "category": "球類與體育",
     "qty": "多數",
     "unit": "個",
     "location": "大白箱｜體育",
@@ -1311,7 +1311,7 @@
   {
     "id": "PV120",
     "name": "網球拍",
-    "category": "球類與投擲",
+    "category": "球類與體育",
     "qty": "1",
     "unit": "個",
     "location": "大白箱｜體育",
@@ -1322,7 +1322,7 @@
   {
     "id": "PV121",
     "name": "彈珠",
-    "category": "球類與投擲",
+    "category": "桌遊與趣味道具",
     "qty": "1",
     "unit": "個",
     "location": "大白箱｜體育",
@@ -1333,7 +1333,7 @@
   {
     "id": "PV122",
     "name": "石頭",
-    "category": "球類與投擲",
+    "category": "桌遊與趣味道具",
     "qty": "1",
     "unit": "個",
     "location": "大白箱｜體育",
@@ -1344,7 +1344,7 @@
   {
     "id": "PV123",
     "name": "手足球門",
-    "category": "球類與投擲",
+    "category": "球類與體育",
     "qty": "1",
     "unit": "個",
     "location": "大白箱｜C.體育",
@@ -1355,7 +1355,7 @@
   {
     "id": "PV124",
     "name": "充氣泳池",
-    "category": "球類與投擲",
+    "category": "水類與容器",
     "qty": "1",
     "unit": "個",
     "location": "大白箱｜C.體育",
@@ -1366,7 +1366,7 @@
   {
     "id": "PV125",
     "name": "棒球",
-    "category": "球類與投擲",
+    "category": "球類與體育",
     "qty": "1",
     "unit": "個",
     "location": "大白箱｜C.體育",
@@ -1377,7 +1377,7 @@
   {
     "id": "PV126",
     "name": "充氣大球",
-    "category": "球類與投擲",
+    "category": "球類與體育",
     "qty": "多數",
     "unit": "個",
     "location": "大白箱｜C.體育",
@@ -1388,7 +1388,7 @@
   {
     "id": "PV127",
     "name": "樂樂棒球組",
-    "category": "球類與投擲",
+    "category": "球類與體育",
     "qty": "1",
     "unit": "個",
     "location": "大白箱｜C.體育",
@@ -1399,7 +1399,7 @@
   {
     "id": "PV128",
     "name": "小足球",
-    "category": "球類與投擲",
+    "category": "球類與體育",
     "qty": "多數",
     "unit": "個",
     "location": "大白箱｜C.體育",
@@ -1410,7 +1410,7 @@
   {
     "id": "PV129",
     "name": "黑白足球",
-    "category": "球類與投擲",
+    "category": "球類與體育",
     "qty": "2",
     "unit": "個",
     "location": "大白箱｜C.體育",
@@ -1421,7 +1421,7 @@
   {
     "id": "PV130",
     "name": "黃色足球(大)",
-    "category": "球類與投擲",
+    "category": "球類與體育",
     "qty": "2",
     "unit": "個",
     "location": "大白箱｜C.體育",
@@ -1432,7 +1432,7 @@
   {
     "id": "PV131",
     "name": "黃色足球(小)",
-    "category": "球類與投擲",
+    "category": "球類與體育",
     "qty": "1",
     "unit": "個",
     "location": "大白箱｜C.體育",
@@ -1443,7 +1443,7 @@
   {
     "id": "PV132",
     "name": "小籃球",
-    "category": "球類與投擲",
+    "category": "球類與體育",
     "qty": "1",
     "unit": "個",
     "location": "大白箱｜C.體育",
@@ -1454,7 +1454,7 @@
   {
     "id": "PV133",
     "name": "軟藍球",
-    "category": "球類與投擲",
+    "category": "球類與體育",
     "qty": "2",
     "unit": "個",
     "location": "大白箱｜C.體育",
@@ -1465,7 +1465,7 @@
   {
     "id": "PV134",
     "name": "海綿球",
-    "category": "球類與投擲",
+    "category": "球類與體育",
     "qty": "2",
     "unit": "個",
     "location": "大白箱｜C.體育",
@@ -1476,7 +1476,7 @@
   {
     "id": "PV135",
     "name": "套圈圈",
-    "category": "球類與投擲",
+    "category": "球類與體育",
     "qty": "1",
     "unit": "個",
     "location": "大白箱｜C.體育",
@@ -1487,7 +1487,7 @@
   {
     "id": "PV136",
     "name": "救生衣",
-    "category": "球類與投擲",
+    "category": "裝扮與頭飾",
     "qty": "1",
     "unit": "個",
     "location": "大白箱｜E.體育",
@@ -1498,7 +1498,7 @@
   {
     "id": "PV137",
     "name": "號碼衣",
-    "category": "球類與投擲",
+    "category": "裝扮與頭飾",
     "qty": "1",
     "unit": "個",
     "location": "大白箱｜E.體育",
@@ -1509,7 +1509,7 @@
   {
     "id": "PV138",
     "name": "防疫面罩",
-    "category": "球類與投擲",
+    "category": "裝扮與頭飾",
     "qty": "1",
     "unit": "個",
     "location": "大白箱｜E.體育",
@@ -1520,7 +1520,7 @@
   {
     "id": "PV139",
     "name": "布",
-    "category": "球類與投擲",
+    "category": "場佈與工具",
     "qty": "1",
     "unit": "個",
     "location": "大白箱｜E.體育",
@@ -1652,7 +1652,7 @@
   {
     "id": "PV151",
     "name": "加油棒",
-    "category": "場佈與桌椅",
+    "category": "裝扮與頭飾",
     "qty": "1",
     "unit": "個",
     "location": "大白箱｜J.加油棒",
@@ -1663,7 +1663,7 @@
   {
     "id": "PV152",
     "name": "加油棒",
-    "category": "場佈與桌椅",
+    "category": "裝扮與頭飾",
     "qty": "1",
     "unit": "個",
     "location": "大白箱｜K.加油棒",
@@ -1674,7 +1674,7 @@
   {
     "id": "PV153",
     "name": "封鎖線",
-    "category": "場佈與桌椅",
+    "category": "繩索與障礙",
     "qty": "1",
     "unit": "個",
     "location": "大白箱｜L.夢想市集",
@@ -1685,7 +1685,7 @@
   {
     "id": "PV154",
     "name": "點數卡",
-    "category": "消耗品補充",
+    "category": "消耗品與文具",
     "qty": "1",
     "unit": "個",
     "location": "大白箱｜L.夢想市集",
@@ -1696,7 +1696,7 @@
   {
     "id": "PV155",
     "name": "注音卡",
-    "category": "其他",
+    "category": "桌遊與趣味道具",
     "qty": "1",
     "unit": "個",
     "location": "大白箱｜L.夢想市集",
@@ -1707,7 +1707,7 @@
   {
     "id": "PV156",
     "name": "桌遊類",
-    "category": "其他",
+    "category": "桌遊與趣味道具",
     "qty": "1",
     "unit": "個",
     "location": "IKEA袋子",

@@ -1880,6 +1880,31 @@ html_template = r"""<!DOCTYPE html>
     box-shadow: var(--shadow-sm);
     background: #F1F5F9;
   }
+  .cal-ev-jump {
+    border: 1px solid rgba(20,93,90,0.22);
+    background: rgba(255,255,255,0.85);
+    color: var(--primary);
+    border-radius: 6px;
+    padding: 2px 7px;
+    font-size: 11px;
+    font-weight: 700;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: background 0.14s ease, color 0.14s ease;
+  }
+  .cal-ev-jump:hover {
+    background: var(--primary);
+    color: #fff;
+  }
+  body[data-theme="dark"] .cal-ev-jump, body.dark-mode .cal-ev-jump {
+    background: rgba(30,41,59,0.85);
+    border-color: rgba(45,212,191,0.35);
+    color: #5EEAD4;
+  }
+  body[data-theme="dark"] .cal-ev-jump:hover, body.dark-mode .cal-ev-jump:hover {
+    background: #0D9488;
+    color: #fff;
+  }
   .cal-ev-chip.t-carnival { border-left-color: #145D5A; background: #F0FDF9; }
   .cal-ev-chip.t-hooray   { border-left-color: #0D9488; background: #ECFEFF; }
   .cal-ev-chip.t-bigday   { border-left-color: #EA580C; background: #FFF7ED; }
@@ -10708,13 +10733,16 @@ function exportFullCSV() {
 function exportTeamJSON() {
   const nowIso = new Date().toISOString();
   const payload = {
-    version: 4,
+    version: 5,
     exportedAt: nowIso,
     customGames,
     gameOverrides,
     projects,
     activeProjectId,
     propVault: typeof propVault !== "undefined" ? propVault : [],
+    propTrip: typeof propTrip !== "undefined" ? propTrip : { eventName: "", mode: "pick", returnFilter: "all", items: [] },
+    customArchives: typeof loadCustomArchives === "function" ? loadCustomArchives() : [],
+    archivePatches: typeof loadArchivePatches === "function" ? loadArchivePatches() : {},
     calendarEvents: typeof calendarEvents !== "undefined" ? calendarEvents : [],
     meetingArchive: typeof meetingArchive !== "undefined" ? meetingArchive : [],
     packingLists: typeof packingLists !== "undefined" ? packingLists : {},
@@ -10731,7 +10759,7 @@ function exportTeamJSON() {
   safeSet("activity_edits_since_backup", "0");
   updateBackupReminderUI();
   if (document.getElementById("syncModal")?.classList.contains("open")) openSyncModal();
-  showToast("已匯出完整備份 JSON（含母庫、各館專案、道具倉庫與年度行事曆）！");
+  showToast("已匯出完整備份 JSON（含母庫、各館專案、道具倉庫與出庫清單、歷屆封存、行事曆與會議記錄）！");
 }
 
 function smartMergeTeamData(data, mode) {
@@ -10741,6 +10769,9 @@ function smartMergeTeamData(data, mode) {
     if (Array.isArray(data.projects) && data.projects.length) projects = data.projects;
     if (data.activeProjectId) activeProjectId = data.activeProjectId;
     if (Array.isArray(data.propVault) && typeof propVault !== "undefined") { propVault = data.propVault; if (typeof savePropVault === "function") savePropVault(); }
+    if (data.propTrip && typeof data.propTrip === "object" && Array.isArray(data.propTrip.items) && typeof propTrip !== "undefined") { propTrip = { eventName: "", mode: "pick", returnFilter: "all", ...data.propTrip }; if (typeof savePropTrip === "function") savePropTrip(); }
+    if (Array.isArray(data.customArchives) && typeof saveCustomArchives === "function") { saveCustomArchives(data.customArchives); }
+    if (data.archivePatches && typeof data.archivePatches === "object" && typeof saveArchivePatches === "function") { saveArchivePatches(data.archivePatches); }
     if (Array.isArray(data.calendarEvents) && typeof calendarEvents !== "undefined") { calendarEvents = data.calendarEvents; if (typeof saveCalendar === "function") saveCalendar(); }
     if (Array.isArray(data.meetingArchive) && typeof meetingArchive !== "undefined") { meetingArchive = data.meetingArchive; if (typeof saveMeetingArchive === "function") saveMeetingArchive(); }
     if (data.packingLists && typeof data.packingLists === "object" && typeof packingLists !== "undefined") { packingLists = data.packingLists; savePackingLists(); }
@@ -10820,6 +10851,57 @@ function smartMergeTeamData(data, mode) {
     if (typeof saveMeetingArchive === "function") saveMeetingArchive();
   }
 
+  // 6. Smart merge propTrip items by vaultId or (name + location)
+  if (!Array.isArray(data) && data.propTrip && typeof data.propTrip === "object" && Array.isArray(data.propTrip.items) && typeof propTrip !== "undefined") {
+    if (!propTrip.eventName && data.propTrip.eventName) propTrip.eventName = data.propTrip.eventName;
+    const existTripKeys = new Set(propTrip.items.map(t => t.vaultId ? `vid:${t.vaultId}` : `nl:${(t.name||"").trim()}|${(t.location||"").trim()}`));
+    data.propTrip.items.forEach(t => {
+      if (!t || !t.name) return;
+      const k = t.vaultId ? `vid:${t.vaultId}` : `nl:${(t.name||"").trim()}|${(t.location||"").trim()}`;
+      if (!existTripKeys.has(k)) { propTrip.items.push(t); existTripKeys.add(k); }
+    });
+    if (typeof savePropTrip === "function") savePropTrip();
+  }
+
+  // 7. Smart merge customArchives by id
+  if (!Array.isArray(data) && Array.isArray(data.customArchives) && typeof loadCustomArchives === "function" && typeof saveCustomArchives === "function") {
+    const curArcs = loadCustomArchives();
+    const arcIds = new Set(curArcs.map(a => a.id));
+    let arcChanged = false;
+    data.customArchives.forEach(a => {
+      if (a && a.id && !arcIds.has(a.id)) { curArcs.push(a); arcIds.add(a.id); arcChanged = true; }
+    });
+    if (arcChanged) saveCustomArchives(curArcs);
+  }
+
+  // 8. Smart merge archivePatches per event id
+  if (!Array.isArray(data) && data.archivePatches && typeof data.archivePatches === "object" && typeof loadArchivePatches === "function" && typeof saveArchivePatches === "function") {
+    const curPatches = loadArchivePatches();
+    let patchChanged = false;
+    Object.keys(data.archivePatches).forEach(evId => {
+      const inc = data.archivePatches[evId];
+      if (!inc || typeof inc !== "object") return;
+      if (!curPatches[evId]) {
+        curPatches[evId] = inc;
+        patchChanged = true;
+      } else {
+        const dst = curPatches[evId];
+        if (!dst.driveUrl && inc.driveUrl) { dst.driveUrl = inc.driveUrl; patchChanged = true; }
+        if (!dst.sourceFile && inc.sourceFile) { dst.sourceFile = inc.sourceFile; patchChanged = true; }
+        if (!dst.theme && inc.theme) { dst.theme = inc.theme; patchChanged = true; }
+        if (Array.isArray(inc.extraItems) && inc.extraItems.length) {
+          if (!Array.isArray(dst.extraItems)) dst.extraItems = [];
+          const keys = new Set(dst.extraItems.map(x => typeof normGameKey === "function" ? normGameKey(x.themeTitle || x.sourceName) : String(x.themeTitle || x.sourceName || "")));
+          inc.extraItems.forEach(ext => {
+            const k = typeof normGameKey === "function" ? normGameKey(ext.themeTitle || ext.sourceName) : String(ext.themeTitle || ext.sourceName || "");
+            if (k && !keys.has(k)) { dst.extraItems.push(ext); keys.add(k); patchChanged = true; }
+          });
+        }
+      }
+    });
+    if (patchChanged) saveArchivePatches(curPatches);
+  }
+
   if (!Array.isArray(data) && data.packingLists && typeof data.packingLists === "object" && typeof packingLists !== "undefined") { Object.assign(packingLists, data.packingLists); savePackingLists(); }
   if (!Array.isArray(data) && data.escapeOpsData && typeof data.escapeOpsData === "object" && typeof escapeOpsData !== "undefined") { Object.assign(escapeOpsData, data.escapeOpsData); saveEscapeOpsData(); }
   if (!Array.isArray(data) && data.projectBudgets && typeof data.projectBudgets === "object" && typeof projectBudgets !== "undefined") { Object.assign(projectBudgets, data.projectBudgets); saveProjectBudgets(); }
@@ -10840,7 +10922,13 @@ function triggerTeamJsonImport(mode) {
 async function applyTeamJsonObject(data, mode) {
   if (mode === "replace" && !await uiConfirm("確定要以這份備份檔「完整覆蓋」目前本機資料嗎？")) return;
   const res = smartMergeTeamData(data, mode || "merge");
-  renderPlanView(); renderGames(); openSyncModal();
+  renderPlanView(); renderGames();
+  if (typeof renderPropVault === "function" && activeHub === "props") renderPropVault();
+  if (typeof renderArchivesHub === "function" && activeHub === "archives") renderArchivesHub();
+  if (typeof renderAnnualCalendar === "function" && activeHub === "calendar") renderAnnualCalendar();
+  if (typeof renderMeetingsHub === "function" && activeHub === "meetings") renderMeetingsHub();
+  if (typeof renderCountdownAlertBar === "function") renderCountdownAlertBar();
+  openSyncModal();
   showToast(mode === "replace"
     ? `已完整還原備份（${res.mergedProjs} 個專案、${res.newGames} 款自訂母庫）`
     : `合併完成：更新/新增 ${res.mergedProjs} 專案、${res.newGames} 母庫、${res.newProps} 道具、${res.newCal} 行事曆`);
@@ -11269,16 +11357,80 @@ function hubMiniTag(g) {
   return "🌳 嘉年華/HOORAY";
 }
 
+function searchAllSevenHubsExtra(rawQ) {
+  const q = (rawQ || "").trim().toLowerCase();
+  if (!q) return { props: [], archives: [], calendar: [], meetings: [] };
+  const terms = q.split(/\s+/).filter(Boolean);
+  const hit = blob => {
+    const low = String(blob || "").toLowerCase();
+    return terms.every(t => low.includes(t));
+  };
+
+  // 4. 道具倉庫 (156+)
+  const props = [];
+  if (typeof propVault !== "undefined" && Array.isArray(propVault)) {
+    for (let i = 0; i < propVault.length && props.length < 8; i++) {
+      const p = propVault[i];
+      if (!p) continue;
+      if (hit([p.name, p.category, p.location, p.usedIn, p.notes].join(" "))) {
+        props.push(p);
+      }
+    }
+  }
+
+  // 5. 歷屆檔案庫 (16+ events & items)
+  const archives = [];
+  if (typeof getAllArchivedEvents === "function") {
+    const allEvs = getAllArchivedEvents() || [];
+    for (let i = 0; i < allEvs.length && archives.length < 6; i++) {
+      const ev = allEvs[i];
+      if (!ev) continue;
+      const itemNames = (ev.items || []).map(it => [it.themeTitle, it.name, it.gameName, it.rules, it.props].join(" ")).join(" ");
+      if (hit([ev.name, ev.year, ev.category, ev.theme, ev.notes, itemNames].join(" "))) {
+        const matchedItem = (ev.items || []).find(it => hit([it.themeTitle, it.name, it.gameName, it.rules, it.props].join(" ")));
+        archives.push({ ev, matchedItem });
+      }
+    }
+  }
+
+  // 6. 年度行事曆
+  const calendar = [];
+  if (typeof calendarEvents !== "undefined" && Array.isArray(calendarEvents)) {
+    for (let i = 0; i < calendarEvents.length && calendar.length < 5; i++) {
+      const ce = calendarEvents[i];
+      if (!ce) continue;
+      if (hit([ce.title, ce.month, ce.date, ce.category, ce.owner, ce.notes].join(" "))) {
+        calendar.push(ce);
+      }
+    }
+  }
+
+  // 7. 會議記錄庫
+  const meetings = [];
+  if (typeof meetingArchive !== "undefined" && Array.isArray(meetingArchive)) {
+    for (let i = 0; i < meetingArchive.length && meetings.length < 5; i++) {
+      const mt = meetingArchive[i];
+      if (!mt) continue;
+      const secText = (mt.sections || []).map(s => (s.title || "") + " " + (s.body || "")).join(" ");
+      if (hit([mt.title, mt.date, mt.category, mt.theme, mt.summary, mt.body, secText].join(" "))) {
+        meetings.push(mt);
+      }
+    }
+  }
+
+  return { props, archives, calendar, meetings };
+}
+
 function buildSmartResultsHtml(rawQ, targetMode) {
   const q = (rawQ || "").trim();
   smartItemsCache = [];
   smartKbdIdx = -1;
   if (!q) {
     if (targetMode === "spotlight") {
-      const hotTags = ["水球", "比手畫腳", "接力", "九宮格", "蒙眼", "推理", "氣球", "搶答", "破冰", "密室"];
+      const hotTags = ["水球", "比手畫腳", "接力", "指壓板", "水桶", "偵探", "聖誕", "金鴿獎", "大白箱", "會議"];
       return `
         <div style="padding:10px 6px;">
-          <div style="font-size:12px;font-weight:700;color:var(--muted);margin-bottom:8px;">🔥 試試輸入關鍵字，系統會自動精準命中並推薦類似玩法：</div>
+          <div style="font-size:12px;font-weight:700;color:var(--muted);margin-bottom:8px;">🔥 跨 7 館全站搜尋（遊戲母庫・道具倉庫・歷屆檔案・行事曆・會議記錄）：</div>
           <div style="display:flex;flex-wrap:wrap;gap:6px;">
             ${hotTags.map(t => `<button type="button" class="chip" onclick="fillSpotlight('${t}')">${t}</button>`).join("")}
           </div>
@@ -11287,19 +11439,21 @@ function buildSmartResultsHtml(rawQ, targetMode) {
     return "";
   }
   const { exact, similar } = runSmartIndexQuery(q);
-  if (!exact.length && !similar.length) {
-    return `<div style="padding:18px;text-align:center;color:var(--muted);font-size:13px;">找不到與「${esc(q)}」相關的遊戲，換個動作或道具關鍵字試試！</div>`;
+  const extra = searchAllSevenHubsExtra(q);
+  const totalHits = exact.length + similar.length + extra.props.length + extra.archives.length + extra.calendar.length + extra.meetings.length;
+  if (!totalHits) {
+    return `<div style="padding:18px;text-align:center;color:var(--muted);font-size:13px;">全站 7 館找不到與「${esc(q)}」相關的資料，換個關鍵字試試！</div>`;
   }
 
   let html = "";
   if (exact.length) {
-    html += `<div class="smart-sec-title"><span>🎯 精準命中（${exact.length}）</span><span>點擊看完整規則</span></div>`;
+    html += `<div class="smart-sec-title"><span>🎯 遊戲母庫命中（${exact.length}）</span><span>嘉年華 / BIG DAY / 密室</span></div>`;
     exact.forEach(item => {
       const idx = smartItemsCache.length;
-      smartItemsCache.push(item.game.id);
+      smartItemsCache.push({ type: "game", id: item.game.id });
       const g = item.game;
       html += `
-        <div class="smart-item" data-sidx="${idx}" onclick="selectSmartGame('${esc(g.id)}')">
+        <div class="smart-item" data-sidx="${idx}" onclick="selectSmartEntry(${idx})">
           <div class="smart-item-main">
             <div class="smart-item-name">
               <span class="smart-badge">${hubMiniTag(g)}</span>
@@ -11311,14 +11465,87 @@ function buildSmartResultsHtml(rawQ, targetMode) {
         </div>`;
     });
   }
+  if (extra.props.length) {
+    html += `<div class="smart-sec-title"><span>🧰 道具倉庫（${extra.props.length}）</span><span>點擊前往定位</span></div>`;
+    extra.props.forEach(p => {
+      const idx = smartItemsCache.length;
+      smartItemsCache.push({ type: "prop", query: p.name || q });
+      html += `
+        <div class="smart-item" data-sidx="${idx}" onclick="selectSmartEntry(${idx})">
+          <div class="smart-item-main">
+            <div class="smart-item-name">
+              <span class="smart-badge">🧰 道具倉庫</span>
+              <span>${highlightMatch(p.name, q)}</span>
+            </div>
+            <div class="smart-item-sub">${highlightMatch(`${p.location || "未指定箱號"}｜數量：${p.qty || "1"}${p.unit || ""}`, q)}</div>
+          </div>
+          <span class="smart-badge">${esc(p.category || "")}</span>
+        </div>`;
+    });
+  }
+  if (extra.archives.length) {
+    html += `<div class="smart-sec-title"><span>🗂️ 歷屆檔案庫（${extra.archives.length}）</span><span>點擊查看該屆</span></div>`;
+    extra.archives.forEach(({ ev, matchedItem }) => {
+      const idx = smartItemsCache.length;
+      smartItemsCache.push({ type: "archive", id: ev.id });
+      const sub = matchedItem ? `內含關卡：${matchedItem.themeTitle || matchedItem.name || matchedItem.gameName || ""}` : `${ev.category || ""}・共 ${(ev.items || []).length} 筆`;
+      html += `
+        <div class="smart-item" data-sidx="${idx}" onclick="selectSmartEntry(${idx})">
+          <div class="smart-item-main">
+            <div class="smart-item-name">
+              <span class="smart-badge">🗂️ 歷屆檔案</span>
+              <span>${highlightMatch(ev.name || "", q)}</span>
+            </div>
+            <div class="smart-item-sub">${highlightMatch(sub.slice(0, 72), q)}</div>
+          </div>
+          <span class="smart-badge">${esc(ev.category || "")}</span>
+        </div>`;
+    });
+  }
+  if (extra.meetings.length) {
+    html += `<div class="smart-sec-title"><span>📝 會議記錄庫（${extra.meetings.length}）</span><span>點擊閱讀紀錄</span></div>`;
+    extra.meetings.forEach(mt => {
+      const idx = smartItemsCache.length;
+      smartItemsCache.push({ type: "meeting", id: mt.id });
+      html += `
+        <div class="smart-item" data-sidx="${idx}" onclick="selectSmartEntry(${idx})">
+          <div class="smart-item-main">
+            <div class="smart-item-name">
+              <span class="smart-badge">📝 會議記錄</span>
+              <span>${highlightMatch(mt.title || "", q)}</span>
+            </div>
+            <div class="smart-item-sub">${esc(mt.date || "")} ${esc(mt.theme || "")}</div>
+          </div>
+          <span class="smart-badge">${esc(mt.category || "")}</span>
+        </div>`;
+    });
+  }
+  if (extra.calendar.length) {
+    html += `<div class="smart-sec-title"><span>📅 年度行事曆（${extra.calendar.length}）</span><span>點擊前往行事曆</span></div>`;
+    extra.calendar.forEach(ce => {
+      const idx = smartItemsCache.length;
+      smartItemsCache.push({ type: "calendar", query: ce.title || q });
+      html += `
+        <div class="smart-item" data-sidx="${idx}" onclick="selectSmartEntry(${idx})">
+          <div class="smart-item-main">
+            <div class="smart-item-name">
+              <span class="smart-badge">📅 行事曆</span>
+              <span>${highlightMatch(ce.title || "", q)}</span>
+            </div>
+            <div class="smart-item-sub">${esc(ce.date || (ce.month ? ce.month + "月" : ""))} ${esc(ce.owner || "")}</div>
+          </div>
+          <span class="smart-badge">${esc(ce.category || "")}</span>
+        </div>`;
+    });
+  }
   if (similar.length) {
-    html += `<div class="smart-sec-title sim-title"><span>✨ 類似遊戲推薦（智能關聯 ${similar.length} 款）</span><span>依機制・玩法・語意自動推算</span></div>`;
+    html += `<div class="smart-sec-title sim-title"><span>✨ 類似遊戲推薦（關聯 ${similar.length} 款）</span><span>依機制・玩法・語意推算</span></div>`;
     similar.forEach(item => {
       const idx = smartItemsCache.length;
-      smartItemsCache.push(item.game.id);
+      smartItemsCache.push({ type: "game", id: item.game.id });
       const g = item.game;
       html += `
-        <div class="smart-item" data-sidx="${idx}" onclick="selectSmartGame('${esc(g.id)}')">
+        <div class="smart-item" data-sidx="${idx}" onclick="selectSmartEntry(${idx})">
           <div class="smart-item-main">
             <div class="smart-item-name">
               <span class="smart-badge">${hubMiniTag(g)}</span>
@@ -11330,7 +11557,7 @@ function buildSmartResultsHtml(rawQ, targetMode) {
         </div>`;
     });
   }
-  html += `<div class="smart-footer"><span>↑↓ 切換 ・ Enter 開啟 ・ Esc 關閉</span><span>跨館搜尋：嘉年華 / BIG DAY / 密室</span></div>`;
+  html += `<div class="smart-footer"><span>↑↓ 切換 ・ Enter 開啟 ・ Esc 關閉</span><span>跨 7 館：嘉年華 / BIG DAY / 密室 / 歷屆 / 道具 / 行事曆 / 會議</span></div>`;
   return html;
 }
 
@@ -11370,7 +11597,7 @@ function onSmartKeydown(e) {
     highlightSmartKbd(dd);
   } else if (e.key === "Enter" && smartKbdIdx >= 0) {
     e.preventDefault();
-    selectSmartGame(smartItemsCache[smartKbdIdx]);
+    selectSmartEntry(smartKbdIdx);
   }
 }
 
@@ -11387,6 +11614,38 @@ function selectSmartGame(id) {
   openDetail(id);
 }
 
+function selectSmartEntry(idx) {
+  const entry = smartItemsCache[idx];
+  if (!entry) return;
+  closeSmartDropdown();
+  closeModal("spotlightModal");
+  if (typeof entry === "string") { openDetail(entry); return; }
+  if (entry.type === "game") {
+    openDetail(entry.id);
+  } else if (entry.type === "prop") {
+    vaultSubTab = "inventory";
+    vaultZoneGroup = "all";
+    vaultLocFilter = "";
+    vaultCatFilter = "";
+    vaultStatusFilter = "";
+    vaultSearch = entry.query || "";
+    switchHub("props");
+    renderPropVault();
+  } else if (entry.type === "archive") {
+    arcSelectedId = entry.id;
+    switchHub("archives");
+    renderArchivesHub();
+  } else if (entry.type === "meeting") {
+    activeArchiveMeetingId = entry.id;
+    switchHub("meetings");
+    if (typeof renderMeetingsArchive === "function") renderMeetingsArchive();
+  } else if (entry.type === "calendar") {
+    calSearch = entry.query || "";
+    switchHub("calendar");
+    if (typeof renderAnnualCalendar === "function") renderAnnualCalendar();
+  }
+}
+
 function openSpotlight() {
   const body = document.getElementById("spotlightModalBody");
   if (!body) return;
@@ -11395,7 +11654,7 @@ function openSpotlight() {
       <div style="font-size:15px;font-weight:800;color:#0F172A;">全站搜尋</div>
       <button class="close-btn" onclick="closeModal('spotlightModal')">×</button>
     </div>
-    <input class="spotlight-inp" id="spotlightInput" type="search" autocomplete="off" placeholder="輸入關鍵字（例：水球、比手畫腳、接力、偵探、聖誕、蒙眼）..." oninput="renderSpotlightResults()" onkeydown="onSpotlightKeydown(event)" />
+    <input class="spotlight-inp" id="spotlightInput" type="search" autocomplete="off" placeholder="跨 7 館搜尋（例：水球、指壓板、大白箱、金鴿獎、偵探、會議）..." oninput="renderSpotlightResults()" onkeydown="onSpotlightKeydown(event)" />
     <div class="spotlight-results" id="spotlightResults">${buildSmartResultsHtml("", "spotlight")}</div>
   `;
   document.getElementById("spotlightModal").classList.add("open");
@@ -11429,7 +11688,7 @@ function onSpotlightKeydown(e) {
     highlightSmartKbd(box);
   } else if (e.key === "Enter" && smartKbdIdx >= 0) {
     e.preventDefault();
-    selectSmartGame(smartItemsCache[smartKbdIdx]);
+    selectSmartEntry(smartKbdIdx);
   }
 }
 
@@ -11448,7 +11707,7 @@ document.addEventListener("click", e => {
 // INDEPENDENT PROP VAULT (獨立道具倉庫：不收錄丟棄圖卡，支援後續盤點匯入)
 // =========================================================================
 const PROP_VAULT_KEY = "activity_prop_vault_v1";
-const PROP_CATS = ["球類與投擲", "水類與容器", "繩索與障礙", "計時與聲光", "場佈與桌椅", "密室機關", "消耗品補充", "其他"];
+const PROP_CATS = ["水類與容器", "球類與體育", "裝扮與頭飾", "繩索與障礙", "計時與聲光", "場佈與工具", "消耗品與文具", "桌遊與趣味道具"];
 const PROP_STATUSES = ["常備可用", "需補貨", "損壞待修", "外借中"];
 
 let propVault = [];
@@ -11512,7 +11771,7 @@ function loadTeamRoster() {
     } else if (typeof location !== "undefined" && /^https?:/.test(location.protocol)) {
       rosterSiteBaseUrl = location.origin + location.pathname;
     } else {
-      rosterSiteBaseUrl = "https://deluxe-blini-76e4aa.netlify.app/";
+      rosterSiteBaseUrl = "https://a0952388847-spec.github.io/creative/";
     }
   } catch (e) {}
   syncTeamRosterUI();
@@ -11783,7 +12042,7 @@ function buildMemberInviteUrl(m) {
   if (!base && typeof location !== "undefined" && /^https?:/.test(location.protocol)) {
     base = location.origin + location.pathname;
   }
-  if (!base) base = "https://deluxe-blini-76e4aa.netlify.app/";
+  if (!base) base = "https://a0952388847-spec.github.io/creative/";
   const sep = base.includes("?") ? "&" : "?";
   const hubsParam = (m.hubs && m.hubs.length && m.hubs.length < ALL_HUB_KEYS.length)
     ? `&hubs=${encodeURIComponent(m.hubs.join(","))}`
@@ -12272,6 +12531,24 @@ try {
 } catch (e) { propVault = []; }
 if ((!Array.isArray(propVault) || propVault.length === 0) && typeof DEFAULT_PROP_VAULT_ITEMS !== "undefined" && Array.isArray(DEFAULT_PROP_VAULT_ITEMS)) {
   propVault = JSON.parse(JSON.stringify(DEFAULT_PROP_VAULT_ITEMS));
+  safeSet(PROP_VAULT_KEY, JSON.stringify(propVault));
+}
+if (safeGet("activity_vault_dacang_v5") !== "1" && Array.isArray(propVault) && typeof DEFAULT_PROP_VAULT_ITEMS !== "undefined" && Array.isArray(DEFAULT_PROP_VAULT_ITEMS)) {
+  const customProps = propVault.filter(v => !(String(v.id || "").startsWith("PV") && String(v.notes || "").includes("學青活動組大倉物資")));
+  const merged = JSON.parse(JSON.stringify(DEFAULT_PROP_VAULT_ITEMS));
+  const existingKeys = new Set(merged.map(v => (v.name || "") + "||" + (v.location || "")));
+  customProps.forEach(cp => {
+    const k = (cp.name || "") + "||" + (cp.location || "");
+    if (!existingKeys.has(k)) {
+      merged.unshift(cp);
+      existingKeys.add(k);
+    }
+  });
+  propVault = merged;
+  safeSet("activity_vault_dacang_v2", "1");
+  safeSet("activity_vault_dacang_v3", "1");
+  safeSet("activity_vault_dacang_v5", "1");
+  safeSet(PROP_VAULT_KEY, JSON.stringify(propVault));
 }
 function normalizePropStatus(st) {
   const s = String(st || "").trim();
@@ -12338,7 +12615,7 @@ function addVaultPropRow(item) {
   propVault.unshift({
     id: "P" + String(Date.now()).slice(-6) + Math.floor(Math.random() * 10),
     name: (item && item.name) || "",
-    category: (item && item.category) || "其他",
+    category: (item && item.category) || "桌遊與趣味道具",
     qty: (item && item.qty) || "1",
     unit: (item && item.unit) || "個",
     location: (item && item.location) || "",
@@ -12438,22 +12715,43 @@ function toggleVaultItemToTrip(origIdx) {
   showToast(`已拉入本次出庫區：${item.name}（${item.location || "未指定箱號"}）`);
 }
 
-function pullProjectPropsToTrip() {
-  const proj = typeof getActiveProject === "function" ? getActiveProject() : null;
-  if (!proj || !Array.isArray(proj.items) || !proj.items.length) {
-    showToast("目前沒有選中的活動專案或關卡資料可比對");
+function pullProjectPropsToTrip(targetProjId) {
+  const proj = (targetProjId && Array.isArray(projects) ? projects.find(p => p.id === targetProjId) : null)
+    || (Array.isArray(projects) && activeProjectId ? projects.find(p => p.id === activeProjectId) : null)
+    || (typeof getActiveProject === "function" ? getActiveProject() : null);
+  if (!proj) {
+    showToast("目前沒有選中的活動專案可比對");
     return;
   }
   const rawNames = new Set();
-  proj.items.forEach(it => {
-    const raw = it.props || it.equipment || "";
+  const addTokens = (raw) => {
     if (!raw) return;
     if (typeof parsePropsList === "function") {
-      parsePropsList(raw).forEach(n => rawNames.add(n));
+      parsePropsList(raw).forEach(n => { if (n) rawNames.add(n); });
     } else {
       String(raw).split(/[,，、\n\/]+/).map(s => s.trim()).filter(Boolean).forEach(n => rawNames.add(n));
     }
-  });
+  };
+  // 1. Outdoor / general project items
+  if (Array.isArray(proj.items)) {
+    proj.items.forEach(it => addTokens(it.props || it.equipment || ""));
+  }
+  // 2. Escape Room workbook propsList & borrowItems
+  if (proj.eventType === "escape" && typeof ensureEscWb === "function") {
+    const wb = ensureEscWb(proj);
+    (wb.propsList || []).forEach(r => {
+      ["clue", "s1", "s2", "s3", "s4", "s5", "s6"].forEach(k => addTokens(r[k]));
+    });
+    (wb.borrowItems || []).forEach(r => addTokens(r.item));
+  }
+  // 3. BIG DAY budget items & doc props
+  if (proj.eventType === "bigday" && proj.bdDoc) {
+    (proj.bdDoc.budget || []).forEach(b => addTokens(b.item));
+  }
+  if (!rawNames.size) {
+    showToast(`專案「${proj.name || ""}」目前尚無關卡道具或物資清單可比對`);
+    return;
+  }
   let added = 0;
   rawNames.forEach(propName => {
     const matched = typeof matchPropInVault === "function" ? matchPropInVault(propName) : null;
@@ -12683,17 +12981,17 @@ function parsePropNameQty(raw) {
 function inferPropCategoryByBin(binName, itemName) {
   const b = String(binName || "");
   const n = String(itemName || "");
-  if (/(容器|水相關)/.test(b) || /(水桶|水槍|水管|水球|臉盆|水瓢|量杯|噴水|雨衣)/.test(n)) return "水類與容器";
-  if (/(體育|指壓板|護具)/.test(b)) {
-    if (/(繩|緞帶|角錐|封鎖線|指壓板|巧拼|護具|跳繩)/.test(n)) return "繩索與障礙";
-    if (/(計分|哨|搶答)/.test(n)) return "計時與聲光";
-    return "球類與投擲";
-  }
-  if (/(裝扮|加油棒)/.test(b)) return "場佈與桌椅";
-  if (/(哨子|搶答鈴|計分板|計步器)/.test(n)) return "計時與聲光";
-  if (/(塑膠袋|麥克筆|紙杯|紙碗|紙盤|手套|口罩|氣球|拉砲|貼紙|竹筷|橡皮筋|紙鈔|夾鏈袋|點數卡)/.test(n)) return "消耗品補充";
-  if (/(繩|封鎖線|跳繩|彈力繩|角錐|野餐墊|餐檯布|白板|展示架)/.test(n)) return "場佈與桌椅";
-  return "其他";
+  if (/(水桶|水槍|水管|水球|臉盆|水瓢|勺子|量杯|噴水|噴嘴|雨衣|泳圈|泳池|菜瓜布|抹布|鋼杯|鋼盆|篩子|塑膠杯|杯架|軟瓶|小容器|酒精瓶|平底鍋)/.test(n)) return "水類與容器";
+  if (/(搶答鈴|哨子|計分板|計步器|紅白旗|充氣樂器)/.test(n)) return "計時與聲光";
+  if (/(帽|面具|馬臉|鵝頭|頭套|學士服|墨鏡|圍裙|領結|拳擊手套|護目面罩|防疫面罩|染髮噴霧|救生衣|號碼衣|值星背帶|加油棒)/.test(n)) return "裝扮與頭飾";
+  if (/(指壓板|巧拼|護具|繩|緞帶|封鎖線|角錐|鐵鍊|魔鬼氈|搶尾巴)/.test(n)) return "繩索與障礙";
+  if (!/吹塵球/.test(n) && /(球|拍|呼拉圈|飛盤|沙包|手足球門|套圈圈|釣竿)/.test(n)) return "球類與體育";
+  if (/(野餐墊|餐檯布|白板|展示架|海報套|打氣筒|充氣機|吹塵球|道具鏟子|曬衣夾|布)/.test(n)) return "場佈與工具";
+  if (/(文具|麥克筆|塑膠袋|夾鏈袋|紙杯|紙碗|紙盤|餐具|手套|口罩|氣球|拉砲|貼紙|竹筷|橡皮筋|紙鈔|玩具鈔|L夾|資料夾|墨汁|宣紙|點數卡|涼感噴霧|海綿|泡泡|羽毛)/.test(n)) return "消耗品與文具";
+  if (/(容器|水相關)/.test(b)) return "水類與容器";
+  if (/(裝扮)/.test(b)) return "裝扮與頭飾";
+  if (/(體育)/.test(b)) return "球類與體育";
+  return "桌遊與趣味道具";
 }
 
 function parsePropLines(rawText, formatMode = "auto") {
@@ -12898,7 +13196,10 @@ function renderPropTripZoneHtml(locOptions) {
     <div class="trip-head-card">
       <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
         <input type="text" class="search-input" style="flex:1;min-width:200px;padding:8px 12px;font-size:13.5px;" placeholder="輸入本次活動名稱（例：2026 秋日嘉年華）..." value="${esc(propTrip.eventName || "")}" oninput="propTrip.eventName=this.value;savePropTrip()" />
-        <button type="button" class="btn btn-outline" onclick="pullProjectPropsToTrip()">從目前專案帶入比對道具</button>
+        <select id="tripSourceProjSel" class="sort-select" style="min-width:138px;flex:0 0 auto;" title="選擇要帶入道具的活動專案">
+          ${(Array.isArray(projects) ? projects.filter(p => !p.isArchived) : []).map(p => `<option value="${esc(p.id)}" ${p.id === activeProjectId ? "selected" : ""}>${esc(p.name || p.id)}</option>`).join("")}
+        </select>
+        <button type="button" class="btn btn-outline" onclick="pullProjectPropsToTrip(document.getElementById('tripSourceProjSel')?.value)">帶入此專案道具</button>
         <button type="button" class="btn btn-outline" onclick="copyTripUnreturnedText()">📋 複製未歸還／異常名單</button>
         <button type="button" class="reset-btn" style="color:var(--danger-fg,#b91c1c);" onclick="clearPropTripZone()">結案清空本次分區</button>
       </div>
@@ -12933,7 +13234,7 @@ function renderPropTripZoneHtml(locOptions) {
         <p>可切換回「大倉總庫存」點選各道具左側的「＋ 拉入本次」，或點上方「從目前專案帶入比對道具」自動整理出本次要帶的器材；活動結束後切到「照原箱號歸還模式」，就會依大白箱與收納分類逐項比對歸還。</p>
         <div class="vault-empty-actions">
           <button type="button" class="btn btn-primary" onclick="vaultSubTab='inventory';renderPropVault();">回到大倉總庫存挑選道具</button>
-          <button type="button" class="btn btn-outline" onclick="pullProjectPropsToTrip()">從目前專案帶入比對道具</button>
+          <button type="button" class="btn btn-outline" onclick="pullProjectPropsToTrip(document.getElementById('tripSourceProjSel')?.value)">從選定專案帶入比對道具</button>
         </div>
       </div>
     ` : groupKeys.length === 0 ? `
@@ -13404,7 +13705,7 @@ const CAL_TYPES = [
   { key: "hooray",   label: "HOORAY 營會", hub: "outdoor" },
   { key: "bigday",   label: "BIG DAY",     hub: "bigday" },
   { key: "escape",   label: "密室逃脫",     hub: "escape" },
-  { key: "meeting",  label: "籌備會議／訓練", hub: "outdoor" }
+  { key: "meeting",  label: "籌備會議／訓練", hub: "meetings" }
 ];
 const CAL_STATUSES = ["📝 規劃中", "⏳ 籌備中", "🔥 倒數衝刺", "✅ 已完成"];
 
@@ -13545,7 +13846,10 @@ function renderAnnualCalendar() {
                     <span><strong>👤 負責：${esc(ev.lead || "待指派")}</strong></span>
                     <span>${esc(ev.status || "")}</span>
                   </div>
-                  ${ev.venue ? `<div class="cal-ev-meta"><span>📍 ${esc(ev.venue)}</span><span>${esc(tMeta.label)}</span></div>` : ""}
+                  <div class="cal-ev-meta" style="margin-top:4px;align-items:center;">
+                    <span>${ev.venue ? `📍 ${esc(ev.venue)}` : ""}</span>
+                    <button type="button" class="cal-ev-jump" onclick="event.stopPropagation();jumpCalToHub('${esc(ev.type)}')" title="直接前往對應分館">↗ 前往${esc(tMeta.label)}</button>
+                  </div>
                 </div>
               `;
             }).join("") : `<div class="cal-empty-m">本月尚無排程</div>`}
@@ -16411,11 +16715,11 @@ function ensurePackingItems(key) {
 }
 
 function openPackingCheckModal() {
-  const key = getActivePackingKey();
-  ensurePackingItems(key);
-  _packFilter = "all";
-  renderPackingCheckModal();
-  document.getElementById("syncModal").classList.add("open");
+  if (typeof closeModal === "function") closeModal("syncModal");
+  if (typeof switchHub === "function") switchHub("props");
+  vaultSubTab = "trip";
+  if (typeof renderPropVault === "function") renderPropVault();
+  showToast("已切換至道具倉庫「本次活動出庫／歸還區」");
 }
 
 function renderPackingCheckModal() {
@@ -16616,8 +16920,8 @@ function renderCountdownAlertBar() {
   const items = (activeProj && activeProj.items) ? activeProj.items.filter(x => x.status !== "淘汰") : [];
   const noHost = items.filter(x => !(x.host || "").trim()).length;
   const needReview = items.filter(x => x.status === "發想" || x.status === "退修" || !x.status).length;
-  const packList = (typeof packingLists !== "undefined" && activeProj && Array.isArray(packingLists[activeProj.id])) ? packingLists[activeProj.id] : [];
-  const packNotOut = packList.filter(x => !x.outChecked).length;
+  const tripItems = (typeof propTrip !== "undefined" && Array.isArray(propTrip.items)) ? propTrip.items : [];
+  const tripNotPicked = tripItems.filter(x => !x.picked).length;
   const unsaved = parseInt(safeGet("activity_edits_since_backup") || "0", 10) || 0;
 
   host.innerHTML = `
@@ -16636,8 +16940,8 @@ function renderCountdownAlertBar() {
         <button type="button" class="cd-chip ${needReview === 0 ? "ok" : ""}" onclick="switchHub('outdoor');switchTab('plan');openFastReviewModal(0);">
           ${needReview === 0 ? "✓ 關卡全數定案" : "待審／退修：" + needReview + " 關"}
         </button>
-        <button type="button" class="cd-chip ${packNotOut === 0 && packList.length > 0 ? "ok" : ""}" onclick="openPackingCheckModal();">
-          ${packList.length === 0 ? "尚未建立裝箱清點表" : (packNotOut === 0 ? "✓ 裝箱全數上車" : "待裝車道具：" + packNotOut + " 項")}
+        <button type="button" class="cd-chip ${tripNotPicked === 0 && tripItems.length > 0 ? "ok" : ""}" onclick="openPackingCheckModal();">
+          ${tripItems.length === 0 ? "尚未建立出庫清單" : (tripNotPicked === 0 ? "✓ 出庫全數已領取" : "待領出庫道具：" + tripNotPicked + " 項")}
         </button>
         <button type="button" class="cd-chip ${unsaved < 5 ? "ok" : ""}" onclick="openSyncModal();">
           ${unsaved === 0 ? "✓ 已完成備份" : "未備份異動：" + unsaved + " 次"}

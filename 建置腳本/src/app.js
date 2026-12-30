@@ -5921,10 +5921,14 @@ function saveCloudSyncCfg(cfg) {
 }
 function saveCloudSyncCfgFromUI() {
   const cur = loadCloudSyncCfg();
-  const url = (document.getElementById("cloudSyncUrl")?.value || "").trim().replace(/\/+$/, "");
+  let rawUrl = (document.getElementById("cloudSyncUrl")?.value || "").trim();
+  const mdMatch = rawUrl.match(/\((https?:\/\/[^)\s]+)\)/);
+  if (mdMatch) rawUrl = mdMatch[1];
+  const url = rawUrl.replace(/\/+$/, "");
   const anonKey = (document.getElementById("cloudSyncKey")?.value || "").trim();
   const roomId = (document.getElementById("cloudSyncRoom")?.value || "").trim() || "cl-activity-team";
   saveCloudSyncCfg({ ...cur, url, anonKey, roomId });
+  if (document.getElementById("syncModal")?.classList.contains("open")) openSyncModal();
   showToast("已儲存 Supabase 雲端同步設定（僅存於本機瀏覽器）");
 }
 function copySupabaseSetupSql() {
@@ -5946,7 +5950,7 @@ async function cloudPushSnapshot() {
     showToast("請先填寫並儲存 Supabase Project URL 與 Anon Key");
     return;
   }
-  const actor = (typeof currentMemberName !== "undefined" && currentMemberName) ? currentMemberName : "活動組同工";
+  const actor = (typeof activeAccessSession !== "undefined" && activeAccessSession && activeAccessSession.name) ? activeAccessSession.name : "活動組同工";
   const payload = buildTeamBackupPayload();
   const endpoint = `${cfg.url}/rest/v1/activity_team_state?on_conflict=room_id`;
   try {
@@ -6213,6 +6217,16 @@ function openSyncModal() {
   const maxKB = 5120;
   const pct = Math.min(100, Math.round((usedKB / maxKB) * 100));
   const meterCls = pct >= 85 ? "danger" : (pct >= 65 ? "warn" : "");
+  const propCount = (typeof propVault !== "undefined" && Array.isArray(propVault) && propVault.length) ? propVault.length : (typeof DEFAULT_PROP_VAULT_ITEMS !== "undefined" ? DEFAULT_PROP_VAULT_ITEMS.length : 0);
+  const cloudCfg = loadCloudSyncCfg();
+  const isCloudReady = Boolean(cloudCfg.url && cloudCfg.anonKey);
+  const isNonAdminSession = Boolean(typeof activeAccessSession !== "undefined" && activeAccessSession && !activeAccessSession.isPreview && activeAccessSession.role !== "admin");
+  const syncInfo = cloudCfg.lastSyncAt
+    ? `最後雲端同步：<strong>${esc(cloudCfg.lastSyncAt.slice(0, 16).replace("T", " "))}</strong>${cloudCfg.lastUpdatedBy ? "（" + esc(cloudCfg.lastUpdatedBy) + "）" : ""}`
+    : (isCloudReady
+        ? `已連線雲端房號：<strong>${esc(cloudCfg.roomId || "cl-activity-team")}</strong>，可直接推拉最新資料`
+        : "尚未設定雲端連線（填寫後即可跨裝置直接推拉最新資料）");
+
   document.getElementById("syncModalBody").innerHTML = `
     <div class="modal-header"><h2>全年度資料同步與備份</h2><button class="close-btn" onclick="closeModal('syncModal')">×</button></div>
     <div class="storage-meter">
@@ -6221,61 +6235,66 @@ function openSyncModal() {
         <span>${usedKB.toLocaleString()} KB / 5,120 KB（${pct}%）</span>
       </div>
       <div class="storage-meter-bar"><div class="storage-meter-fill ${meterCls}" style="width:${pct}%"></div></div>
-      <div style="font-size:11.5px;color:var(--muted);">${pct >= 80 ? "空間接近上限，建議立即匯出完整 JSON 備份並清理重複大圖。" : "空間充裕，支援離線自動保存與會議截圖內嵌。"}</div>
+      <div style="font-size:11.5px;color:var(--muted);">${pct >= 80 ? "空間接近上限，建議立即同步至雲端或匯出備份並清理重複大圖。" : "空間充裕，支援離線自動保存與會議截圖內嵌。"}</div>
     </div>
     <div class="sync-box" style="${needsBackup ? 'background:var(--warn-bg);border-color:var(--warn-border);color:var(--warn-fg);' : ''}">
-      <strong>${needsBackup ? "⚠️ 備份提醒：已有 " + edits + " 筆新編輯尚未匯出備份" : "✓ 目前資料狀態良好"}</strong><br/>
-      上次備份：<strong>${esc(lastLabel)}</strong>｜母庫 <strong>${GAMES.length} 款</strong>｜專案 <strong>${projects.length} 個</strong>｜道具倉庫 <strong>${(typeof propVault !== "undefined" && Array.isArray(propVault) && propVault.length) ? propVault.length : (typeof DEFAULT_PROP_VAULT_ITEMS !== "undefined" ? DEFAULT_PROP_VAULT_ITEMS.length : 0)} 項</strong>
+      <strong>${needsBackup ? "⚠️ 同步提醒：已有 " + edits + " 筆新編輯尚未同步或備份" : "✓ 目前資料狀態良好"}</strong><br/>
+      上次備份／同步：<strong>${esc(lastLabel)}</strong>｜母庫 <strong>${GAMES.length} 款</strong>｜專案 <strong>${projects.length} 個</strong>｜道具倉庫 <strong>${propCount} 項</strong>
     </div>
-    <div class="sec-title">1. 匯出常駐母庫（Excel / Notion 18欄）</div>
-    <button class="btn btn-primary" style="width:100%;margin-bottom:10px;" onclick="exportFullCSV()">📥 下載最新母庫 CSV（${GAMES.length} 款）</button>
-    <div class="sync-box" style="background:var(--info-bg);border-color:var(--info-border);color:var(--info-fg);margin-top:8px;">
-      <strong>多人協作提醒：本機資料各自獨立，不會自動同步</strong><br/>
-      每位同工在自己電腦／手機的修改都只存在該瀏覽器裡。<strong>協作標準流程：</strong>改完按「下載完整備份 JSON」傳給組長 → 組長按下方「合併隊友備份」即可安全彙整。
-    </div>
-    <div class="sec-title">2. 團隊協作與整包備份（含專案、母庫、道具倉庫、年度行事曆）</div>
-    <button class="btn btn-primary" style="width:100%;margin-bottom:8px;" onclick="exportTeamJSON()">📤 下載備份（JSON）</button>
-    <input id="syncJsonFileInput" type="file" accept=".json,application/json" style="position:fixed;left:-9999px;top:0;width:1px;height:1px;opacity:0;" onchange="importTeamJSON(event)" />
-    <div class="card-actions">
-      <button type="button" class="btn btn-outline" style="text-align:center;cursor:pointer;" onclick="triggerTeamJsonImport('merge')">🔀 合併隊友備份</button>
-      <button type="button" class="btn btn-outline" style="text-align:center;cursor:pointer;color:var(--danger-fg);" onclick="triggerTeamJsonImport('replace')">🔄 完整覆蓋還原</button>
-    </div>
-    <details style="margin-top:8px;font-size:12px;color:var(--muted);">
-      <summary style="cursor:pointer;font-weight:600;">若預覽視窗無法開啟選檔視窗，可點此直接貼上 JSON 備份內容</summary>
-      <textarea id="syncJsonPasteBox" style="width:100%;min-height:74px;margin-top:6px;padding:8px;border:1px solid var(--border);border-radius:8px;font-family:monospace;font-size:11.5px;" placeholder="將 .json 備份檔內容全選複製貼在這裡..."></textarea>
-      <div style="display:flex;gap:8px;margin-top:6px;">
-        <button type="button" class="btn btn-outline" style="font-size:12px;padding:5px 10px;" onclick="importTeamJsonFromPaste('merge')">貼上並合併</button>
-        <button type="button" class="btn btn-outline" style="font-size:12px;padding:5px 10px;color:var(--danger-fg);" onclick="importTeamJsonFromPaste('replace')">貼上並完整覆蓋</button>
+
+    <div class="sec-title">1. ☁️ 團隊即時雲端同步（Supabase）</div>
+    <div class="sync-box" style="margin-bottom:10px;">
+      <div style="font-size:12.5px;color:var(--text);margin-bottom:10px;">${syncInfo}</div>
+      <div class="card-actions" style="margin-bottom:${isCloudReady ? '8px' : '10px'};">
+        <button type="button" class="btn btn-primary" style="font-size:12.5px;" onclick="cloudPushSnapshot()">⬆️ 上傳至雲端</button>
+        <button type="button" class="btn btn-outline" style="font-size:12.5px;" onclick="cloudPullSnapshot('merge')">⬇️ 雲端拉取合併</button>
+        <button type="button" class="btn btn-outline" style="font-size:12.5px;color:var(--danger-fg);" onclick="cloudPullSnapshot('replace')">🔄 雲端覆蓋本機</button>
       </div>
-    </details>
-    <div class="sec-title">3. ☁️ 團隊即時雲端同步（Supabase・免後端伺服器）</div>
-    ${(() => {
-      const c = loadCloudSyncCfg();
-      const syncInfo = c.lastSyncAt ? `最後雲端同步：${c.lastSyncAt.slice(0, 16).replace("T", " ")}${c.lastUpdatedBy ? "（" + esc(c.lastUpdatedBy) + "）" : ""}` : "尚未設定雲端連線（填寫後即可跨裝置直接推拉最新資料）";
-      return `
-        <div class="sync-box" style="margin-bottom:8px;">
-          <div style="font-size:12px;color:var(--muted);margin-bottom:8px;">${syncInfo}</div>
-          <div style="display:grid;gap:6px;margin-bottom:8px;">
-            <input id="cloudSyncUrl" class="vault-inp" type="url" placeholder="Supabase Project URL（例：https://xxxx.supabase.co）" value="${esc(c.url)}" />
-            <input id="cloudSyncKey" class="vault-inp" type="password" placeholder="Supabase Publishable Key（sb_publishable_...）或 Legacy Anon Key" value="${esc(c.anonKey)}" />
-            <div style="display:flex;gap:6px;">
-              <input id="cloudSyncRoom" class="vault-inp" style="flex:1;" type="text" placeholder="團隊同步房號" value="${esc(c.roomId || "cl-activity-team")}" />
-              <button type="button" class="btn btn-outline" style="flex:0 0 auto;padding:6px 12px;font-size:12px;" onclick="saveCloudSyncCfgFromUI()">儲存連線</button>
-            </div>
-          </div>
-          <div class="card-actions">
-            <button type="button" class="btn btn-primary" style="font-size:12.5px;" onclick="cloudPushSnapshot()">⬆️ 上傳至雲端</button>
-            <button type="button" class="btn btn-outline" style="font-size:12.5px;" onclick="cloudPullSnapshot('merge')">⬇️ 雲端拉取合併</button>
-            <button type="button" class="btn btn-outline" style="font-size:12.5px;color:var(--danger-fg);" onclick="cloudPullSnapshot('replace')">🔄 雲端覆蓋本機</button>
-          </div>
-          <div style="margin-top:6px;text-align:right;">
-            <button type="button" class="reset-btn" style="font-size:11.5px;" onclick="copySupabaseSetupSql()">📋 複製首次建表 SQL（10行）</button>
+      <details ${isCloudReady ? "" : "open"} style="margin-top:6px;border-top:1px solid var(--border);padding-top:8px;">
+        <summary style="cursor:pointer;font-size:12px;font-weight:700;color:var(--muted);">⚙️ 雲端連線設定（${isCloudReady ? "已連線・點此展開修改" : "首次設定"}）</summary>
+        <div style="display:grid;gap:6px;margin-top:8px;">
+          <input id="cloudSyncUrl" class="vault-inp" type="url" placeholder="Supabase Project URL（例：https://xxxx.supabase.co）" value="${esc(cloudCfg.url)}" />
+          <input id="cloudSyncKey" class="vault-inp" type="password" placeholder="Supabase Publishable Key（sb_publishable_...）或 Legacy Anon Key" value="${esc(cloudCfg.anonKey)}" />
+          <div style="display:flex;gap:6px;">
+            <input id="cloudSyncRoom" class="vault-inp" style="flex:1;" type="text" placeholder="團隊同步房號" value="${esc(cloudCfg.roomId || "cl-activity-team")}" />
+            <button type="button" class="btn btn-outline" style="flex:0 0 auto;padding:6px 12px;font-size:12px;" onclick="saveCloudSyncCfgFromUI()">儲存連線</button>
           </div>
         </div>
-      `;
-    })()}
-    <div class="sec-title">4. 活動組人員名單匯入與權限管理</div>
-    <button class="btn btn-outline" style="width:100%;" onclick="closeModal('syncModal');openRosterModal();">開啟人員名單匯入與權限開通頁面（目前 ${typeof teamRoster !== "undefined" ? teamRoster.length : 0} 人）</button>
+        <div style="margin-top:6px;text-align:right;">
+          <button type="button" class="reset-btn" style="font-size:11.5px;" onclick="copySupabaseSetupSql()">📋 複製首次建表 SQL（10行）</button>
+        </div>
+      </details>
+    </div>
+
+    <details ${isCloudReady ? "" : "open"} style="border:1px solid var(--border);border-radius:10px;padding:10px 12px;background:var(--surface-soft);margin-bottom:10px;">
+      <summary style="cursor:pointer;font-size:13px;font-weight:800;color:var(--text);">2. 進階離線備份與匯出（JSON 整包／母庫 CSV ${GAMES.length} 款）</summary>
+      <div style="margin-top:10px;">
+        ${isCloudReady ? "" : `<div class="sync-box" style="background:var(--info-bg);border-color:var(--info-border);color:var(--info-fg);margin-bottom:10px;">
+          <strong>離線協作提醒：未啟用雲端時，本機資料各自獨立</strong><br/>
+          改完按「下載備份（JSON）」傳給組長 → 組長按下方「合併隊友備份」即可安全彙整。
+        </div>`}
+        <button class="btn btn-outline" style="width:100%;margin-bottom:8px;" onclick="exportFullCSV()">📥 下載最新母庫 CSV（Excel / Notion 18欄・${GAMES.length} 款）</button>
+        <button class="btn btn-outline" style="width:100%;margin-bottom:8px;" onclick="exportTeamJSON()">📤 下載完整備份（JSON 整包）</button>
+        <input id="syncJsonFileInput" type="file" accept=".json,application/json" style="position:fixed;left:-9999px;top:0;width:1px;height:1px;opacity:0;" onchange="importTeamJSON(event)" />
+        <div class="card-actions">
+          <button type="button" class="btn btn-outline" style="text-align:center;cursor:pointer;" onclick="triggerTeamJsonImport('merge')">🔀 合併隊友備份</button>
+          <button type="button" class="btn btn-outline" style="text-align:center;cursor:pointer;color:var(--danger-fg);" onclick="triggerTeamJsonImport('replace')">🔄 完整覆蓋還原</button>
+        </div>
+        <details style="margin-top:8px;font-size:12px;color:var(--muted);">
+          <summary style="cursor:pointer;font-weight:600;">若預覽視窗無法開啟選檔視窗，可點此直接貼上 JSON 備份內容</summary>
+          <textarea id="syncJsonPasteBox" style="width:100%;min-height:74px;margin-top:6px;padding:8px;border:1px solid var(--border);border-radius:8px;font-family:monospace;font-size:11.5px;" placeholder="將 .json 備份檔內容全選複製貼在這裡..."></textarea>
+          <div style="display:flex;gap:8px;margin-top:6px;">
+            <button type="button" class="btn btn-outline" style="font-size:12px;padding:5px 10px;" onclick="importTeamJsonFromPaste('merge')">貼上並合併</button>
+            <button type="button" class="btn btn-outline" style="font-size:12px;padding:5px 10px;color:var(--danger-fg);" onclick="importTeamJsonFromPaste('replace')">貼上並完整覆蓋</button>
+          </div>
+        </details>
+      </div>
+    </details>
+
+    ${isNonAdminSession ? "" : `
+      <div class="sec-title">3. 活動組人員名單與權限管理</div>
+      <button class="btn btn-outline" style="width:100%;" onclick="closeModal('syncModal');openRosterModal();">開啟人員名單與專屬連結管理（目前 ${typeof teamRoster !== "undefined" ? teamRoster.length : 0} 人）</button>
+    `}
   `;
   document.getElementById("syncModal").classList.add("open");
 }

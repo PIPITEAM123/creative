@@ -369,7 +369,8 @@ const OPS_SETS = {
 };
 
 const memStore = {};
-function safeGet(k) { try { return window.localStorage.getItem(k); } catch (e) { return memStore[k] || null; } }
+function safeGet(k) { try { return window.localStorage.getItem(k); } catch (e) { console.warn("[activity-db] safeGet fallback:", e); return memStore[k] || null; } }
+function safeRemove(k) { try { delete memStore[k]; window.localStorage.removeItem(k); } catch (e) { console.warn("[activity-db] safeRemove failed:", e); } }
 let _quotaWarnedAt = 0;
 function debounce(fn, wait = 150) {
   let t = null;
@@ -378,21 +379,7 @@ function debounce(fn, wait = 150) {
     t = setTimeout(() => { t = null; fn.apply(this, args); }, wait);
   };
 }
-function updateStorageMeter() {
-  const wrap = document.getElementById("sbStorageMeter");
-  const txt = document.getElementById("sbStorageText");
-  const fill = document.getElementById("sbStorageFill");
-  if (!wrap || !txt || !fill || typeof getLocalStorageUsageKB !== "function") return;
-  const kb = getLocalStorageUsageKB();
-  const mb = kb / 1024;
-  const maxMb = 5.0;
-  const pct = Math.min(100, Math.max(2, (mb / maxMb) * 100));
-  txt.textContent = mb.toFixed(2) + " / 5 MB";
-  fill.style.width = pct.toFixed(1) + "%";
-  wrap.classList.toggle("warn", pct >= 75 && pct < 90);
-  wrap.classList.toggle("danger", pct >= 90);
-}
-const _debouncedStorageMeter = debounce(updateStorageMeter, 350);
+// v97: sidebar storage meter removed (live meter lives in Cloud Sync modal)
 const _debouncedPlanRender = debounce(() => {
   const active = document.activeElement;
   const isPlanSearch = active && active.id === "planSearchInput";
@@ -400,7 +387,7 @@ const _debouncedPlanRender = debounce(() => {
   renderPlanView();
   if (isPlanSearch) {
     const el = document.getElementById("planSearchInput");
-    if (el) { el.focus(); try { if (pos !== null) el.setSelectionRange(pos, pos); } catch (_) {} }
+    if (el) { el.focus(); try { if (pos !== null) el.setSelectionRange(pos, pos); } catch (_) { console.warn("[activity-db]", _); } }
   }
 }, 150);
 const _debouncedVaultRender = debounce(() => {
@@ -410,7 +397,7 @@ const _debouncedVaultRender = debounce(() => {
   renderPropVault();
   if (isVS) {
     const el = document.getElementById("vaultSearchInput");
-    if (el) { el.focus(); try { if (pos !== null) el.setSelectionRange(pos, pos); } catch (_) {} }
+    if (el) { el.focus(); try { if (pos !== null) el.setSelectionRange(pos, pos); } catch (_) { console.warn("[activity-db]", _); } }
   }
 }, 150);
 const _debouncedCalRender = debounce(() => {
@@ -420,7 +407,7 @@ const _debouncedCalRender = debounce(() => {
   renderAnnualCalendar();
   if (isCS) {
     const el = document.getElementById("calSearchInput");
-    if (el) { el.focus(); try { if (pos !== null) el.setSelectionRange(pos, pos); } catch (_) {} }
+    if (el) { el.focus(); try { if (pos !== null) el.setSelectionRange(pos, pos); } catch (_) { console.warn("[activity-db]", _); } }
   }
 }, 150);
 const _debouncedPickerRender = debounce(() => {
@@ -433,7 +420,6 @@ function safeSet(k, v) {
     _debouncedStorageMeter();
   } catch (e) {
     memStore[k] = v;
-    updateStorageMeter();
     const now = Date.now();
     if (now - _quotaWarnedAt > 8000) {
       _quotaWarnedAt = now;
@@ -443,7 +429,7 @@ function safeSet(k, v) {
     }
   }
 }
-if (typeof setTimeout === "function") setTimeout(() => { updateStorageMeter(); if (typeof syncSbBackupBadge === "function") syncSbBackupBadge(); }, 180);
+
 // === v64 ARCHIVED OUTDOOR PROJECTS (2023-2026, 7 EVENTS / 125 STATIONS) & REAL WAREHOUSE VAULT ===
 let ARCHIVED_OUTDOOR_PROJECTS = __ARCHIVED_OUTDOOR_JSON__;
 const EXTERNAL_ARCHIVE_MANIFEST = "__EXTERNAL_ARCHIVE_MANIFEST__";
@@ -491,38 +477,8 @@ if (typeof navigator !== "undefined" && "serviceWorker" in navigator && typeof l
 const _planUndoStack = [];
 const _PLAN_UNDO_MAX = 12;
 
-function syncSbBackupBadge() {
-  const badge = document.getElementById("sbBackupBadge");
-  const txt = document.getElementById("sbBackupText");
-  if (!badge || !txt) return;
-  const edits = parseInt(safeGet("activity_edits_since_backup") || "0", 10) || 0;
-  const lastIso = safeGet("activity_last_backup_at") || "";
-  if (edits > 0) {
-    badge.classList.add("dirty");
-    txt.textContent = "未備份 " + edits + " 筆";
-  } else {
-    badge.classList.remove("dirty");
-    if (lastIso) {
-      const d = new Date(lastIso);
-      const hm = isNaN(d.getTime()) ? "" : (String(d.getHours()).padStart(2, "0") + ":" + String(d.getMinutes()).padStart(2, "0"));
-      txt.textContent = hm ? ("已備份 " + hm) : "已備份";
-    } else {
-      txt.textContent = "尚未匯出備份";
-    }
-  }
-}
-
-function updatePlanUndoUI() {
-  const btn = document.getElementById("btnPlanUndo");
-  if (!btn) return;
-  if (_planUndoStack.length > 0) {
-    const top = _planUndoStack[_planUndoStack.length - 1];
-    btn.classList.add("visible");
-    btn.title = "復原：" + (top.label || "上一步變更") + " (⌘Z / Ctrl+Z)";
-  } else {
-    btn.classList.remove("visible");
-  }
-}
+function syncSbBackupBadge() {}
+function updatePlanUndoUI() {}
 
 function pushPlanUndo(label) {
   try {
@@ -535,7 +491,7 @@ function pushPlanUndo(label) {
     });
     if (_planUndoStack.length > _PLAN_UNDO_MAX) _planUndoStack.shift();
     updatePlanUndoUI();
-  } catch (_) {}
+  } catch (_) { console.warn("[activity-db]", _); }
 }
 
 function undoLastPlanChange() {
@@ -1094,22 +1050,6 @@ let isReadOnlyMode = false;
 function applyReadOnlyUI(locked) {
   isReadOnlyMode = !!locked;
   document.body.classList.toggle("readonly-mode", isReadOnlyMode);
-  const btn = document.getElementById("btnToggleReadOnly");
-  const lbl = document.getElementById("roBtnLabel");
-  const ico = document.getElementById("roBtnIcon");
-  if (btn) btn.classList.toggle("ro-locked", isReadOnlyMode);
-  if (lbl) lbl.textContent = isReadOnlyMode ? "瀏覽鎖定" : "編輯中";
-  if (ico) {
-    ico.innerHTML = isReadOnlyMode
-      ? '<rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/>'
-      : '<rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 9.9-1"/>';
-  }
-}
-function toggleReadOnlyMode() {
-  const next = !isReadOnlyMode;
-  safeSet("activity_readonly_mode", next ? "1" : "0");
-  applyReadOnlyUI(next);
-  showToast(next ? "已開啟「瀏覽鎖定模式」（防誤觸鍵盤與誤刪）" : "已切回「編輯模式」");
 }
 let _uiDlgResolve = null;
 let _uiDlgMode = "confirm";
@@ -2869,7 +2809,7 @@ async function addCompressedImagesToTarget(files, scope, idOrIdx, rerenderFastRe
       const res = await compressImageFileToDataUrl(file, 640, 0.68);
       arr.push({ id: "img_" + Date.now() + "_" + Math.floor(Math.random() * 10000), dataUrl: res.dataUrl, kb: res.kb });
       added++; totalKb += res.kb;
-    } catch (e) {}
+    } catch (e) { console.warn("[activity-db]", e); }
   }
   if (added) {
     saveProjects();
@@ -2977,7 +2917,7 @@ function onPlanRowDragStart(e, uid) {
   if (document.body.classList.contains("readonly-mode")) { e.preventDefault(); return; }
   _draggedPlanUid = uid;
   e.dataTransfer.effectAllowed = "move";
-  try { e.dataTransfer.setData("text/plain", uid); } catch (_) {}
+  try { e.dataTransfer.setData("text/plain", uid); } catch (_) { console.warn("[activity-db]", _); }
   const tr = e.currentTarget;
   setTimeout(() => { if (tr) tr.classList.add("row-dragging"); }, 0);
 }
@@ -5853,12 +5793,10 @@ function runStorageMigration() {
     const curVer = parseInt(safeGet(APP_STORAGE_SCHEMA_KEY) || "0", 10) || 0;
     if (curVer < APP_STORAGE_SCHEMA_VER) {
       LEGACY_PRUNE_KEYS.forEach(k => {
-        try {
-          if (localStorage.getItem(k) !== null) {
-            localStorage.removeItem(k);
-            pruned++;
-          }
-        } catch (e) {}
+        if (safeGet(k) !== null) {
+          safeRemove(k);
+          pruned++;
+        }
       });
       safeSet(APP_STORAGE_SCHEMA_KEY, String(APP_STORAGE_SCHEMA_VER));
     }
@@ -5913,7 +5851,7 @@ function loadCloudSyncCfg() {
         return { url: "", anonKey: "", roomId: "cl-activity-team", lastSyncAt: "", lastUpdatedBy: "", ...parsed };
       }
     }
-  } catch (e) {}
+  } catch (e) { console.warn("[activity-db]", e); }
   return { url: "", anonKey: "", roomId: "cl-activity-team", lastSyncAt: "", lastUpdatedBy: "" };
 }
 function saveCloudSyncCfg(cfg) {
@@ -5944,25 +5882,82 @@ create policy "activity_team_rw" on public.activity_team_state
   copyText(sql);
   showToast("已複製 Supabase 建表 SQL，貼到 SQL Editor 執行即可啟用！");
 }
+function buildSupabaseHeaders(anonKey, extra) {
+  const headers = { "apikey": anonKey, ...(extra || {}) };
+  if (!String(anonKey || "").startsWith("sb_publishable_")) {
+    headers["Authorization"] = `Bearer ${anonKey}`;
+  }
+  return headers;
+}
+function setCloudUpdateBadge(hasUpdate, meta) {
+  const btn = document.getElementById("btnOpenSync");
+  if (!btn) return;
+  btn.classList.toggle("has-update", !!hasUpdate);
+  if (hasUpdate && meta) {
+    const t = meta.updated_at ? meta.updated_at.slice(0, 16).replace("T", " ") : "";
+    const by = meta.updated_by || "隊友";
+    btn.title = `雲端有新更新（${by} 於 ${t}），建議點此先拉取合併`;
+  } else {
+    btn.title = "雲端同步、離線備份與人員權限";
+  }
+}
+async function fetchCloudMeta(cfg) {
+  const room = encodeURIComponent(cfg.roomId || "cl-activity-team");
+  const url = `${cfg.url}/rest/v1/activity_team_state?room_id=eq.${room}&select=updated_at,updated_by`;
+  const res = await fetch(url, { headers: buildSupabaseHeaders(cfg.anonKey) });
+  if (!res.ok) return null;
+  const rows = await res.json();
+  return Array.isArray(rows) && rows.length ? rows[0] : null;
+}
+async function checkCloudUpdateBadge() {
+  const cfg = loadCloudSyncCfg();
+  if (!cfg.url || !cfg.anonKey || typeof fetch !== "function") return;
+  try {
+    const remote = await fetchCloudMeta(cfg);
+    if (!remote || !remote.updated_at) return;
+    const remoteMs = new Date(remote.updated_at).getTime();
+    const localMs = cfg.lastSyncAt ? new Date(cfg.lastSyncAt).getTime() : 0;
+    if (!isNaN(remoteMs) && remoteMs > localMs + 2000) {
+      setCloudUpdateBadge(true, remote);
+      showToast(`☁️ 雲端有隊友新更新（${remote.updated_by || "同工"}），可點左側「雲端同步」拉取合併`);
+    } else {
+      setCloudUpdateBadge(false);
+    }
+  } catch (e) {
+    console.warn("[activity-db] cloud update check skipped:", e);
+  }
+}
 async function cloudPushSnapshot() {
   const cfg = loadCloudSyncCfg();
   if (!cfg.url || !cfg.anonKey) {
-    showToast("請先填寫並儲存 Supabase Project URL 與 Anon Key");
+    showToast("請先填寫並儲存 Supabase Project URL 與 Publishable Key");
     return;
   }
   const actor = (typeof activeAccessSession !== "undefined" && activeAccessSession && activeAccessSession.name) ? activeAccessSession.name : "活動組同工";
   const payload = buildTeamBackupPayload();
   const endpoint = `${cfg.url}/rest/v1/activity_team_state?on_conflict=room_id`;
   try {
-    showToast("正在上傳最新狀態至 Supabase 雲端...");
-    const headers = {
-      "Content-Type": "application/json",
-      "apikey": cfg.anonKey,
-      "Prefer": "resolution=merge-duplicates,return=representation"
-    };
-    if (!String(cfg.anonKey || "").startsWith("sb_publishable_")) {
-      headers["Authorization"] = `Bearer ${cfg.anonKey}`;
+    // v97 Optimistic Locking: check if cloud has a newer snapshot before overwriting
+    const remote = await fetchCloudMeta(cfg);
+    if (remote && remote.updated_at) {
+      const remoteMs = new Date(remote.updated_at).getTime();
+      const localMs = cfg.lastSyncAt ? new Date(cfg.lastSyncAt).getTime() : 0;
+      if (!isNaN(remoteMs) && remoteMs > localMs + 2000) {
+        const rTime = remote.updated_at.slice(0, 16).replace("T", " ");
+        const rBy = remote.updated_by || "隊友";
+        const force = await uiConfirm(`⚠️ 偵測到雲端已有較新資料（由「${rBy}」於 ${rTime} 更新）。\n\n直接上傳會覆蓋對方剛更新的內容！建議先按「取消」，再點「雲端拉取合併」。\n\n確定要強制覆蓋雲端嗎？`);
+        if (!force) {
+          setCloudUpdateBadge(true, remote);
+          showToast("已取消上傳，建議先點「雲端拉取合併」");
+          return;
+        }
+      }
     }
+    showToast("正在上傳最新狀態至 Supabase 雲端...");
+    const headers = buildSupabaseHeaders(cfg.anonKey, {
+      "Content-Type": "application/json",
+      "Prefer": "resolution=merge-duplicates,return=representation"
+    });
     const res = await fetch(endpoint, {
       method: "POST",
       headers,
@@ -5977,6 +5972,7 @@ async function cloudPushSnapshot() {
     saveCloudSyncCfg({ ...cfg, lastSyncAt: payload.exportedAt, lastUpdatedBy: actor });
     safeSet("activity_last_backup_at", payload.exportedAt);
     safeSet("activity_edits_since_backup", "0");
+    setCloudUpdateBadge(false);
     updateBackupReminderUI();
     if (document.getElementById("syncModal")?.classList.contains("open")) openSyncModal();
     showToast(`已成功上傳雲端（更新者：${actor}）！`);
@@ -6008,6 +6004,7 @@ async function cloudPullSnapshot(mode) {
     }
     const row = rows[0];
     saveCloudSyncCfg({ ...cfg, lastSyncAt: row.updated_at || new Date().toISOString(), lastUpdatedBy: row.updated_by || "" });
+    setCloudUpdateBadge(false);
     await applyTeamJsonObject(row.payload, mode || "merge");
   } catch (err) {
     console.warn("Cloud pull failed:", err);
@@ -6311,7 +6308,7 @@ let customOpsSets = (() => {
       const p = JSON.parse(raw);
       if (p && typeof p === "object") return p;
     }
-  } catch (e) {}
+  } catch (e) { console.warn("[activity-db]", e); }
   return null;
 })();
 
@@ -7067,7 +7064,7 @@ function loadTeamRoster() {
     } else {
       rosterSiteBaseUrl = "https://a0952388847-spec.github.io/creative/";
     }
-  } catch (e) {}
+  } catch (e) { console.warn("[activity-db]", e); }
   syncTeamRosterUI();
 }
 
@@ -7081,8 +7078,6 @@ function getActiveRosterNames() {
 }
 
 function syncTeamRosterUI() {
-  const pill = document.getElementById("rosterCountPill");
-  if (pill) pill.textContent = String(teamRoster.filter(m => m.enabled !== false).length);
   const dl = document.getElementById("teamRosterDatalist");
   if (dl) {
     dl.innerHTML = getActiveRosterNames().map(n => `<option value="${esc(n)}"></option>`).join("");
@@ -7384,21 +7379,8 @@ function exportRosterCSV() {
   showToast(`已匯出人員名單 CSV（共 ${teamRoster.length} 人）！`);
 }
 
-function applyAccessSession(session) {
-  activeAccessSession = session;
-  const banner = document.getElementById("accessSessionBanner");
-  const txt = document.getElementById("accessSessionText");
-  const exitBtn = document.getElementById("btnExitPreview");
-  const rosterBtn = document.getElementById("btnOpenRoster");
-  const roBtn = document.getElementById("btnToggleReadOnly");
-
-  if (!session) {
-    if (banner) banner.classList.remove("show");
-    if (exitBtn) exitBtn.style.display = "none";
-    if (rosterBtn) rosterBtn.style.display = "";
-    if (roBtn) roBtn.style.display = "";
-    document.querySelectorAll(".hub-pill, .mbn-btn[data-mbn]").forEach(el => { el.style.display = ""; });
-    // v65 boot migration: Outdoor 3 categories (HOORAY / 春日嘉年華 / 秋日嘉年華) + 2023-2026 archive + 150 大倉 props
+function runBootMigrations() {
+  // v65-v97 unconditional boot migrations (runs even when opened via ?member= links)
   if (safeGet("activity_outdoor_3cat_v2") !== "1" && Array.isArray(projects)) {
     let changed = false;
     projects.forEach(p => {
@@ -7610,7 +7592,19 @@ function applyAccessSession(session) {
     safeSet("activity_projects_v10", JSON.stringify(projects));
     safeSet("activity_active_project_v10", activeProjectId);
   }
-  applyReadOnlyUI(safeGet("activity_readonly_mode") === "1");
+}
+
+function applyAccessSession(session) {
+  activeAccessSession = session;
+  const banner = document.getElementById("accessSessionBanner");
+  const txt = document.getElementById("accessSessionText");
+  const exitBtn = document.getElementById("btnExitPreview");
+
+  if (!session) {
+    if (banner) banner.classList.remove("show");
+    if (exitBtn) exitBtn.style.display = "none";
+    document.querySelectorAll(".hub-pill, .mbn-btn[data-mbn]").forEach(el => { el.style.display = ""; });
+    applyReadOnlyUI(false);
     return;
   }
 
@@ -7639,16 +7633,10 @@ function applyAccessSession(session) {
 
   if (session.role === "view") {
     applyReadOnlyUI(true);
-    if (roBtn) roBtn.style.display = "none";
-    if (rosterBtn && !session.isPreview) rosterBtn.style.display = "none";
   } else if (session.role === "edit") {
     applyReadOnlyUI(false);
-    if (roBtn) roBtn.style.display = "";
-    if (rosterBtn && !session.isPreview) rosterBtn.style.display = "none";
   } else {
     applyReadOnlyUI(false);
-    if (roBtn) roBtn.style.display = "";
-    if (rosterBtn) rosterBtn.style.display = "";
   }
 }
 
@@ -7676,7 +7664,7 @@ function applyAccessSessionFromUrl() {
     const hubsParam = (params.get("hubs") || "").trim();
     const hubs = hubsParam ? hubsParam.split(",").map(s => s.trim()).filter(h => ALL_HUB_KEYS.includes(h)) : [...ALL_HUB_KEYS];
     applyAccessSession({ name: memberName, role, hubs, isPreview: false });
-  } catch (e) {}
+  } catch (e) { console.warn("[activity-db]", e); }
 }
 
 function openRosterModal(tab) {
@@ -9497,7 +9485,7 @@ let meetingArchive = (() => {
       const parsed = JSON.parse(raw);
       if (Array.isArray(parsed) && parsed.length) return parsed;
     }
-  } catch (e) {}
+  } catch (e) { console.warn("[activity-db]", e); }
   return JSON.parse(JSON.stringify(DEFAULT_MEETING_ARCHIVE));
 })();
 
@@ -9878,7 +9866,7 @@ function getFixedOutdoorSlotId(eventType) {
   if (eventType === "spring_carnival") return "proj_spring_carnival";
   return "proj_autumn_carnival";
 }
-function cloneArchivedEventToPlan(evId) {
+async function cloneArchivedEventToPlan(evId) {
   const ev = getAllArchivedEvents().find(e => e.id === evId);
   if (!ev) return;
   const slotId = getFixedOutdoorSlotId(ev.eventType);
@@ -9887,7 +9875,7 @@ function cloneArchivedEventToPlan(evId) {
   const existingCnt = (slot.items || []).length;
   const slotLabel = arcTypeLabel(ev.eventType);
   if (existingCnt > 0) {
-    const ok = confirm(`「${slotLabel}」工作區目前已有 ${existingCnt} 關。\n按「確定」會將「${ev.name}」的 ${(ev.items||[]).length} 關附加在後方（不會覆蓋原本的關卡）。`);
+    const ok = await uiConfirm(`「${slotLabel}」工作區目前已有 ${existingCnt} 關。\n按「確定」會將「${ev.name}」的 ${(ev.items||[]).length} 關附加在後方（不會覆蓋原本的關卡）。`);
     if (!ok) return;
   }
   if (typeof pushUndoSnapshot === "function") pushUndoSnapshot(`從歷屆帶入：${ev.name}`);
@@ -10209,11 +10197,11 @@ function exportArchivedEventCsv(evId) {
   a.click();
   setTimeout(() => URL.revokeObjectURL(a.href), 1000);
 }
-function deleteCustomArchiveEvent(evId) {
+async function deleteCustomArchiveEvent(evId) {
   const list = loadCustomArchives();
   const target = list.find(e => e.id === evId);
   if (!target) return;
-  if (!confirm(`確定要移除自行匯入的歷屆檔案「${target.name}」嗎？`)) return;
+  if (!await uiConfirm(`確定要移除自行匯入的歷屆檔案「${target.name}」嗎？`)) return;
   const next = list.filter(e => e.id !== evId);
   saveCustomArchives(next);
   if (arcSelectedId === evId) arcSelectedId = "";
@@ -10411,10 +10399,10 @@ function parseArchiveRowsToItems(rows) {
   }
   return items;
 }
-function resetArchiveSupplement(evId) {
+async function resetArchiveSupplement(evId) {
   const patches = loadArchivePatches();
   if (!patches[evId]) return;
-  if (!confirm("確定要還原此屆別的補充匯入資料與原檔來源修改，回到原始內建檔案嗎？")) return;
+  if (!await uiConfirm("確定要還原此屆別的補充匯入資料與原檔來源修改，回到原始內建檔案嗎？")) return;
   delete patches[evId];
   saveArchivePatches(patches);
   renderArchivesHub();
@@ -10768,7 +10756,7 @@ function renderArchivesHub(preserveSearchFocus) {
     const inp = document.getElementById("arcSearchInput");
     if (inp) {
       inp.focus();
-      try { inp.setSelectionRange(selStart, selEnd); } catch (e) {}
+      try { inp.setSelectionRange(selStart, selEnd); } catch (e) { console.warn("[activity-db]", e); }
     }
   }
 }
@@ -11284,7 +11272,7 @@ function richExec(editorId, cmd, val) {
   const el = document.getElementById(editorId);
   if (!el) return;
   el.focus();
-  try { document.execCommand(cmd, false, val || null); } catch (e) {}
+  try { document.execCommand(cmd, false, val || null); } catch (e) { console.warn("[activity-db]", e); }
   saveRichMeetingContent(editorId);
 }
 
@@ -11295,7 +11283,7 @@ function richInsertHtmlAtCursor(editorId, htmlStr) {
   let inserted = false;
   try {
     inserted = document.execCommand("insertHTML", false, htmlStr);
-  } catch (e) {}
+  } catch (e) { console.warn("[activity-db]", e); }
   if (!inserted) {
     el.innerHTML += htmlStr;
   }
@@ -12006,7 +11994,7 @@ let packingLists = (() => {
       const p = JSON.parse(raw);
       if (p && typeof p === "object") return p;
     }
-  } catch (e) {}
+  } catch (e) { console.warn("[activity-db]", e); }
   return {};
 })();
 function savePackingLists() {
@@ -12147,11 +12135,11 @@ const ESCAPE_OPS_KEY = "activity_escape_ops_v1";
 const PROJECT_BUDGETS_KEY = "activity_project_budgets_v1";
 
 let escapeOpsData = (() => {
-  try { const r = safeGet(ESCAPE_OPS_KEY); if (r) return JSON.parse(r) || {}; } catch (e) {}
+  try { const r = safeGet(ESCAPE_OPS_KEY); if (r) return JSON.parse(r) || {}; } catch (e) { console.warn("[activity-db]", e); }
   return {};
 })();
 let projectBudgets = (() => {
-  try { const r = safeGet(PROJECT_BUDGETS_KEY); if (r) return JSON.parse(r) || {}; } catch (e) {}
+  try { const r = safeGet(PROJECT_BUDGETS_KEY); if (r) return JSON.parse(r) || {}; } catch (e) { console.warn("[activity-db]", e); }
   return {};
 })();
 
@@ -12792,7 +12780,7 @@ function printEventHandbook() {
       w.document.write(doc);
       w.document.close();
       w.focus();
-      setTimeout(() => { try { w.print(); } catch (e) {} }, 250);
+      setTimeout(() => { try { w.print(); } catch (e) { console.warn("[activity-db]", e); } }, 250);
       return;
     }
   }
@@ -12862,7 +12850,7 @@ try {
             }
           });
         }
-      } catch (e) {}
+      } catch (e) { console.warn("[activity-db]", e); }
     });
   }
   const sap = safeGet("activity_active_project_v10"); if (sap) activeProjectId = sap;
@@ -12899,7 +12887,8 @@ try {
     }
     safeSet("v41_clean2024_done", "1");
   }
-  applyReadOnlyUI(safeGet("activity_readonly_mode") === "1");
+  runBootMigrations();
+  applyReadOnlyUI(false);
   const savedHub = safeGet("activity_active_hub");
   if (savedHub && HUB_META[savedHub]) activeHub = savedHub; else activeHub = "outdoor";
   loadTeamRoster();
@@ -12908,7 +12897,10 @@ try {
   initEmojiIconObserver();
   updateBackupReminderUI();
   runStorageMigration();
-  if (typeof setTimeout === 'function') setTimeout(() => { if (typeof ensureExternalArchivesLoaded === 'function') ensureExternalArchivesLoaded(); }, 600);
+  if (typeof setTimeout === 'function') {
+    setTimeout(() => { if (typeof ensureExternalArchivesLoaded === 'function') ensureExternalArchivesLoaded(); }, 600);
+    setTimeout(() => { if (typeof checkCloudUpdateBadge === 'function') checkCloudUpdateBadge(); }, 900);
+  }
 } catch (err) {
   document.body.innerHTML = `<div style="padding:24px;font-family:sans-serif;"><h2>載入發生錯誤</h2><pre>${err}</pre></div>`;
 }

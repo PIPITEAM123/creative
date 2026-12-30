@@ -58,7 +58,7 @@
     <div class="header-actions">
       <button type="button" class="hdr-btn hdr-btn-smart" onclick="openSpotlight()" title="全站搜尋 (⌘K)"><svg class="hdr-btn-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg> 全站搜尋 <kbd>⌘K</kbd></button>
       <button type="button" class="hdr-btn hdr-btn-add" onclick="onPrimaryAddClick()">＋ 新增母庫</button>
-      <button type="button" class="hdr-btn hdr-btn-sync" onclick="openSyncModal()" title="雲端同步、離線備份與人員權限"><svg class="hdr-btn-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z"/></svg> 雲端同步</button>
+      <button type="button" class="hdr-btn hdr-btn-sync" id="btnOpenSync" onclick="openSyncModal()" title="雲端同步、離線備份與人員權限"><svg class="hdr-btn-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z"/></svg> 雲端同步<span class="sync-update-dot" id="syncUpdateDot" aria-hidden="true"></span></button>
       <div class="sidebar-focus-bar">
         <button type="button" class="sb-mini-btn" id="btnToggleSidebar" onclick="toggleSidebarCollapse()" title="收合側邊欄進入投影專注模式 (快捷鍵 [)">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M9 4v16"/><path d="M15 9l-3 3 3 3"/></svg>

@@ -4240,3 +4240,17 @@ body[data-theme="dark"] .stage-bar-pro,
 body.dark-mode .stage-bar-pro { background: #1E293B; border-color: #334155; }
 body[data-theme="dark"] .vault-table th,
 body.dark-mode .vault-table th { background: #0F172A; color: #CBD5E1; border-color: #334155; }
+
+/* v97 Cloud Sync Update Indicator */
+.hdr-btn-sync { position: relative; }
+.sync-update-dot {
+  display: none;
+  width: 8px;
+  height: 8px;
+  border-radius: 999px;
+  background: #F59E0B;
+  box-shadow: 0 0 0 2px rgba(245, 158, 11, 0.35);
+  margin-left: 4px;
+  flex: 0 0 auto;
+}
+.hdr-btn-sync.has-update .sync-update-dot { display: inline-block; }

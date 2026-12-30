@@ -427,16 +427,16 @@ function setCloudSyncButtonsBusy(busy, activeBtnId, loadingText) {
     const el = document.getElementById(id);
     if (!el) return;
     if (busy) {
-      if (!el.dataset.origLabel) el.dataset.origLabel = el.textContent;
+      if (!el.dataset.origHtml) el.dataset.origHtml = el.innerHTML;
       el.disabled = true;
       el.classList.add("is-loading");
       if (id === activeBtnId && loadingText) el.textContent = loadingText;
     } else {
       el.disabled = false;
       el.classList.remove("is-loading");
-      if (el.dataset.origLabel) {
-        el.textContent = el.dataset.origLabel;
-        delete el.dataset.origLabel;
+      if (el.dataset.origHtml) {
+        el.innerHTML = el.dataset.origHtml;
+        delete el.dataset.origHtml;
       }
     }
   });
@@ -805,9 +805,9 @@ function openSyncModal() {
     <div class="sync-box" style="margin-bottom:10px;">
       <div style="font-size:12.5px;color:var(--text);margin-bottom:10px;">${syncInfo}</div>
       <div class="card-actions" style="margin-bottom:${isCloudReady ? '8px' : '10px'};">
-        <button id="btnCloudPush" type="button" class="btn btn-primary" style="font-size:12.5px;" onclick="cloudPushSnapshot()">⬆️ 上傳至雲端</button>
-        <button id="btnCloudPullMerge" type="button" class="btn btn-outline" style="font-size:12.5px;" onclick="cloudPullSnapshot('merge')">⬇️ 雲端拉取合併</button>
-        <button id="btnCloudPullReplace" type="button" class="btn btn-outline" style="font-size:12.5px;color:var(--danger-fg);" onclick="cloudPullSnapshot('replace')">🔄 雲端覆蓋本機</button>
+        <button id="btnCloudPush" type="button" class="btn btn-primary" style="font-size:12.5px;" onclick="cloudPushSnapshot()"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-2px;margin-right:4px;" aria-hidden="true"><path d="M12 19V5"/><path d="M6 11l6-6 6 6"/></svg>上傳至雲端</button>
+        <button id="btnCloudPullMerge" type="button" class="btn btn-outline" style="font-size:12.5px;" onclick="cloudPullSnapshot('merge')"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-2px;margin-right:4px;" aria-hidden="true"><path d="M12 5v14"/><path d="M18 13l-6 6-6-6"/></svg>雲端拉取合併</button>
+        <button id="btnCloudPullReplace" type="button" class="btn btn-outline" style="font-size:12.5px;color:var(--danger-fg);" onclick="cloudPullSnapshot('replace')"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-2px;margin-right:4px;" aria-hidden="true"><path d="M20 11a8 8 0 0 0-14.5-4.5"/><path d="M4 4v4h4"/><path d="M4 13a8 8 0 0 0 14.5 4.5"/><path d="M20 20v-4h-4"/></svg>雲端覆蓋本機</button>
       </div>
       <details ${isCloudReady ? "" : "open"} style="margin-top:6px;border-top:1px solid var(--border);padding-top:8px;">
         <summary style="cursor:pointer;font-size:12px;font-weight:700;color:var(--muted);">⚙️ 雲端連線設定（${isCloudReady ? "已連線・點此展開修改" : "首次設定"}）</summary>

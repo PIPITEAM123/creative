@@ -4255,7 +4255,46 @@ box-shadow: 0 0 0 2px rgba(245, 158, 11, 0.35);
 margin-left: 4px;
 flex: 0 0 auto;
 }
-.hdr-btn-sync.has-update .sync-update-dot { display: inline-block; }</style>
+.hdr-btn-sync.has-update .sync-update-dot { display: inline-block; }
+.skip-link {
+position: fixed;
+top: -100px;
+left: 12px;
+z-index: var(--z-lightbox);
+background: var(--primary);
+color: #FFFFFF;
+padding: 10px 16px;
+border-radius: 999px;
+font-size: 13px;
+font-weight: 800;
+text-decoration: none;
+box-shadow: 0 4px 14px rgba(0, 0, 0, 0.28);
+transition: top 0.15s ease;
+}
+.skip-link:focus { top: 12px; }
+@media (max-width: 720px) {
+.vault-table-wrap { background: transparent; border: none; box-shadow: none; overflow: visible; }
+.vault-table { min-width: 0; display: block; }
+.vault-table thead { display: none; }
+.vault-table tbody { display: flex; flex-direction: column; gap: 10px; }
+.vault-table tr {
+display: grid;
+grid-template-columns: repeat(2, minmax(0, 1fr));
+gap: 8px;
+padding: 12px;
+border-radius: 12px;
+background: var(--surface);
+border: 1px solid var(--border);
+}
+.vault-table td {
+display: block;
+padding: 0;
+border: none;
+}
+.vault-table td:nth-child(1),
+.vault-table td:nth-child(2) { grid-column: 1 / -1; }
+.vault-table td:last-child { grid-column: 1 / -1; display: flex; justify-content: flex-end; gap: 6px; padding-top: 6px; border-top: 1px dashed var(--border); }
+}</style>
 <link rel="manifest" href="manifest.json">
 <meta name="theme-color" content="#1B4332">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -4263,8 +4302,9 @@ flex: 0 0 auto;
 <meta name="apple-mobile-web-app-title" content="活動組資料庫">
 </head>
 <body>
-<header>
-  <div class="hub-bar" id="hubBar">
+<a class="skip-link" href="#mainContent">跳至主內容</a>
+<header aria-label="功能側邊欄">
+  <div class="hub-bar" id="hubBar" role="navigation" aria-label="分館導覽">
     <button type="button" class="hub-pill active" data-hub="outdoor" onclick="switchHub('outdoor')">
       <span class="hub-ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3L3.5 19h17L12 3z" fill="currentColor" fill-opacity="0.16"/><path d="M12 3v16"/><path d="M9.5 19l2.5-5 2.5 5"/><path d="M2 19h20"/></svg></span>
       <span class="hub-lbl"><span class="hub-lbl-main">嘉年華 ／ HOORAY</span><small>音樂公園・營會闖關</small></span>
@@ -4296,7 +4336,7 @@ flex: 0 0 auto;
   </div>
   <div class="header-top">
     <div class="header-title-wrap">
-      <img class="header-mascot-img" id="hubMascotImg" src="./assets/thumb.jpg" alt="分館吉祥物" />
+      <img class="header-mascot-img" id="hubMascotImg" src="./assets/thumb.jpg" alt="分館吉祥物" width="320" height="180" decoding="async" />
       <h1>活動組資料庫</h1>
       <div class="stats-pill" id="headerStats">母庫 152 款</div>
     </div>
@@ -4328,10 +4368,10 @@ flex: 0 0 auto;
   <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M9 4v16"/><path d="M13 9l3 3-3 3"/></svg>
   展開選單
 </button>
-<main>
+<main id="mainContent" tabindex="-1">
   <div id="countdownAlertHost"></div>
   <div class="hub-art-banner" id="hubArtBanner">
-    <img class="hub-art-thumb" id="hubArtThumb" src="./assets/thumb.jpg" alt="分館插畫" />
+    <img class="hub-art-thumb" id="hubArtThumb" src="./assets/thumb.jpg" alt="分館插畫" width="120" height="68" loading="lazy" decoding="async" />
     <div class="hub-art-banner-text">
       <div class="hub-art-banner-title">
         <span id="hubArtTitle">Change Life Church｜嘉年華 &amp; HOORAY 活動資料庫</span>
@@ -4580,7 +4620,7 @@ flex: 0 0 auto;
 </div>
 <div class="img-lightbox-backdrop" id="imgLightboxBackdrop" onclick="if(event.target===this)closeImgLightbox()">
   <button type="button" class="img-lightbox-close" onclick="closeImgLightbox()" aria-label="關閉圖片預覽">×</button>
-  <img id="imgLightboxEl" src="" alt="附圖預覽" />
+  <img id="imgLightboxEl" src="" alt="附圖預覽" decoding="async" />
 </div>
 <div class="toast" id="toast"></div>
 
@@ -13993,6 +14033,61 @@ function upgradeEmojisInDOM(root) {
   }
 }
 
+
+// === v99 A11Y MODAL FOCUS TRAP & RESTORATION ===
+let _lastModalTriggerEl = null;
+function _getModalFocusables(modalEl) {
+  if (!modalEl) return [];
+  return Array.from(modalEl.querySelectorAll(
+    'a[href], button:not([disabled]), input:not([disabled]):not([type="hidden"]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])'
+  )).filter(el => el.offsetParent !== null);
+}
+function initModalFocusTrap() {
+  if (typeof document === "undefined" || typeof MutationObserver === "undefined") return;
+  const obs = new MutationObserver(muts => {
+    muts.forEach(m => {
+      if (m.type !== "attributes" || m.attributeName !== "class") return;
+      const el = m.target;
+      if (!el.classList || !el.classList.contains("modal-backdrop")) return;
+      if (el.classList.contains("open")) {
+        if (document.activeElement && !el.contains(document.activeElement)) {
+          _lastModalTriggerEl = document.activeElement;
+        }
+        setTimeout(() => {
+          const focusables = _getModalFocusables(el);
+          if (focusables.length) focusables[0].focus();
+        }, 30);
+      } else {
+        const anyOpen = document.querySelector(".modal-backdrop.open");
+        if (!anyOpen && _lastModalTriggerEl && typeof _lastModalTriggerEl.focus === "function") {
+          try { _lastModalTriggerEl.focus(); } catch (e) { console.warn("[activity-db]", e); }
+          _lastModalTriggerEl = null;
+        }
+      }
+    });
+  });
+  document.querySelectorAll(".modal-backdrop").forEach(bd => {
+    obs.observe(bd, { attributes: true, attributeFilter: ["class"] });
+  });
+  document.addEventListener("keydown", ev => {
+    if (ev.key !== "Tab") return;
+    const openModals = Array.from(document.querySelectorAll(".modal-backdrop.open"));
+    if (!openModals.length) return;
+    const topModal = openModals[openModals.length - 1];
+    const focusables = _getModalFocusables(topModal);
+    if (!focusables.length) return;
+    const first = focusables[0];
+    const last = focusables[focusables.length - 1];
+    if (ev.shiftKey && document.activeElement === first) {
+      ev.preventDefault();
+      last.focus();
+    } else if (!ev.shiftKey && document.activeElement === last) {
+      ev.preventDefault();
+      first.focus();
+    }
+  });
+}
+
 function initEmojiIconObserver() {
   upgradeEmojisInDOM(document.body);
   if (typeof MutationObserver === "undefined" || !document.body) return;
@@ -17481,6 +17576,7 @@ try {
   switchHub(activeHub);
   applyAccessSessionFromUrl();
   initEmojiIconObserver();
+  initModalFocusTrap();
   updateBackupReminderUI();
   runStorageMigration();
   if (typeof setTimeout === 'function') {

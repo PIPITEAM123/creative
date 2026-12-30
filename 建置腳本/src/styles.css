@@ -4254,3 +4254,46 @@ body[data-theme="dark"] .vault-table th { background: #0F172A; color: #CBD5E1; b
   flex: 0 0 auto;
 }
 .hdr-btn-sync.has-update .sync-update-dot { display: inline-block; }
+
+/* v99 Accessibility Skip Link */
+.skip-link {
+  position: fixed;
+  top: -100px;
+  left: 12px;
+  z-index: var(--z-lightbox);
+  background: var(--primary);
+  color: #FFFFFF;
+  padding: 10px 16px;
+  border-radius: 999px;
+  font-size: 13px;
+  font-weight: 800;
+  text-decoration: none;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.28);
+  transition: top 0.15s ease;
+}
+.skip-link:focus { top: 12px; }
+
+/* v99 Mobile Card View for Prop Vault (one-handed camp lookup) */
+@media (max-width: 720px) {
+  .vault-table-wrap { background: transparent; border: none; box-shadow: none; overflow: visible; }
+  .vault-table { min-width: 0; display: block; }
+  .vault-table thead { display: none; }
+  .vault-table tbody { display: flex; flex-direction: column; gap: 10px; }
+  .vault-table tr {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+    padding: 12px;
+    border-radius: 12px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+  }
+  .vault-table td {
+    display: block;
+    padding: 0;
+    border: none;
+  }
+  .vault-table td:nth-child(1),
+  .vault-table td:nth-child(2) { grid-column: 1 / -1; }
+  .vault-table td:last-child { grid-column: 1 / -1; display: flex; justify-content: flex-end; gap: 6px; padding-top: 6px; border-top: 1px dashed var(--border); }
+}

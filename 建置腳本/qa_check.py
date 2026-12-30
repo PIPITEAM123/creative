@@ -174,6 +174,34 @@ console.log(JSON.stringify(res));
     else:
         print("  [WARN] node not found; skipped JS syntax check")
 
+    # 8b. v99 CSS & JS Hygiene Guardrails (dark-mode unity, z-index tokens, native dialogs, bundle budget)
+    css_blocks = "\n".join(re.findall(r"<style>([\s\S]*?)</style>", html))
+    dm_legacy = len(re.findall(r"body\.dark-mode", css_blocks))
+    if dm_legacy > 0:
+        errors.append(f"Found {dm_legacy} split-brain body.dark-mode selectors (use body[data-theme='dark'] only)")
+    else:
+        print("  [PASS] Zero split-brain body.dark-mode selectors")
+
+    raw_z = re.findall(r"z-index:\s*(\d+)\b", css_blocks)
+    if raw_z:
+        errors.append(f"Found {len(raw_z)} hardcoded numeric z-index values: {sorted(set(raw_z))}")
+    else:
+        print("  [PASS] Zero hardcoded numeric z-index values")
+
+    js_joined = "\n".join(re.findall(r"<script>([\s\S]*?)</script>", html))
+    native_dlgs = re.findall(r"\b(?:alert|confirm|prompt)\s*\(", js_joined)
+    if native_dlgs:
+        errors.append(f"Found {len(native_dlgs)} native alert/confirm/prompt calls")
+    else:
+        print("  [PASS] Zero native alert/confirm/prompt calls")
+
+    size_bytes = len(html.encode("utf-8"))
+    max_budget = 1_400_000 if check_pwa else 1_800_000
+    if size_bytes > max_budget:
+        errors.append(f"Bundle size {size_bytes:,} bytes exceeds budget ({max_budget:,} bytes)")
+    else:
+        print(f"  [PASS] Bundle size within budget ({size_bytes:,} / {max_budget:,} bytes)")
+
     # 9. Optional PWA bundle check
     if check_pwa:
         pub_dir = html_path.parent

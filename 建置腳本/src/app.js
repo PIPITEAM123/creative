@@ -9406,6 +9406,61 @@ function upgradeEmojisInDOM(root) {
   }
 }
 
+
+// === v99 A11Y MODAL FOCUS TRAP & RESTORATION ===
+let _lastModalTriggerEl = null;
+function _getModalFocusables(modalEl) {
+  if (!modalEl) return [];
+  return Array.from(modalEl.querySelectorAll(
+    'a[href], button:not([disabled]), input:not([disabled]):not([type="hidden"]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])'
+  )).filter(el => el.offsetParent !== null);
+}
+function initModalFocusTrap() {
+  if (typeof document === "undefined" || typeof MutationObserver === "undefined") return;
+  const obs = new MutationObserver(muts => {
+    muts.forEach(m => {
+      if (m.type !== "attributes" || m.attributeName !== "class") return;
+      const el = m.target;
+      if (!el.classList || !el.classList.contains("modal-backdrop")) return;
+      if (el.classList.contains("open")) {
+        if (document.activeElement && !el.contains(document.activeElement)) {
+          _lastModalTriggerEl = document.activeElement;
+        }
+        setTimeout(() => {
+          const focusables = _getModalFocusables(el);
+          if (focusables.length) focusables[0].focus();
+        }, 30);
+      } else {
+        const anyOpen = document.querySelector(".modal-backdrop.open");
+        if (!anyOpen && _lastModalTriggerEl && typeof _lastModalTriggerEl.focus === "function") {
+          try { _lastModalTriggerEl.focus(); } catch (e) { console.warn("[activity-db]", e); }
+          _lastModalTriggerEl = null;
+        }
+      }
+    });
+  });
+  document.querySelectorAll(".modal-backdrop").forEach(bd => {
+    obs.observe(bd, { attributes: true, attributeFilter: ["class"] });
+  });
+  document.addEventListener("keydown", ev => {
+    if (ev.key !== "Tab") return;
+    const openModals = Array.from(document.querySelectorAll(".modal-backdrop.open"));
+    if (!openModals.length) return;
+    const topModal = openModals[openModals.length - 1];
+    const focusables = _getModalFocusables(topModal);
+    if (!focusables.length) return;
+    const first = focusables[0];
+    const last = focusables[focusables.length - 1];
+    if (ev.shiftKey && document.activeElement === first) {
+      ev.preventDefault();
+      last.focus();
+    } else if (!ev.shiftKey && document.activeElement === last) {
+      ev.preventDefault();
+      first.focus();
+    }
+  });
+}
+
 function initEmojiIconObserver() {
   upgradeEmojisInDOM(document.body);
   if (typeof MutationObserver === "undefined" || !document.body) return;
@@ -12894,6 +12949,7 @@ try {
   switchHub(activeHub);
   applyAccessSessionFromUrl();
   initEmojiIconObserver();
+  initModalFocusTrap();
   updateBackupReminderUI();
   runStorageMigration();
   if (typeof setTimeout === 'function') {

@@ -18,41 +18,78 @@ DEAD_PACKING_FNS = [
 ]
 
 
+def _collect_assets(html: str, base_dir: Path) -> tuple[str, list[str], list[str], list[str]]:
+    """Collect inline + local external CSS and JS assets referenced by html."""
+    css_parts = re.findall(r"<style>([\s\S]*?)</style>", html)
+    ext_css_refs = re.findall(r'<link\s+[^>]*rel="stylesheet"[^>]*href="([^"]+)"', html)
+    for ref in ext_css_refs:
+        if not ref.startswith(("http://", "https://", "//")):
+            p = (base_dir / ref.lstrip("./")).resolve()
+            if p.exists():
+                css_parts.append(p.read_text(encoding="utf-8"))
+
+    js_parts = re.findall(r"<script>([\s\S]*?)</script>", html)
+    ext_js_refs = re.findall(r'<script\s+[^>]*src="([^"]+)"[^>]*>\s*</script>', html)
+    for ref in ext_js_refs:
+        if not ref.startswith(("http://", "https://", "//")):
+            p = (base_dir / ref.lstrip("./")).resolve()
+            if p.exists():
+                js_parts.append(p.read_text(encoding="utf-8"))
+
+    return "\n".join(css_parts), js_parts, ext_css_refs, ext_js_refs
+
+
 def run_qa(html_path: Path, check_pwa: bool = False) -> None:
-    errors = []
+    errors: list[str] = []
 
     if not html_path.exists():
         print(f"[FAIL] HTML file not found: {html_path}")
         sys.exit(1)
 
     html = html_path.read_text(encoding="utf-8")
+    css_blocks, js_parts, ext_css_refs, ext_js_refs = _collect_assets(html, html_path.parent)
+    js_joined = "\n".join(js_parts)
+    full_surface = html + "\n" + css_blocks + "\n" + js_joined
+
     print(f"Checking: {html_path} ({len(html.encode('utf-8')):,} bytes)")
 
-    # 1. Master games count
-    m_games = re.search(r"const BASE_GAMES = (\[.*?\]);\n", html, re.S)
-    if not m_games:
-        errors.append("Missing embedded BASE_GAMES JSON")
+    # 1. Master games count (supports both raw JSON and terser-minified JS via data/games.json)
+    m_games = re.search(r"const BASE_GAMES\s*=\s*(\[.*?\]);", js_joined, re.S)
+    games_json_fallback = html_path.parent / "data" / "games.json"
+    games = None
+    if m_games:
+        try:
+            games = json.loads(m_games.group(1).replace("<\\/", "</"))
+        except json.JSONDecodeError:
+            if games_json_fallback.exists():
+                games = json.loads(games_json_fallback.read_text(encoding="utf-8"))
+    if games is None:
+        errors.append("Missing or unparseable BASE_GAMES dataset")
+    elif len(games) != EXPECTED_GAMES:
+        errors.append(f"Expected {EXPECTED_GAMES} games, found {len(games)}")
     else:
-        games = json.loads(m_games.group(1).replace("<\\/", "</"))
-        if len(games) != EXPECTED_GAMES:
-            errors.append(f"Expected {EXPECTED_GAMES} games, found {len(games)}")
-        else:
-            print(f"  [PASS] Master games: {len(games)}")
+        print(f"  [PASS] Master games: {len(games)}")
 
     # 2. Warehouse props count & zero '其他'
-    m_props = re.search(r"const DEFAULT_PROP_VAULT_ITEMS = (\[.*?\]);", html, re.S)
-    if not m_props:
-        errors.append("Missing embedded DEFAULT_PROP_VAULT_ITEMS JSON")
+    m_props = re.search(r"const DEFAULT_PROP_VAULT_ITEMS\s*=\s*(\[.*?\]);", js_joined, re.S)
+    props_json_fallback = html_path.parent / "data" / "props.json"
+    props = None
+    if m_props:
+        try:
+            props = json.loads(m_props.group(1).replace("<\\/", "</"))
+        except json.JSONDecodeError:
+            if props_json_fallback.exists():
+                props = json.loads(props_json_fallback.read_text(encoding="utf-8"))
+    if props is None:
+        errors.append("Missing or unparseable DEFAULT_PROP_VAULT_ITEMS dataset")
+    elif len(props) < EXPECTED_PROPS:
+        errors.append(f"Expected >= {EXPECTED_PROPS} warehouse props, found {len(props)}")
     else:
-        props = json.loads(m_props.group(1).replace("<\\/", "</"))
-        if len(props) < EXPECTED_PROPS:
-            errors.append(f"Expected >= {EXPECTED_PROPS} warehouse props, found {len(props)}")
+        others = [p for p in props if p.get("category") == "其他"]
+        if others:
+            errors.append(f"Found {len(others)} warehouse props categorized as '其他'")
         else:
-            others = [p for p in props if p.get("category") == "其他"]
-            if others:
-                errors.append(f"Found {len(others)} warehouse props categorized as '其他'")
-            else:
-                print(f"  [PASS] Warehouse props: {len(props)} items (0 in '其他')")
+            print(f"  [PASS] Warehouse props: {len(props)} items (0 in '其他')")
 
     # 3. Zero duplicate static HTML IDs & zero duplicate tbMoreToolsWrap
     body_only = re.sub(r"<script[\s\S]*?</script>", "", html)
@@ -60,113 +97,110 @@ def run_qa(html_path: Path, check_pwa: bool = False) -> None:
     dups = {k: v for k, v in Counter(static_ids).items() if v > 1}
     if dups:
         errors.append(f"Duplicate static HTML IDs found: {dups}")
-    tb_dups = len(re.findall(r'id="tbMoreToolsWrap"', html))
+    tb_dups = len(re.findall(r'id="tbMoreToolsWrap"', full_surface))
     if tb_dups:
         errors.append(f"Found {tb_dups} legacy id='tbMoreToolsWrap' occurrences")
     if not dups and not tb_dups:
         print("  [PASS] Static HTML IDs unique (0 duplicates)")
 
     # 4. Zero unsafe single-quoted '${esc(...)}'
-    bad_esc = re.findall(r"'\$\{esc\([^)]+\)\}'", html)
+    bad_esc = re.findall(r"'\$\{esc\([^)]+\)\}'", full_surface)
     if bad_esc:
         errors.append(f"Found {len(bad_esc)} unsafe single-quoted '${{esc(...)}}' patterns (use escJs)")
     else:
         print("  [PASS] Zero unsafe single-quoted esc() patterns")
 
     # 5. Zero dead legacy packing modal functions
-    dead_found = [fn for fn in DEAD_PACKING_FNS if re.search(rf"\bfunction\s+{fn}\b", html)]
+    dead_found = [fn for fn in DEAD_PACKING_FNS if re.search(rf"\bfunction\s+{fn}\b", js_joined)]
     if dead_found:
         errors.append(f"Dead legacy packing functions still present: {dead_found}")
     else:
         print("  [PASS] Zero legacy packing modal dead code")
 
     # 6. All 7 hubs wired
-    missing_hubs = [h for h in REQUIRED_HUBS if f'"{h}"' not in html]
+    missing_hubs = [h for h in REQUIRED_HUBS if f'"{h}"' not in full_surface]
     if missing_hubs:
         errors.append(f"Missing hub keys: {missing_hubs}")
     else:
         print(f"  [PASS] All {len(REQUIRED_HUBS)} hubs present")
 
-    # 7. Privacy check: no leaked Taiwan mobile numbers in HTML
-    phone_hits = re.findall(r"(?<!\d)09\d{2}-?\d{3}-?\d{3}(?!\d)", html)
-    # Exclude harmless false positives inside Base64 image data URIs
-    html_no_b64 = re.sub(r"data:image/[a-zA-Z0-9+/=;,-]+", "", html)
-    phone_hits = re.findall(r"(?<!\d)09\d{2}-?\d{3}-?\d{3}(?!\d)", html_no_b64)
-    # Ignore the GitHub repo handle a0952388847-spec
+    # 7. Privacy check: no leaked Taiwan mobile numbers
+    surface_no_b64 = re.sub(r"data:image/[a-zA-Z0-9+/=;,-]+", "", full_surface)
+    phone_hits = re.findall(r"(?<!\d)09\d{2}-?\d{3}-?\d{3}(?!\d)", surface_no_b64)
     phone_hits = [p for p in phone_hits if p != "0952388847"]
     if phone_hits:
         errors.append(f"Potential personal phone numbers leaked: {phone_hits[:5]}")
     else:
         print("  [PASS] Privacy check: 0 leaked mobile phone numbers")
 
-    # 8. JS syntax verification via Node.js
+    # 8. JS syntax verification & VM runtime smoke test via Node.js
     node_bin = shutil.which("node")
     if node_bin:
-        scripts = re.findall(r"<script>([\s\S]*?)</script>", html)
-        for idx, js in enumerate(scripts, 1):
+        for idx, js in enumerate(js_parts, 1):
             cmd = [node_bin, "-e", "let s='';process.stdin.on('data',d=>s+=d);process.stdin.on('end',()=>{new Function(s);});"]
             res = subprocess.run(cmd, input=js.encode("utf-8"), capture_output=True)
             if res.returncode != 0:
-                errors.append(f"JS syntax error in <script> #{idx}: {res.stderr.decode('utf-8', 'replace')[:300]}")
+                errors.append(f"JS syntax error in script #{idx}: {res.stderr.decode('utf-8', 'replace')[:300]}")
         if not any("JS syntax error" in e for e in errors):
-            print(f"  [PASS] Node.js JS syntax verified ({len(scripts)} script block(s))")
-            # 8b. Runtime VM smoke test (boot, propVault, backup payload, storage migration, cloud sync)
+            print(f"  [PASS] Node.js JS syntax verified ({len(js_parts)} script bundle(s))")
             smoke_js = r'''
-const fs = require("fs");
 const vm = require("vm");
-const html = fs.readFileSync(process.argv[1], "utf8");
-const code = [...html.matchAll(/<script>([\s\S]*?)<\/script>/g)].map(m => m[1]).join("\n");
-const store = { activity_projects_v3: "[]", activity_vault_dacang_v2: "1" };
-const ls = {
-  getItem: k => Object.prototype.hasOwnProperty.call(store, k) ? store[k] : null,
-  setItem: (k, v) => { store[k] = String(v); },
-  removeItem: k => { delete store[k]; },
-  key: i => Object.keys(store)[i] || null,
-  get length() { return Object.keys(store).length; }
-};
-const elMap = {};
-const makeEl = id => ({
-  id, innerHTML: "", textContent: "", value: "", style: {}, dataset: {},
-  classList: { _s: new Set(), add(c){this._s.add(c);}, remove(c){this._s.delete(c);}, toggle(c,f){f===undefined?(this._s.has(c)?this._s.delete(c):this._s.add(c)):(f?this._s.add(c):this._s.delete(c));}, contains(c){return this._s.has(c);} },
-  querySelector: () => null, querySelectorAll: () => [], addEventListener: () => {},
-  setAttribute: () => {}, getAttribute: () => "", focus: () => {}, click: () => {}, contains: () => false
-});
-const sb = {
-  window: {}, scrollTo: () => {},
-  document: {
-    body: makeEl("body"), documentElement: makeEl("html"),
-    getElementById: id => (elMap[id] || (elMap[id] = makeEl(id))),
-    querySelector: () => null, querySelectorAll: () => [], createElement: makeEl, addEventListener: () => {}
-  },
-  localStorage: ls,
-  location: { href: "https://a0952388847-spec.github.io/creative/", search: "", hash: "", origin: "https://a0952388847-spec.github.io", pathname: "/creative/" },
-  navigator: { clipboard: { writeText: async () => {} }, serviceWorker: null },
-  URL: { createObjectURL: () => "blob:mock" }, Blob: function(p){ this.parts = p; },
-  console, setTimeout: () => 1, clearTimeout: () => {},
-  Date, Math, JSON, Object, Array, String, Number, Boolean, Set, Map, RegExp, Error, parseInt, parseFloat, isNaN, encodeURIComponent, decodeURIComponent
-};
-sb.window = sb; sb.self = sb; sb.globalThis = sb;
-const ctx = vm.createContext(sb);
-vm.runInContext(code, ctx);
-const res = vm.runInContext(`(() => {
-  const p = buildTeamBackupPayload();
-  return {
-    baseGames: BASE_GAMES.length, totalGames: GAMES.length,
-    props: propVault.length,
-    payloadVer: p.version,
-    schemaVer: p.schemaVersion,
-    hasTripAndArcs: Boolean(p.propTrip && p.customArchives && p.archivePatches),
-    legacyPruned: localStorage.getItem("activity_projects_v3") === null && localStorage.getItem("activity_vault_dacang_v2") === null,
-    hasCloudSync: typeof cloudPushSnapshot === "function" && typeof cloudPullSnapshot === "function"
+let code = "";
+process.stdin.on("data", d => { code += d; });
+process.stdin.on("end", () => {
+  const store = { activity_projects_v3: "[]", activity_vault_dacang_v2: "1" };
+  const ls = {
+    getItem: k => Object.prototype.hasOwnProperty.call(store, k) ? store[k] : null,
+    setItem: (k, v) => { store[k] = String(v); },
+    removeItem: k => { delete store[k]; },
+    key: i => Object.keys(store)[i] || null,
+    get length() { return Object.keys(store).length; }
   };
-})()`, ctx);
-if (res.baseGames !== 152 || res.totalGames < 169 || res.props < 156 || res.payloadVer !== 5 || !res.hasTripAndArcs || !res.legacyPruned || !res.hasCloudSync) {
-  console.error("Smoke test failed:", JSON.stringify(res));
-  process.exit(1);
-}
-console.log(JSON.stringify(res));
+  const elMap = {};
+  const makeEl = id => ({
+    id, innerHTML: "", textContent: "", value: "", style: {}, dataset: {},
+    classList: { _s: new Set(), add(c){this._s.add(c);}, remove(c){this._s.delete(c);}, toggle(c,f){f===undefined?(this._s.has(c)?this._s.delete(c):this._s.add(c)):(f?this._s.add(c):this._s.delete(c));}, contains(c){return this._s.has(c);} },
+    querySelector: () => null, querySelectorAll: () => [], addEventListener: () => {},
+    setAttribute: () => {}, getAttribute: () => "", focus: () => {}, click: () => {}, contains: () => false
+  });
+  const sb = {
+    window: {}, scrollTo: () => {}, addEventListener: () => {},
+    document: {
+      body: makeEl("body"), documentElement: makeEl("html"),
+      getElementById: id => (elMap[id] || (elMap[id] = makeEl(id))),
+      querySelector: () => null, querySelectorAll: () => [], createElement: makeEl, addEventListener: () => {}
+    },
+    localStorage: ls,
+    location: { href: "https://a0952388847-spec.github.io/creative/", search: "", hash: "", origin: "https://a0952388847-spec.github.io", pathname: "/creative/" },
+    navigator: { clipboard: { writeText: async () => {} }, serviceWorker: null },
+    URL: { createObjectURL: () => "blob:mock" }, Blob: function(p){ this.parts = p; },
+    console, setTimeout: () => 1, clearTimeout: () => {},
+    Date, Math, JSON, Object, Array, String, Number, Boolean, Set, Map, RegExp, Error, parseInt, parseFloat, isNaN, encodeURIComponent, decodeURIComponent
+  };
+  sb.window = sb; sb.self = sb; sb.globalThis = sb;
+  const ctx = vm.createContext(sb);
+  vm.runInContext(code, ctx);
+  const res = vm.runInContext(`(() => {
+    const p = buildTeamBackupPayload();
+    return {
+      baseGames: BASE_GAMES.length, totalGames: GAMES.length,
+      props: propVault.length,
+      payloadVer: p.version,
+      schemaVer: p.schemaVersion,
+      hasTripAndArcs: Boolean(p.propTrip && p.customArchives && p.archivePatches),
+      legacyPruned: localStorage.getItem("activity_projects_v3") === null && localStorage.getItem("activity_vault_dacang_v2") === null,
+      hasCloudSync: typeof cloudPushSnapshot === "function" && typeof cloudPullSnapshot === "function",
+      safeHrefBlocksJs: safeHref("javascript:alert(1)") === "#" && safeHref("https://example.com") === "https://example.com"
+    };
+  })()`, ctx);
+  if (res.baseGames !== 152 || res.totalGames < 169 || res.props < 156 || res.payloadVer !== 5 || !res.hasTripAndArcs || !res.legacyPruned || !res.hasCloudSync || !res.safeHrefBlocksJs) {
+    console.error("Smoke test failed:", JSON.stringify(res));
+    process.exit(1);
+  }
+  console.log(JSON.stringify(res));
+});
 '''
-            smoke = subprocess.run([node_bin, "-e", smoke_js, str(html_path)], capture_output=True, text=True)
+            smoke = subprocess.run([node_bin, "-e", smoke_js], input=js_joined, capture_output=True, text=True)
             if smoke.returncode != 0:
                 errors.append(f"Node.js runtime smoke test failed: {(smoke.stderr or smoke.stdout)[:300]}")
             else:
@@ -174,8 +208,7 @@ console.log(JSON.stringify(res));
     else:
         print("  [WARN] node not found; skipped JS syntax check")
 
-    # 8b. v99 CSS & JS Hygiene Guardrails (dark-mode unity, z-index tokens, native dialogs, bundle budget)
-    css_blocks = "\n".join(re.findall(r"<style>([\s\S]*?)</style>", html))
+    # 8b. CSS & JS Hygiene Guardrails
     dm_legacy = len(re.findall(r"body\.dark-mode", css_blocks))
     if dm_legacy > 0:
         errors.append(f"Found {dm_legacy} split-brain body.dark-mode selectors (use body[data-theme='dark'] only)")
@@ -188,7 +221,6 @@ console.log(JSON.stringify(res));
     else:
         print("  [PASS] Zero hardcoded numeric z-index values")
 
-    js_joined = "\n".join(re.findall(r"<script>([\s\S]*?)</script>", html))
     native_dlgs = re.findall(r"\b(?:alert|confirm|prompt)\s*\(", js_joined)
     if native_dlgs:
         errors.append(f"Found {len(native_dlgs)} native alert/confirm/prompt calls")
@@ -196,20 +228,20 @@ console.log(JSON.stringify(res));
         print("  [PASS] Zero native alert/confirm/prompt calls")
 
     size_bytes = len(html.encode("utf-8"))
-    max_budget = 1_400_000 if check_pwa else 1_800_000
+    max_budget = 100_000 if (check_pwa and ext_js_refs) else (1_400_000 if check_pwa else 1_800_000)
     if size_bytes > max_budget:
-        errors.append(f"Bundle size {size_bytes:,} bytes exceeds budget ({max_budget:,} bytes)")
+        errors.append(f"HTML size {size_bytes:,} bytes exceeds budget ({max_budget:,} bytes)")
     else:
-        print(f"  [PASS] Bundle size within budget ({size_bytes:,} / {max_budget:,} bytes)")
+        print(f"  [PASS] HTML size within budget ({size_bytes:,} / {max_budget:,} bytes)")
 
-    # 8b. v100 Security & UX hardening checks
+    # 8c. v100 Security & UX hardening checks
     if 'name="referrer" content="no-referrer"' not in html:
         errors.append('Missing <meta name="referrer" content="no-referrer" />')
     else:
         print("  [PASS] Referrer-Policy no-referrer meta present")
 
     if 'http-equiv="Content-Security-Policy"' not in html:
-        errors.append('Missing Content-Security-Policy meta tag')
+        errors.append("Missing Content-Security-Policy meta tag")
     else:
         print("  [PASS] Content-Security-Policy meta present")
 
@@ -230,6 +262,15 @@ console.log(JSON.stringify(res));
         for req in ["manifest.json", "sw.js", "robots.txt", ".nojekyll"]:
             if not (pub_dir / req).exists():
                 errors.append(f"Missing PWA/Pages file: {pub_dir / req}")
+        sw_text = (pub_dir / "sw.js").read_text(encoding="utf-8") if (pub_dir / "sw.js").exists() else ""
+        for ref in ext_css_refs + ext_js_refs:
+            p = (pub_dir / ref.lstrip("./")).resolve()
+            if not p.exists():
+                errors.append(f"Missing external hashed asset: {ref}")
+            elif ref not in sw_text:
+                errors.append(f"External asset not precached in sw.js: {ref}")
+        if ext_css_refs and ext_js_refs:
+            print(f"  [PASS] External hashed assets verified & precached ({', '.join(ext_css_refs + ext_js_refs)})")
         mf = pub_dir / "manifest.json"
         if mf.exists():
             try:
@@ -264,7 +305,6 @@ if __name__ == "__main__":
         target = Path(sys.argv[1])
         run_qa(target, check_pwa="--pwa" in sys.argv)
     else:
-        # Default: repo root 上線預覽包/index.html or local output/
         repo_target = Path(__file__).resolve().parent.parent / "上線預覽包" / "index.html"
         local_target = Path(__file__).resolve().parent.parent / "output" / "活動組遊戲速查工具.html"
         if repo_target.exists():

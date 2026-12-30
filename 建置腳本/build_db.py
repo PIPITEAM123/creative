@@ -16,14 +16,9 @@ from openpyxl.worksheet.datavalidation import DataValidation
 
 def load_and_validate_master_games(base_dir: Path) -> list[dict[str, Any]]:
     json_src = base_dir / "games_master.json"
-    if json_src.exists():
-        records = json.loads(json_src.read_text(encoding="utf-8"))
-    else:
-        from data_part1 import GAMES_PART1
-        from data_part2 import GAMES_PART2
-        from data_part3 import GAMES_PART3
-        records = list(GAMES_PART1) + list(GAMES_PART2) + list(GAMES_PART3)
-        json_src.write_text(json.dumps(records, ensure_ascii=False, indent=2), encoding="utf-8")
+    if not json_src.exists():
+        raise FileNotFoundError(f"Required master dataset not found: {json_src}")
+    records = json.loads(json_src.read_text(encoding="utf-8"))
     if not isinstance(records, list) or len(records) < 152:
         raise ValueError(f"games_master.json schema error: expected >= 152 records, got {len(records) if isinstance(records, list) else type(records)}")
     seen_names: set[str] = set()
@@ -413,10 +408,40 @@ for _, r in df.iterrows():
 safe_json = json.dumps(games_json_list, ensure_ascii=False).replace("</", "<\\/")
 
 SRC_DIR = BASE_DIR / "src"
+
+def _load_js_sources(src_dir: Path) -> str:
+    js_dir = src_dir / "js"
+    if js_dir.is_dir():
+        parts = sorted(js_dir.glob("*.js"))
+        if parts:
+            return "".join(p.read_text(encoding="utf-8") for p in parts)
+    return (src_dir / "app.js").read_text(encoding="utf-8")
+
+def _minify_css(raw_css: str) -> str:
+    css = re.sub(r"/\*[\s\S]*?\*/", "", raw_css)
+    css = re.sub(r"[ \t]+", " ", css)
+    lines = [ln.strip() for ln in css.splitlines() if ln.strip()]
+    return "\n".join(lines)
+
+def _minify_js(raw_js: str) -> str:
+    terser_bin = shutil.which("terser")
+    if terser_bin:
+        res = subprocess.run(
+            [terser_bin, "--compress"],
+            input=raw_js.encode("utf-8"),
+            capture_output=True,
+        )
+        if res.returncode == 0 and res.stdout:
+            return res.stdout.decode("utf-8")
+    return raw_js
+
+raw_html_shell = (SRC_DIR / "index.template.html").read_text(encoding="utf-8")
+raw_css_src = (SRC_DIR / "styles.css").read_text(encoding="utf-8")
+raw_js_src = _load_js_sources(SRC_DIR)
 html_template = (
-    (SRC_DIR / "index.template.html").read_text(encoding="utf-8")
-    .replace("__INJECT_CSS__", (SRC_DIR / "styles.css").read_text(encoding="utf-8"))
-    .replace("__INJECT_JS__", (SRC_DIR / "app.js").read_text(encoding="utf-8"))
+    raw_html_shell
+    .replace("__INJECT_CSS__", _minify_css(raw_css_src))
+    .replace("__INJECT_JS__", raw_js_src)
 )
 
 # --- v19 Kawaii Illustration Assets (optimized JPEG data URIs) ---
@@ -526,8 +551,15 @@ if _def_vault_path.exists():
     )
 
 _WEB_HUB_ART_OBJ = {k: ("./assets/hero.jpg" if k == "hero" else "./assets/thumb.jpg") for k in _HUB_ART_OBJ}
-web_html_content = (
-    html_template
+_web_css_min = _minify_css(raw_css_src)
+_css_hash = hashlib.sha256(_web_css_min.encode("utf-8")).hexdigest()[:8]
+_css_filename = f"app.{_css_hash}.css"
+for _old_asset in (WEB_BUNDLE_DIR / "assets").glob("app.*.css"):
+    _old_asset.unlink()
+(WEB_BUNDLE_DIR / "assets" / _css_filename).write_text(_web_css_min, encoding="utf-8")
+
+_web_js_populated = (
+    raw_js_src
     .replace("__ARCHIVED_OUTDOOR_JSON__", "[]")
     .replace("__EXTERNAL_ARCHIVE_MANIFEST__", "./data/archives/manifest.json")
     .replace("__DEFAULT_VAULT_JSON__", _def_vault_json)
@@ -537,10 +569,32 @@ web_html_content = (
     .replace("__HERO_ART_URI__", "./assets/hero.jpg")
     .replace("__OUTDOOR_ART_URI__", "./assets/thumb.jpg")
 )
-web_html_content = _minify_style_blocks(web_html_content)
+_web_js_min = _minify_js(_web_js_populated)
+_js_hash = hashlib.sha256(_web_js_min.encode("utf-8")).hexdigest()[:8]
+_js_filename = f"app.{_js_hash}.js"
+for _old_asset in (WEB_BUNDLE_DIR / "assets").glob("app.*.js"):
+    _old_asset.unlink()
+(WEB_BUNDLE_DIR / "assets" / _js_filename).write_text(_web_js_min, encoding="utf-8")
+
+web_html_content = (
+    raw_html_shell
+    .replace("<style>__INJECT_CSS__</style>", f'<link rel="stylesheet" href="./assets/{_css_filename}" />')
+    .replace("__TOTAL_GAMES__", str(total_games))
+    .replace("__HERO_ART_URI__", "./assets/hero.jpg")
+    .replace("__OUTDOOR_ART_URI__", "./assets/thumb.jpg")
+)
+web_html_content = re.sub(
+    r"<script>\s*__INJECT_JS__\s*</script>",
+    f'<script src="./assets/{_js_filename}" defer></script>',
+    web_html_content,
+    count=1,
+)
+assert "__INJECT_JS__" not in web_html_content, "Failed to replace __INJECT_JS__ in lean web index.html"
 web_html_path = WEB_BUNDLE_DIR / "index.html"
 web_html_path.write_text(web_html_content, encoding="utf-8")
-_build_hash = hashlib.sha256(web_html_content.encode("utf-8")).hexdigest()[:8]
+_build_hash = hashlib.sha256(
+    (web_html_content + _css_hash + _js_hash).encode("utf-8")
+).hexdigest()[:8]
 _sw_cache_name = f"cl-activity-db-{_build_hash}"
 _sw_content = f"""// Service Worker for 活動組資料庫 (auto-stamped by build_db.py)
 const CACHE_NAME = "{_sw_cache_name}";
@@ -548,6 +602,8 @@ const PRECACHE_URLS = [
   "./",
   "./index.html",
   "./manifest.json",
+  "./assets/{_css_filename}",
+  "./assets/{_js_filename}",
   "./assets/hero.jpg",
   "./assets/thumb.jpg",
   "./data/archives/manifest.json"
@@ -583,7 +639,7 @@ self.addEventListener("fetch", (event) => {{
 }});
 """
 (WEB_BUNDLE_DIR / "sw.js").write_text(_sw_content, encoding="utf-8")
-print(f"[DUAL-MODE] Lean online index.html: {len(web_html_content.encode('utf-8')):,} bytes ({len(_archive_files)} yearly archive JSON files) | SW cache: {_sw_cache_name}")
+print(f"[DUAL-MODE] Lean online index.html: {len(web_html_content.encode('utf-8')):,} bytes | CSS: {_css_filename} ({len(_web_css_min.encode('utf-8')):,} B) | JS: {_js_filename} ({len(_web_js_min.encode('utf-8')):,} B) | SW: {_sw_cache_name}")
 
 df_check = pd.read_csv(csv_path, encoding="utf-8-sig")
 assert len(df_check) == total_games and list(df_check.columns) == COLUMNS

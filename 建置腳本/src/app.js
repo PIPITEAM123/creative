@@ -7827,6 +7827,10 @@ try {
   }
 } catch (e) { propTrip = { eventName: "", mode: "pick", returnFilter: "all", items: [] }; }
 
+const VAULT_ICON_BOX = `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:0 0 auto;vertical-align:-2px;"><path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/><path d="m3.3 7 8.7 5 8.7-5"/><path d="M12 22V12"/></svg>`;
+const VAULT_ICON_TRUCK = `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:0 0 auto;vertical-align:-2px;"><path d="M14 18V6a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v11a1 1 0 0 0 1 1h2"/><path d="M15 18H9"/><path d="M19 18h2a1 1 0 0 0 1-1v-3.65a1 1 0 0 0-.22-.624l-3.48-4.35A1 1 0 0 0 17.52 8H14"/><circle cx="17" cy="18" r="2"/><circle cx="7" cy="18" r="2"/></svg>`;
+const VAULT_ICON_TRUCK_LG = `<svg width="38" height="38" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="color:var(--primary);"><path d="M14 18V6a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v11a1 1 0 0 0 1 1h2"/><path d="M15 18H9"/><path d="M19 18h2a1 1 0 0 0 1-1v-3.65a1 1 0 0 0-.22-.624l-3.48-4.35A1 1 0 0 0 17.52 8H14"/><circle cx="17" cy="18" r="2"/><circle cx="7" cy="18" r="2"/></svg>`;
+
 let vaultSubTab = "inventory";
 let vaultSearch = "";
 let vaultZoneGroup = "all";
@@ -8468,8 +8472,8 @@ function renderPropTripZoneHtml(locOptions) {
       </div>
 
       <div class="trip-mode-bar">
-        <button type="button" class="trip-mode-btn ${mode === "pick" ? "active" : ""}" onclick="propTrip.mode='pick';savePropTrip();renderPropVault();">🚚 領料出車模式（已打包 ${pickedCnt}/${items.length}）</button>
-        <button type="button" class="trip-mode-btn ${mode === "return" ? "active" : ""}" onclick="propTrip.mode='return';savePropTrip();renderPropVault();">📦 照原箱號歸還模式（已歸還 ${returnedCnt}/${items.length}）</button>
+        <button type="button" class="trip-mode-btn ${mode === "pick" ? "active" : ""}" onclick="propTrip.mode='pick';savePropTrip();renderPropVault();">${VAULT_ICON_TRUCK} 領料出車模式（已打包 ${pickedCnt}/${items.length}）</button>
+        <button type="button" class="trip-mode-btn ${mode === "return" ? "active" : ""}" onclick="propTrip.mode='return';savePropTrip();renderPropVault();">${VAULT_ICON_BOX} 照原箱號歸還模式（已歸還 ${returnedCnt}/${items.length}）</button>
         ${mode === "return" ? `
           <div style="display:flex;gap:6px;flex-wrap:wrap;margin-left:auto;">
             <button type="button" class="reset-btn" style="${rFilter === "all" ? "background:var(--primary-light);color:var(--primary);font-weight:700;" : ""}" onclick="propTrip.returnFilter='all';savePropTrip();renderPropVault();">全部（${items.length}）</button>
@@ -8492,7 +8496,7 @@ function renderPropTripZoneHtml(locOptions) {
 
     ${items.length === 0 ? `
       <div class="vault-empty">
-        <div class="vault-empty-icon">🚚</div>
+        <div class="vault-empty-icon">${VAULT_ICON_TRUCK_LG}</div>
         <h3>本次活動出庫區目前是空的</h3>
         <p>可切換回「大倉總庫存」點選各道具左側的「＋ 拉入本次」，或點上方「從目前專案帶入比對道具」自動整理出本次要帶的器材；活動結束後切到「照原箱號歸還模式」，就會依大白箱與收納分類逐項比對歸還。</p>
         <div class="vault-empty-actions">
@@ -8611,10 +8615,10 @@ function renderPropVault() {
 
     <div class="vault-subtabs">
       <button type="button" class="vault-subtab ${vaultSubTab === "inventory" ? "active" : ""}" onclick="vaultSubTab='inventory';renderPropVault();">
-        📦 大倉總庫存 <span class="v-badge">${totalItems}</span>
+        ${VAULT_ICON_BOX} 大倉總庫存 <span class="v-badge">${totalItems}</span>
       </button>
       <button type="button" class="vault-subtab ${vaultSubTab === "trip" ? "active" : ""}" onclick="vaultSubTab='trip';renderPropVault();">
-        🚚 本次活動出庫／歸還區 <span class="v-badge">${tripCount}</span>
+        ${VAULT_ICON_TRUCK} 本次活動出庫／歸還區 <span class="v-badge">${tripCount}</span>
       </button>
     </div>
 

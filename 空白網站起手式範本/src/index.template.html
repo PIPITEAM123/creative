@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>新專案工作台</title>
+  <meta name="description" content="高標準模組化網頁起手式範本" />
+  <meta name="theme-color" content="#1E6B68" />
+  <style>/*__INJECT_CSS__*/</style>
+</head>
+<body>
+  <header class="app-header">
+    <div class="header-inner">
+      <h1 class="app-title">新專案工作台</h1>
+      <nav class="header-actions" aria-label="主要操作">
+        <button type="button" class="btn btn-outline" data-action="toggle-theme" aria-label="切換深淺色主題">切換主題</button>
+        <button type="button" class="btn btn-primary" data-action="export-backup">匯出備份</button>
+      </nav>
+    </div>
+  </header>
+
+  <main class="app-main" id="appMain">
+    <section class="panel" aria-label="主要內容區">
+      <div class="panel-head">
+        <h2>快速開始</h2>
+        <button type="button" class="btn btn-primary" data-action="add-demo-item">＋ 新增項目</button>
+      </div>
+      <div id="itemList" class="item-list"></div>
+    </section>
+  </main>
+
+  <footer class="app-footer">
+    <span>Built with Modular Starter Architecture</span>
+  </footer>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script>/*__INJECT_JS__*/</script>
+</body>
+</html>
